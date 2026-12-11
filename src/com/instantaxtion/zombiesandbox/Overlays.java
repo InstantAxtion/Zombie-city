@@ -118,7 +118,8 @@ final class Overlays {
     /** Over the map, in world coordinates (the canvas already set to the camera): a rect for each run of one shade along a row. */
     void draw(Canvas c, World w, float vx0, float vy0, float vx1, float vy1) {
         if (mode == OFF) return;
-        refresh(w);
+        // ((31.3) Not while the simulation's step is running (it's worked out before that, in drawWorld).)
+        if (!gv.simBusy || level == null || built != w) refresh(w);
         int[] cols = mode == HEAT ? HEAT_COL : REACH_COL;
         int gw = w.gw;
         int x0 = Math.max(0, (int) (vx0 / World.CELL)), x1 = Math.min(gw - 1, (int) (vx1 / World.CELL));

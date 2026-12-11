@@ -409,8 +409,7 @@ final class BuildingRenderer {
         }
         if (dmg > 0.6f && gv.rnd.nextFloat() < 0.15f) {
             // Still smouldering.
-            if (!gv.simBusy) gv.world.particle(x0 + gv.rnd.nextFloat() * w, y0 + gv.rnd.nextFloat() * h, 3, -8, 1.5f, 2.5f, 0xFF3A3A3A,
-                    World.P_SMOKE);
+            gv.smoke(x0 + gv.rnd.nextFloat() * w, y0 + gv.rnd.nextFloat() * h);
         }
     }
 

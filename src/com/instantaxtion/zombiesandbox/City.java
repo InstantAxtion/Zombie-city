@@ -281,7 +281,13 @@ final class City {
     private long tileFrame;
     private int tilesHeld;
     private final java.util.Set<Integer> tilesPending = java.util.Collections.synchronizedSet(new java.util.HashSet<Integer>());
-    private java.util.concurrent.ExecutorService tileExec;
+    /** ((31.3) One thread for every city's tiles: one each was a thread left waiting for good with each city played. */
+    private static java.util.concurrent.ExecutorService tileExec;
+    /**
+     * ((31.3) Set by the view each frame (viewAt): what's on screen is too far out, or covers too many tiles to keep, for
+     * sharp tiles - the small whole map then, for the ground and the roofs alike.
+     */
+    boolean viewCoarse;
     static final int TILE_PX = 512;
     Bitmap.Config mapConfig;
     /** (Only while the whole map is being drawn; null otherwise.) */
@@ -1007,21 +1013,40 @@ final class City {
             oc.clipRect(x0, y0, x1, y1);
             painter.paint(oc);
         }
-        for (int ty = py0 / TILE_PX; ty <= py1 / TILE_PX; ty++)
-            for (int tx = px0 / TILE_PX; tx <= px1 / TILE_PX; tx++) {
-                if (tileEdits != null) tileEdits[ty * mapCols + tx]++;
-                Bitmap tb = mapTiles[ty * mapCols + tx];
-                if (tb == null) continue;
-                Canvas c = new Canvas(tb);
-                c.translate(-tx * TILE_PX, -ty * TILE_PX);
-                if (detail != 1f) c.scale(detail, detail);
-                c.clipRect(x0, y0, x1, y1);
-                painter.paint(c);
-            }
+        // (Under the tiles' lock: a tile the map's thread has just finished is either put in before this looks - and painted
+        // here - or sees the mark and is drawn again; never put in just after, with the change missed.)
+        synchronized (tilesPending) {
+            for (int ty = py0 / TILE_PX; ty <= py1 / TILE_PX; ty++)
+                for (int tx = px0 / TILE_PX; tx <= px1 / TILE_PX; tx++) {
+                    if (tileEdits != null) tileEdits[ty * mapCols + tx]++;
+                    Bitmap tb = mapTiles[ty * mapCols + tx];
+                    if (tb == null) continue;
+                    Canvas c = new Canvas(tb);
+                    c.translate(-tx * TILE_PX, -ty * TILE_PX);
+                    if (detail != 1f) c.scale(detail, detail);
+                    c.clipRect(x0, y0, x1, y1);
+                    painter.paint(c);
+                }
+        }
     }
 
     private final RectF ovDst = new RectF();
     private final android.graphics.Rect ovSrc = new android.graphics.Rect();
+
+    /**
+     * ((31.3) The game's view this frame: the part of the map picture on screen (its pixels) and how many screen pixels
+     * each of them takes up. Zoomed out as far as the small whole map can show, or with more tiles on screen than are
+     * kept (they'd be drawn and let go of over and over), the small whole map is drawn instead of sharp tiles.
+     */
+    void viewAt(float sx0, float sy0, float sx1, float sy1, float screenPerPixel) {
+        if (overview == null) {
+            viewCoarse = false;
+            return;
+        }
+        int cols = (int) (Math.max(sx0, sx1 - 1e-3f) / TILE_PX) - (int) (sx0 / TILE_PX) + 1;
+        int rows = (int) (Math.max(sy0, sy1 - 1e-3f) / TILE_PX) - (int) (sy0 / TILE_PX) + 1;
+        viewCoarse = screenPerPixel <= ovScale * 1.25f || cols * rows > MAX_TILES * 3 / 4;
+    }
 
     /** ((31.3) Part of the map (in the full picture's pixels) from the small whole map. */
     private void drawOverview(Canvas c, float sx0, float sy0, float sx1, float sy1, RectF dst, Paint paint) {
@@ -1078,7 +1103,10 @@ final class City {
         int tx = i % mapCols, ty = i / mapCols;
         int x0 = tx * TILE_PX, y0 = ty * TILE_PX, tw = Math.min(TILE_PX, mapW - x0), th = Math.min(TILE_PX, mapH - y0);
         for (int tries = 0; tries < 3; tries++) {
-            int edits = tileEdits[i];
+            int edits;
+            synchronized (tilesPending) {
+                edits = tileEdits[i];
+            }
             Bitmap b = Bitmap.createBitmap(tw, th, mapConfig);
             synchronized (this) {
                 Canvas c = new Canvas(b);
@@ -1104,10 +1132,11 @@ final class City {
                     regionOnly = false;
                 }
             }
-            if (edits != tileEdits[i]) continue;
-            if (tiles != mapTiles) return;
-            tiles[i] = b;
+            // (The check and the putting in together, under the lock paintMap marks changes under.)
             synchronized (tilesPending) {
+                if (edits != tileEdits[i]) continue;
+                if (tiles != mapTiles) return;
+                tiles[i] = b;
                 tilesHeld++;
                 if (tilesHeld > MAX_TILES) letGoOfTiles(tiles);
             }
@@ -1146,8 +1175,9 @@ final class City {
             sy1 = mapH;
         }
         float kx = dst.width() / Math.max(1e-3f, sx1 - sx0), ky = dst.height() / Math.max(1e-3f, sy1 - sy0);
-        // ((31.3) Shown no bigger than the small whole map is: from that, and no sharp tiles wanted.)
-        if (overview != null && kx <= ovScale * 1.25f) {
+        // ((31.3) Shown no bigger than the small whole map is: from that, and no sharp tiles wanted. (kx is only screen
+        // pixels where dst is; the game's view draws in world units on a zoomed canvas, and says so with viewAt.)
+        if (overview != null && (kx <= ovScale * 1.25f || viewCoarse)) {
             drawOverview(c, sx0, sy0, sx1, sy1, dst, paint);
             return;
         }
@@ -2102,7 +2132,8 @@ final class City {
      * view leaves them to the picture instead of drawing tens of thousands of them every frame.
      */
     boolean canopies() {
-        return detail < 0.999f;
+        // ((31.4) Big maps drawn in tiles paint treetops too, so zoomed out they aren't drawn one by one.)
+        return detail < 0.999f || tilesOnDemand;
     }
 
     /** Below this zoom (where the view shows the map picture, not sharp close-ups) the treetops are in the picture. */

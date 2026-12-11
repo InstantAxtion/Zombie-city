@@ -1418,6 +1418,8 @@ final class Fleet {
 
     /** ((22.3) Everyone given a vehicle to belong to, for onFoot. */
     final ArrayList<Entity> rigged = new ArrayList<Entity>();
+    /** ((31.4) Those dropped from rigged while held by nothing, for FleetCrews.findStrays. */
+    final ArrayList<Entity> strays = new ArrayList<Entity>();
     /** ((31.3) Seconds to the next look for strays (FleetCrews.findStrays). */
     private float strayTimer = 2;
 

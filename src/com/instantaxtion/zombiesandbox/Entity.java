@@ -91,6 +91,8 @@ final class Entity {
     transient Entity aimPick;
     /** ((31.3) In World.entities now (see World.addEntity, Death.cleanup). */
     transient boolean listed;
+    /** ((31.4) Looks in a row by FleetCrews.findStrays that found them held by nothing.) */
+    transient int strayLooks;
     /** ((27.4) Falling back with the others: where they're all making for, and until when. */
     transient float rallyX, rallyY, rallyT;
     /** ((27.5) On a commander's line: the officer, their place on it, and until when (see Commanders). */

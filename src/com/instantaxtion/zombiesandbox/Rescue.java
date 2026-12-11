@@ -104,6 +104,7 @@ final class Rescue {
             if (!waiting) continue;
             e.dead = true;
             e.removed = true;
+            e.rig = null;
             v.passengers++;
         }
         if (v.timer > 4) hoistFromTower(v);
@@ -132,6 +133,7 @@ final class Rescue {
             if (e.jobStep >= 0 && w.towerKeeper != null && e.jobStep < w.towerKeeper.length && w.towerKeeper[e.jobStep] == e) w.towerKeeper[e.jobStep] = null;
             e.dead = true;
             e.removed = true;
+            e.rig = null;
             v.passengers++;
         }
     }

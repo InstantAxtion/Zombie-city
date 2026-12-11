@@ -63,6 +63,8 @@ final class Visuals {
     float flash, hurt, daze;
     private float time;
     private World lastWorld;
+    /** ((31.3) The lists the city's drawing goes through this frame (see DrawLists); null: the live ones. */
+    DrawLists dl;
 
     Visuals() {
         for (int g = 0; g < glow.length; g++) {
@@ -529,16 +531,18 @@ final class Visuals {
     private void drawTools(Canvas c, float vx0, float vy0, float vx1, float vy1) {
         World w = lastWorld;
         if (w == null) return;
-        for (int i = 0, n = w.mines.size(); i < n; i++) {
-            float[] m = w.mines.get(i);
+        // ((31.3) The frame's copies: the simulation's step runs alongside, and takes mines and flares away.)
+        java.util.List<float[]> mines = dl != null ? dl.mines : w.mines, flares = dl != null ? dl.flares : w.flares;
+        for (int i = 0, n = mines.size(); i < n; i++) {
+            float[] m = mines.get(i);
             if (m[0] < vx0 || m[0] > vx1 || m[1] < vy0 || m[1] > vy1) continue;
             fill.setColor(0xFF23261F);
             c.drawCircle(m[0], m[1], 2.2f, fill);
             fill.setColor(m[2] > 0 ? 0xFFE0C040 : ((int) (time * 2 + i)) % 2 == 0 ? 0xFFFF3020 : 0xFF601410);
             c.drawCircle(m[0], m[1], 0.8f, fill);
         }
-        for (int i = 0, n = w.flares.size(); i < n; i++) {
-            float[] f = w.flares.get(i);
+        for (int i = 0, n = flares.size(); i < n; i++) {
+            float[] f = flares.get(i);
             float r = 70 * (0.9f + 0.1f * rnd.nextFloat()) * Math.min(1, f[2] / 4);
             if (f[0] + r < vx0 || f[0] - r > vx1 || f[1] + r < vy0 || f[1] - r > vy1) continue;
             glowAt(c, f[0], f[1], r, G_RED, 0.8f);

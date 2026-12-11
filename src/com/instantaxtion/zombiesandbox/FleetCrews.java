@@ -235,12 +235,40 @@ final class FleetCrews {
             Vehicle v = fleet.vehicles.get(i);
             aboard.addAll(v.crew);
             aboard.addAll(v.riders);
+            aboard.addAll(v.squad);
+            aboard.addAll(v.flight);
+            if (v.team != null) aboard.addAll(v.team);
             if (v.driver != null) aboard.add(v.driver);
         }
+        // Alive but on no list (let off without being put down).
         for (int i = 0, n = fleet.rigged.size(); i < n; i++) {
             Entity e = fleet.rigged.get(i);
             Vehicle r = e.rig;
             if (r == null || e.dead || e.removed || e.listed || e.ride != null || aboard.contains(e) || e == w.controlled) continue;
+            if (e.task == Dispatch.T_BOARD) e.task = Dispatch.T_NONE;
+            if (!w.release(e, r.x, r.y)) {
+                e.dead = true;
+                e.removed = true;
+                e.rig = null;
+                continue;
+            }
+            e.rig = r;
+        }
+        // ((31.4) Still marked aboard (dead and removed) a vehicle that no longer holds them.)
+        for (int i = fleet.strays.size() - 1; i >= 0; i--) {
+            Entity e = fleet.strays.get(i);
+            Vehicle r = e.rig;
+            // ((31.4) Boarding leaves them dead and removed, so a stray is one of those that no vehicle holds, seen
+            // so on two looks in a row (2 s apart), so no one is caught halfway through getting in or out.)
+            if (r == null || !e.dead || !e.removed || e.listed || e.hp <= 0 || e.ride != null || e == w.controlled
+                    || aboard.contains(e)) {
+                e.strayLooks = 0;
+                fleet.strays.remove(i);
+                continue;
+            }
+            if (++e.strayLooks < 2) continue;
+            e.strayLooks = 0;
+            fleet.strays.remove(i);
             if (e.task == Dispatch.T_BOARD) e.task = Dispatch.T_NONE;
             if (!w.release(e, r.x, r.y)) {
                 e.dead = true;
@@ -543,6 +571,8 @@ final class FleetCrews {
                 Entity e = fleet.rigged.get(i);
                 Vehicle r = e.rig;
                 if (r == null || (e.dead && (!e.removed || !r.crew.contains(e)))) {
+                    // ((31.4) One aboard nothing, not listed and not hurt to death: findStrays looks at them.)
+                    if (r != null && e.dead && e.removed && !e.listed && e.hp > 0 && e.ride == null) fleet.strays.add(e);
                     e.footGen = 0;
                     int last = fleet.rigged.size() - 1;
                     fleet.rigged.set(i, fleet.rigged.get(last));

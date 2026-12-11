@@ -216,6 +216,13 @@ final class WorldRenderer {
         // thread, and the city is drawn while it runs (GameView.startSim).)
         gv.dl.take(gv.world);
         gv.routeN = gv.followV != null && gv.followV.state == Fleet.DRIVE && gv.followV.field != null ? gv.world.fleet.traceRoute(gv.followV, gv.routeBuf) : 0;
+        // ((31.3) Also while it's still: the overlay worked out (it reads the spatial grid and the vehicles, which the step
+        // rebuilds), and the stand-in dead for fights indoors made (they come out of the simulation's own random numbers).)
+        gv.overlays.refresh(gv.world);
+        if (gv.puppets == null) {
+            gv.puppets = new Entity[10];
+            for (int i = 0; i < gv.puppets.length; i++) gv.puppets[i] = gv.world.puppetZombie(i);
+        }
         gv.startSim();
         drawGround(c, vx0, vy0, vx1, vy1);
 
@@ -271,6 +278,9 @@ final class WorldRenderer {
             float sx0 = (float) Math.floor(vx0 * dl), sy0 = (float) Math.floor(vy0 * dl);
             float sx1 = Math.min(mc.mapW, (float) Math.ceil(vx1 * dl)), sy1 = Math.min(mc.mapH, (float) Math.ceil(vy1 * dl));
             if (sx1 > sx0 && sy1 > sy0) {
+                // ((31.3) How far out the view is, in screen pixels to the map picture's: the canvas is zoomed, so drawMap
+                // can't tell from where it's asked to draw.)
+                mc.viewAt(sx0, sy0, sx1, sy1, gv.scale / dl);
                 gv.mapDst.set(sx0 / dl, sy0 / dl, sx1 / dl, sy1 / dl);
                 mc.drawMap(c, sx0, sy0, sx1, sy1, gv.mapDst, gv.bmpPaint);
             }

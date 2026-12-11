@@ -22,7 +22,8 @@ final class DrawLists {
     final ArrayList<SurvivorBases.Base> bases = new ArrayList<SurvivorBases.Base>();
     final ArrayList<World.Animal> animals = new ArrayList<World.Animal>();
     final ArrayList<float[]> policeDrones = new ArrayList<float[]>(), noiseRings = new ArrayList<float[]>(), medkits = new ArrayList<float[]>(),
-            crashes = new ArrayList<float[]>(), boats = new ArrayList<float[]>(), barriers = new ArrayList<float[]>();
+            crashes = new ArrayList<float[]>(), boats = new ArrayList<float[]>(), barriers = new ArrayList<float[]>(),
+            mines = new ArrayList<float[]>(), flares = new ArrayList<float[]>();
     final ArrayList<Dispatch.Callout> callouts = new ArrayList<Dispatch.Callout>();
     final ArrayList<Dispatch.SafeZone> zones = new ArrayList<Dispatch.SafeZone>();
     final ArrayList<Dispatch.Incident> incidents = new ArrayList<Dispatch.Incident>();
@@ -53,6 +54,8 @@ final class DrawLists {
         copy(crashes, w.crashes);
         copy(boats, w.boats);
         copy(barriers, w.barriers);
+        copy(mines, w.mines);
+        copy(flares, w.flares);
         copy(callouts, w.dispatch.callouts);
         copy(zones, w.dispatch.zones);
         copy(incidents, w.dispatch.incidents);

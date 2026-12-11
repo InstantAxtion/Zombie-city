@@ -1036,6 +1036,8 @@ final class FleetService {
                 e.task = Dispatch.T_NONE;
                 e.rig = null;
             }
+        // ((31.3) Anyone climbed in: its tries at picking them up start again (for every way on from here).)
+        if (!v.crew.isEmpty()) v.pickTries = 0;
         // ((11.0) Picked up for a call: off to it.)
         Dispatch.Incident to = v.pickupFor;
         v.pickupFor = null;
@@ -1061,7 +1063,6 @@ final class FleetService {
         // ((30.1) Nothing to take them to: soldiers on to the nearest fight still going; two or more officers in a police
         // car out on patrol in it. Nobody drives back to sit at the station or base.)
         // ((30.2) Unless they're short of rounds: then home to restock first.)
-        if (!v.crew.isEmpty()) v.pickTries = 0;
         boolean low = false;
         for (int i = 0; i < v.crew.size() && !low; i++) {
             Entity c = v.crew.get(i);

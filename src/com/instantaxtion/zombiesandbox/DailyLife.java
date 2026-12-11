@@ -548,6 +548,7 @@ final class DailyLife {
                 }
                 e.dead = true;
                 e.removed = true;
+                e.rig = null;
                 return true;
             }
             default:

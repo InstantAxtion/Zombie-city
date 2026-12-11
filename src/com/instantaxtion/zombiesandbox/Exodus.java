@@ -600,6 +600,7 @@ final class Exodus {
         e.vx = e.vy = 0;
         e.task = Dispatch.T_NONE;
         e.path = null;
+        e.rig = null;
         w.fled++;
         // (Out of it now: the war is between those still in the city.)
         w.startHumans = Math.max(1, w.startHumans - 1);

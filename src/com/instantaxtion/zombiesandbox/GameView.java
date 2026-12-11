@@ -1332,7 +1332,8 @@ final class GameView extends View implements Menu.Host {
         if (simExec == null) simExec = java.util.concurrent.Executors.newSingleThreadExecutor(new java.util.concurrent.ThreadFactory() {
             @Override
             public Thread newThread(Runnable r) {
-                Thread t = new Thread(r, "simulation");
+                // (The stack the main thread had: a new thread's default is an eighth of it.)
+                Thread t = new Thread(null, r, "simulation", 8L << 20);
                 t.setDaemon(true);
                 return t;
             }
@@ -1355,6 +1356,20 @@ final class GameView extends View implements Menu.Host {
         }
     }
 
+    /** ((31.4) Smoke from damaged buildings, x and y pairs, waiting for the step to finish (drawFrame adds it). */
+    final float[] smokeQ = new float[128];
+    int smokeN;
+
+    /** ((31.4) Smoke off a building: added now if no step is running, else once it's done. */
+    void smoke(float x, float y) {
+        if (!simBusy) {
+            world.particle(x, y, 3, -8, 1.5f, 2.5f, 0xFF3A3A3A, World.P_SMOKE);
+        } else if (smokeN < smokeQ.length) {
+            smokeQ[smokeN++] = x;
+            smokeQ[smokeN++] = y;
+        }
+    }
+
     /** ((31.3) Waits for the simulation's step to finish (anything that changes the world, or draws more than the city, comes after). */
     void joinSim() {
         java.util.concurrent.Future<?> job = simJob;
@@ -1365,6 +1380,13 @@ final class GameView extends View implements Menu.Host {
                 Thread.currentThread().interrupt();
             } catch (java.util.concurrent.ExecutionException e) {
                 simErrors++;
+                // ((31.3) Something worse than a failed step (runSteps keeps those, and running out of memory): fatal, as
+                // it was with the simulation on this thread, not swallowed with the game left frozen.)
+                if (e.getCause() instanceof Error) {
+                    simJob = null;
+                    simBusy = false;
+                    throw (Error) e.getCause();
+                }
             }
             simJob = null;
         }
@@ -1492,8 +1514,14 @@ final class GameView extends View implements Menu.Host {
         // ((31.3) The city, with the simulation's next step running alongside (it's started from drawWorld once who's on
         // screen is found); something odd read mid-step costs that frame's city, not the rest; then the step is waited
         // for before anything else is drawn.)
+        boolean worldOom = false;
         try {
             worldRenderer.drawWorld(c);
+        } catch (OutOfMemoryError oom) {
+            // ((31.3) Memory running out zoomed right in still costs a frame, not the game (as before the city was drawn
+            // on its own here); what can be worked out again is let go of once the step is done.)
+            c.restoreToCount(saves);
+            worldOom = true;
         } catch (RuntimeException ex) {
             c.restoreToCount(saves);
             drawErrors++;
@@ -1501,6 +1529,15 @@ final class GameView extends View implements Menu.Host {
         } finally {
             startSim();
             joinSim();
+            // ((31.4) Smoke the city drawing asked for while the step ran, added now it's done.)
+            if (world != null) for (int i = 0; i < smokeN; i += 2)
+                world.particle(smokeQ[i], smokeQ[i + 1], 3, -8, 1.5f, 2.5f, 0xFF3A3A3A, World.P_SMOKE);
+            smokeN = 0;
+        }
+        if (worldOom) {
+            chunks.clear();
+            if (world != null) world.freeMemory();
+            System.gc();
         }
         try {
             // ((19.5) Over the whole screen, in the game: danger, flashes, the colour grade, cinematic bars.)
@@ -1710,6 +1747,9 @@ final class GameView extends View implements Menu.Host {
     float shockCd;
     /** ((19.5) The Visuals Update's effects. */
     final Visuals vfx = new Visuals();
+    {
+        vfx.dl = dl;
+    }
     /** Sounds to play a moment from now: {seconds left, id, volume}. */
     final java.util.ArrayList<float[]> soon = new java.util.ArrayList<float[]>();
 
