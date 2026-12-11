@@ -29,6 +29,8 @@ public class MainActivity extends Activity {
         recordCrashes();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         game = new GameView(this);
+        // ((31.3) The simulation on a thread of its own, alongside the drawing.)
+        game.threadedSim = true;
         game.codePrompt = new GameView.CodePrompt() {
             @Override
             public void ask(String current) {

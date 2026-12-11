@@ -269,6 +269,24 @@ final class GameView extends View implements Menu.Host {
     /** (10.60) Police and soldiers on their way to each call, for its badge; and the followed vehicle's route. */
     final java.util.HashMap<Dispatch.Incident, int[]> inbound = new java.util.HashMap<Dispatch.Incident, int[]>();
     final int[] routeBuf = new int[700];
+    /** ((31.3) The followed vehicle's way, traced while the simulation was still (WorldRenderer.drawWorld). */
+    int routeN;
+    /** ((31.3) The lists the city's drawing goes through, copied each frame (see DrawLists). */
+    final DrawLists dl = new DrawLists();
+    /**
+     * ((31.3) The simulation on a thread of its own: its step for the next frame runs while this frame's city is drawn,
+     * not before it - on a phone with a few cores the two used to take turns, each waiting for the other. Set by the
+     * app (MainActivity); off, as in the tests, each step runs in its turn as before.
+     */
+    boolean threadedSim;
+    /** ((31.3) True while a step is running on the simulation's thread. Nothing that changes the world runs then. */
+    volatile boolean simBusy;
+    private java.util.concurrent.ExecutorService simExec;
+    private java.util.concurrent.Future<?> simJob;
+    /** ((31.3) The step worked out this frame, waiting for startSim: how many, how long, and whether at all. */
+    private int simSteps;
+    private float simStepLen;
+    private volatile boolean simOom;
     final RectF badgeRect = new RectF();
     final Path routePath = new Path();
 
@@ -276,6 +294,11 @@ final class GameView extends View implements Menu.Host {
     final java.util.ArrayList<Entity> onScreen = new java.util.ArrayList<Entity>();
     /** ((11.5) Zoomed out, each side's dots this frame (x, y pairs), drawn together; and the round pen for them.) */
     final float[][] dotBuf = new float[8][];
+    /** ((31.3) Close in on a crowd: the zombies' and civilians' bodies and heads, gathered up and drawn in one go each (WorldRenderer). */
+    final float[][] crowdBody = new float[8][], crowdHead = new float[8][];
+    final int[] crowdN = new int[8];
+    /** ((31.3) Police and army held back while a crowd is gathered, to be drawn over it. */
+    final java.util.ArrayList<Entity> drawLater = new java.util.ArrayList<Entity>();
     final int[] dotN = new int[8];
     final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     {
@@ -1150,6 +1173,7 @@ final class GameView extends View implements Menu.Host {
     }
 
     void frame(Canvas c) {
+        joinSim();
         long now = System.nanoTime();
         float rawDt = (now - lastFrame) / 1e9f;
         float dt = Math.min(0.05f, rawDt);
@@ -1257,10 +1281,23 @@ final class GameView extends View implements Menu.Host {
             else if (stepMs > 12) maxStep = Math.max(maxStep, 0.05f);
             int steps = Math.max(1, (int) Math.ceil(total / maxStep));
             float step = total / steps;
+            guardMemory(frameDt);
+            // ((31.3) On its own thread: started from the city's drawing, once who's on screen is found (startSim).)
+            if (threadedSim) {
+                simSteps = steps;
+                simStepLen = step;
+                return;
+            }
+            runSteps(steps, step);
+        }
+    }
+
+    /** ((31.3) The steps themselves: on the simulation's thread, or in turn when it's off. */
+    void runSteps(int steps, float step) {
+        {
             // Never spend much more than about half a frame simulating: when that's used up, what's left of the
             // time goes in one last, longer step (up to a tenth of a second) instead of being lost.
             long simStart = System.nanoTime();
-            guardMemory(frameDt);
             try {
                 for (int i = 0; i < steps; i++) {
                     long t0 = System.nanoTime();
@@ -1275,13 +1312,66 @@ final class GameView extends View implements Menu.Host {
                 // (10.54) Out of memory in the middle of a huge outbreak: let go of everything that can be worked out
                 // again (the ways on foot, the sharp close-ups of the map) and carry on, rather than crash.
                 world.freeMemory();
-                chunks.clear();
+                if (threadedSim) simOom = true;
+                else chunks.clear();
                 System.gc();
             } catch (RuntimeException ex) {
                 // ((10.59) Something odd in one step of a vast outbreak: that step is lost, not the whole game.)
                 simErrors++;
                 System.err.println("Zombie City: a simulation step failed: " + ex);
             }
+        }
+    }
+
+    /** ((31.3) The step worked out for this frame goes off on the simulation's thread (or runs now, threading off). */
+    void startSim() {
+        if (simSteps == 0 || simBusy) return;
+        final int steps = simSteps;
+        final float step = simStepLen;
+        simSteps = 0;
+        if (simExec == null) simExec = java.util.concurrent.Executors.newSingleThreadExecutor(new java.util.concurrent.ThreadFactory() {
+            @Override
+            public Thread newThread(Runnable r) {
+                Thread t = new Thread(r, "simulation");
+                t.setDaemon(true);
+                return t;
+            }
+        });
+        simBusy = true;
+        try {
+            simJob = simExec.submit(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        runSteps(steps, step);
+                    } finally {
+                        simBusy = false;
+                    }
+                }
+            });
+        } catch (RuntimeException rejected) {
+            simBusy = false;
+            runSteps(steps, step);
+        }
+    }
+
+    /** ((31.3) Waits for the simulation's step to finish (anything that changes the world, or draws more than the city, comes after). */
+    void joinSim() {
+        java.util.concurrent.Future<?> job = simJob;
+        if (job != null) {
+            try {
+                job.get();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (java.util.concurrent.ExecutionException e) {
+                simErrors++;
+            }
+            simJob = null;
+        }
+        simBusy = false;
+        if (simOom) {
+            simOom = false;
+            chunks.clear();
         }
     }
 
@@ -1399,8 +1489,20 @@ final class GameView extends View implements Menu.Host {
     /** ((27.3) From frame.) Draws it all - the world, the panels, the menu over them - with a drawing error noted rather than fatal; then a failed load's message and the frame rate. */
     void drawFrame(Canvas c, float dt) {
         int saves = c.getSaveCount();
+        // ((31.3) The city, with the simulation's next step running alongside (it's started from drawWorld once who's on
+        // screen is found); something odd read mid-step costs that frame's city, not the rest; then the step is waited
+        // for before anything else is drawn.)
         try {
             worldRenderer.drawWorld(c);
+        } catch (RuntimeException ex) {
+            c.restoreToCount(saves);
+            drawErrors++;
+            System.err.println("Zombie City: the city failed to draw this frame: " + ex);
+        } finally {
+            startSim();
+            joinSim();
+        }
+        try {
             // ((19.5) Over the whole screen, in the game: danger, flashes, the colour grade, cinematic bars.)
             if (!menu.isOpen() && hasGame) vfx.drawScreen(c, getWidth(), getHeight(), intensity, hudHidden);
             if (menu.isOpen()) menu.draw(c, getWidth(), getHeight(), dt);

@@ -102,8 +102,8 @@ final class BuildingRenderer {
         float cx = gv.camX + gv.getWidth() / gv.scale / 2, cy = gv.camY + gv.getHeight() / gv.scale / 2;
         float camH = Math.max(Math.max(gv.getWidth(), gv.getHeight()) / gv.scale * 0.9f, Math.max(260f, gv.world.city.maxHeight * 1.7f));
         boolean in3d = gv.settings.buildings3d();
-        for (int i = 0, n = gv.world.overwatch.size(); i < n; i++) {
-            Entity e = gv.world.overwatch.get(i);
+        for (int i = 0, n = gv.dl.overwatch.size(); i < n; i++) {
+            Entity e = gv.dl.overwatch.get(i);
             City.Building b = e.roof;
             if (b == null || !e.onTower || e.dead || e.removed) continue;
             float s = in3d ? camH / (camH - b.height) : 1;
@@ -407,9 +407,9 @@ final class BuildingRenderer {
             float ex = x0 + u * w + (((hsh >>> 4) & 15) - 7.5f) * 1.6f, ey = y0 + v * h + (((hsh >>> 12) & 15) - 7.5f) * 1.6f;
             c.drawLine(x0 + u * w, y0 + v * h, Math.max(x0, Math.min(x1, ex)), Math.max(y0, Math.min(y1, ey)), gv.stroke);
         }
-        if (dmg > 0.6f && gv.world.rnd.nextFloat() < 0.15f) {
+        if (dmg > 0.6f && gv.rnd.nextFloat() < 0.15f) {
             // Still smouldering.
-            gv.world.particle(x0 + gv.world.rnd.nextFloat() * w, y0 + gv.world.rnd.nextFloat() * h, 3, -8, 1.5f, 2.5f, 0xFF3A3A3A,
+            if (!gv.simBusy) gv.world.particle(x0 + gv.rnd.nextFloat() * w, y0 + gv.rnd.nextFloat() * h, 3, -8, 1.5f, 2.5f, 0xFF3A3A3A,
                     World.P_SMOKE);
         }
     }
@@ -864,6 +864,8 @@ final class BuildingRenderer {
     void drawFightInside(Canvas c, final City.Building b, final java.util.ArrayList<float[]> spots, float a) {
         Integer[] order = doorOrder(b, spots);
         if (gv.puppets == null) {
+            // ((31.3) Made while the simulation is still - it lends them out of its own.)
+            if (gv.simBusy) return;
             gv.puppets = new Entity[10];
             for (int i = 0; i < gv.puppets.length; i++) gv.puppets[i] = gv.world.puppetZombie(i);
         }

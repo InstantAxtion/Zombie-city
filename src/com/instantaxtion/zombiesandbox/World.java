@@ -309,7 +309,7 @@ final class World {
     static int civiliansFor(CityConfig cfg, City city, int[] force) {
         int n = cfg.civilians(city.totalResidents, city.w);
         // ((30.3) Map version 46: the figure is the civilians themselves, the police and soldiers on top.)
-        if (cfg.civic >= 46) return n;
+        if (cfg.smaller46()) return n;
         return cfg.popLadder() ? Math.max(n / 2, n - force[0] - force[1]) : n;
     }
 
@@ -565,7 +565,41 @@ final class World {
             else soldiers++;
         }
         if (city.armory != null && city.armoryGate != null) soldiers += 4;
+        // ((31.3) And the officers and soldiers the game puts down on top of the force (Population): the FBI's agents, the
+        // mounted police, the traffic officers at the lights, the SWAT teams and riot squads standing by, the prison guards
+        // and each base's scouts. Left out, the New Game screen showed about a hundred fewer police than the game then had.)
+        int nonSat = 0;
+        boolean anyPolice = false;
+        for (City.Facility x : city.facilities) {
+            if (x.kind == City.FACILITY_BASE && !x.qrf && cfg.nature() && f[1] > 0) soldiers += 4;
+            if (x.kind != City.FACILITY_POLICE) continue;
+            anyPolice = true;
+            if (x.fed) cops += cfg.v[CityConfig.OPT_SIZE] >= CityConfig.VAST ? 14 : cfg.v[CityConfig.OPT_SIZE] >= CityConfig.COLOSSAL ? 12 : 10;
+            if (!x.satellite) nonSat++;
+        }
+        if (cfg.nature() && stations > 0) {
+            cops += Math.max(2, Math.min(4, stations + 1));
+            if (nonSat > 0) cops += 3 + 2 * (nonSat - 1);
+        }
+        int swat = anyPolice ? (city.w >= 300 ? 2 : 1) : 0, armour = cfg.nature() ? Math.min(3, stations) : 0;
+        if (stations > 0) cops += (swat + armour) * 6 + armour * 6;
+        if (city.prison != null) {
+            int[] pr = city.prison;
+            int inmates = Math.max(30, Math.min(350, (pr[2] - pr[0]) * (pr[3] - pr[1]) / 9));
+            cops += Math.max(3, Math.min(10, inmates / 35)) + city.prisonPosts.size();
+        }
         return new int[]{people, cops, soldiers};
+    }
+
+    /**
+     * ((31.3) Into the list of everyone on the map - once. Someone climbing into a car is only marked removed, and taken
+     * off the list at the next sweep (up to eight steps later); out again before that, they were added a second time, and
+     * thought, moved and were counted twice from then on.
+     */
+    void addEntity(Entity e) {
+        if (e.listed) return;
+        e.listed = true;
+        entities.add(e);
     }
 
     void populate(CityConfig cfg) {
@@ -1098,7 +1132,7 @@ final class World {
             recruiting.recruitment();
         }
         if (!newRecruits.isEmpty()) {
-            for (int i = 0; i < newRecruits.size(); i++) entities.add(newRecruits.get(i));
+            for (int i = 0; i < newRecruits.size(); i++) addEntity(newRecruits.get(i));
             newRecruits.clear();
         }
     }

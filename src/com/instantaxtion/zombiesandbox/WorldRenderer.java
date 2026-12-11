@@ -211,6 +211,12 @@ final class WorldRenderer {
         gv.viewB = vy1;
         gv.onScreen.clear();
         gv.world.collectInView(vx0, vy0, vx1, vy1, gv.onScreen);
+        // ((31.3) While the simulation is still: the lists the drawing goes through copied, and the followed vehicle's way
+        // traced (that uses the route search's own working space); then the simulation's next step goes off on its own
+        // thread, and the city is drawn while it runs (GameView.startSim).)
+        gv.dl.take(gv.world);
+        gv.routeN = gv.followV != null && gv.followV.state == Fleet.DRIVE && gv.followV.field != null ? gv.world.fleet.traceRoute(gv.followV, gv.routeBuf) : 0;
+        gv.startSim();
         drawGround(c, vx0, vy0, vx1, vy1);
 
         drawGroundThings(c, vx0, vy0, vx1, vy1);
@@ -224,7 +230,7 @@ final class WorldRenderer {
         drawShots(c, vx0, vy0, vx1, vy1);
 
         gv.buildingRenderer.drawBuildings(c, vx0, vy0, vx1, vy1, detailed);
-        if (!gv.world.overwatch.isEmpty()) gv.buildingRenderer.drawOverwatch(c, vx0, vy0, vx1, vy1, detailed);
+        if (!gv.dl.overwatch.isEmpty()) gv.buildingRenderer.drawOverwatch(c, vx0, vy0, vx1, vy1, detailed);
         drawHaze(c, vx0, vy0, vx1, vy1);
         // ((27.5) Infection heat or police/army reach, over the streets and roofs.)
         gv.overlays.draw(c, gv.world, vx0, vy0, vx1, vy1);
@@ -306,10 +312,10 @@ final class WorldRenderer {
 
     /** ((27.3) Step 3.) What stands on the ground: safe zones, survivor bases, holdouts, barriers, pickups, animals, the boats, bodies, crash sites, command posts and the danger shading. */
     void drawGroundThings(Canvas c, float vx0, float vy0, float vx1, float vy1) {
-        for (int i = 0, n = gv.world.dispatch.zones.size(); i < n; i++) drawZone(c, gv.world.dispatch.zones.get(i));
-        for (int i = 0, n = gv.world.bases.size(); i < n; i++) drawBase(c, gv.world.bases.get(i), vx0, vy0, vx1, vy1);
-        for (int i = 0, n = gv.world.holdouts.size(); i < n; i++) {
-            World.Holdout h = gv.world.holdouts.get(i);
+        for (int i = 0, n = gv.dl.zones.size(); i < n; i++) drawZone(c, gv.dl.zones.get(i));
+        for (int i = 0, n = gv.dl.bases.size(); i < n; i++) drawBase(c, gv.dl.bases.get(i), vx0, vy0, vx1, vy1);
+        for (int i = 0, n = gv.dl.holdouts.size(); i < n; i++) {
+            World.Holdout h = gv.dl.holdouts.get(i);
             if (h.b.x1 + 40 < vx0 || h.b.x0 - 40 > vx1 || h.b.y1 + 40 < vy0 || h.b.y0 - 40 > vy1) continue;
             drawHoldout(c, h);
         }
@@ -334,8 +340,8 @@ final class WorldRenderer {
 
         // ((15.6) The ferry across the bay.)
         if (gv.world.ferryBoat != null) gv.vehicleRenderer.drawBoat(c, gv.world.ferryBoat);
-        for (int i = 0, n = gv.world.boats.size(); i < n; i++) {
-            float[] b = gv.world.boats.get(i);
+        for (int i = 0, n = gv.dl.boats.size(); i < n; i++) {
+            float[] b = gv.dl.boats.get(i);
             if (b[0] < vx0 - 30 || b[0] > vx1 + 30 || b[1] < vy0 - 30 || b[1] > vy1 + 30) continue;
             // (Out of sight under a bridge.)
             if (gv.world.city.isBridge((int) (b[0] / City.T), (int) (b[1] / City.T))) continue;
@@ -355,13 +361,13 @@ final class WorldRenderer {
                 c.drawCircle(px, py, 1.1f + ph * 1.6f, gv.fill);
             }
         }
-        for (int i = 0, n = gv.world.corpses.size(); i < n; i++) {
-            World.Corpse k = gv.world.corpses.get(i);
+        for (int i = 0, n = gv.dl.corpses.size(); i < n; i++) {
+            World.Corpse k = gv.dl.corpses.get(i);
             if (k.x < vx0 || k.x > vx1 || k.y < vy0 || k.y > vy1) continue;
             gv.entityRenderer.drawCorpse(c, k);
         }
-        for (int i = 0, n = gv.world.medkits.size(); i < n; i++) {
-            float[] m = gv.world.medkits.get(i);
+        for (int i = 0, n = gv.dl.medkits.size(); i < n; i++) {
+            float[] m = gv.dl.medkits.get(i);
             gv.fill.setColor(alpha(0xFF63E06B, 0.18f + 0.1f * (float) Math.sin(gv.world.time * 3)));
             c.drawCircle(m[0], m[1], 40, gv.fill);
             gv.fill.setColor(0xFFF2F2F2);
@@ -370,7 +376,7 @@ final class WorldRenderer {
             c.drawRect(m[0] - 0.7f, m[1] - 2.2f, m[0] + 0.7f, m[1] + 2.2f, gv.fill);
             c.drawRect(m[0] - 2.2f, m[1] - 0.7f, m[0] + 2.2f, m[1] + 0.7f, gv.fill);
         }
-        if (!gv.world.crashes.isEmpty()) drawCrashSites(c, vx0, vy0, vx1, vy1);
+        if (!gv.dl.crashes.isEmpty()) drawCrashSites(c, vx0, vy0, vx1, vy1);
         for (Ops.Post p : gv.world.ops.posts) if (p.up && p.truck != null) drawCommandPost(c, p, vx0, vy0, vx1, vy1);
         // ((27.0) A command post's fire mission on its way in: a red ring round where the shells will land, closing.
         for (Ops.Post p : gv.world.ops.posts) {
@@ -392,8 +398,8 @@ final class WorldRenderer {
 
     /** ((27.3) From drawGroundThings.) Barricades, by what they're built of and how damaged. */
     void drawBarricades(Canvas c, float vx0, float vy0, float vx1, float vy1) {
-        for (int i = 0, n = gv.world.barriers.size(); i < n; i++) {
-            float[] b = gv.world.barriers.get(i);
+        for (int i = 0, n = gv.dl.barriers.size(); i < n; i++) {
+            float[] b = gv.dl.barriers.get(i);
             if (b[0] < vx0 || b[0] > vx1 || b[1] < vy0 || b[1] > vy1) continue;
             if (b.length > 5 && b[5] >= 1) {
                 drawToughBarricade(c, b);
@@ -417,8 +423,8 @@ final class WorldRenderer {
 
     /** ((27.3) From drawGroundThings.) Things lying about to be picked up: crates, guns, ammo. */
     void drawPickups(Canvas c, float vx0, float vy0, float vx1, float vy1) {
-        for (int i = 0, n = gv.world.pickups.size(); i < n; i++) {
-            World.Pickup p = gv.world.pickups.get(i);
+        for (int i = 0, n = gv.dl.pickups.size(); i < n; i++) {
+            World.Pickup p = gv.dl.pickups.get(i);
             if (p.x < vx0 || p.x > vx1 || p.y < vy0 || p.y > vy1) continue;
             if (p.uses > 0) {
                 // Supply crate (on a parachute while it drops).
@@ -476,8 +482,8 @@ final class WorldRenderer {
 
     /** ((27.3) From drawGroundThings.) Animals, and the birds on the ground. */
     void drawAnimals(Canvas c, float vx0, float vy0, float vx1, float vy1) {
-        for (int i = 0, n = gv.world.animals.size(); i < n; i++) {
-            World.Animal a = gv.world.animals.get(i);
+        for (int i = 0, n = gv.dl.animals.size(); i < n; i++) {
+            World.Animal a = gv.dl.animals.get(i);
             if (a.x < vx0 - 10 || a.x > vx1 + 10 || a.y < vy0 - 10 || a.y > vy1 + 10) continue;
             if (gv.scale < 0.3f) {
                 // (A speck from up here.)
@@ -505,8 +511,8 @@ final class WorldRenderer {
             }
             c.restore();
         }
-        for (int i = 0, n = gv.world.birds.size(); i < n; i++) {
-            World.Bird b = gv.world.birds.get(i);
+        for (int i = 0, n = gv.dl.birds.size(); i < n; i++) {
+            World.Bird b = gv.dl.birds.get(i);
             if (b.flying || b.x < vx0 || b.x > vx1 || b.y < vy0 || b.y > vy1) continue;
             gv.fill.setColor(0xFF7D8088);
             c.drawCircle(b.x, b.y, 1.5f, gv.fill);
@@ -537,9 +543,35 @@ final class WorldRenderer {
                 if (e.postX < vx0 - 20 || e.postX > vx1 + 20 || e.postY < vy0 - 20 || e.postY > vy1 + 20) continue;
                 drawMortarPit(c, e);
             }
+        // ((31.3) A crowd close in (over 250 of the dead and the townspeople in view): each of them drawn as a body and a
+        // head, the lot gathered up and put down in a few strokes, rather than a figure of thirty strokes apiece - with two
+        // thousand of the dead on screen, that was over thirty thousand strokes a frame. The police and army are drawn
+        // in full, and over the crowd, so the fight stays readable.)
+        boolean crowd = false;
+        if (detailed) {
+            int many = 0;
+            for (int i = 0, n = gv.onScreen.size(); i < n && many <= CROWD; i++) {
+                Entity e = gv.onScreen.get(i);
+                if ((e.isZombie() || e.type == Entity.CIVILIAN) && e.x >= vx0 && e.x <= vx1 && e.y >= vy0 && e.y <= vy1) many++;
+            }
+            crowd = many > CROWD;
+        }
+        gv.drawLater.clear();
         for (int i = 0, n = gv.onScreen.size(); i < n; i++) {
             Entity e = gv.onScreen.get(i);
             if (e.x < vx0 || e.x > vx1 || e.y < vy0 || e.y > vy1) continue;
+            if (crowd && e != gv.world.controlled && e != gv.follow && !(e.roof != null && e.onTower)) {
+                boolean z = e.isZombie();
+                if (z || e.type == Entity.CIVILIAN) {
+                    if (e.type != Entity.GIANT) {
+                        crowdDot((z ? 0 : 4) + ((e.nameSeed >>> 3) & 3), e);
+                        continue;
+                    }
+                } else if (e.type == Entity.COP || e.type == Entity.SOLDIER) {
+                    gv.drawLater.add(e);
+                    continue;
+                }
+            }
             if (detailed && e.job == Entity.J_FISHER && e.jobStep == 1 && e.type == Entity.CIVILIAN && !e.aware) {
                 // A line out over the water, the float bobbing.
                 float ca = (float) Math.cos(e.angle), sa = (float) Math.sin(e.angle);
@@ -579,6 +611,15 @@ final class WorldRenderer {
                 b[gv.dotN[k]++] = e.x;
                 b[gv.dotN[k]++] = e.y;
             }
+        }
+        if (crowd) {
+            drawCrowd(c);
+            for (int i = 0, n = gv.drawLater.size(); i < n; i++) {
+                Entity e = gv.drawLater.get(i);
+                gv.entityRenderer.drawEntity(c, e, gv.settings.healthBars());
+                if (e.type == Entity.COP && e.role == Entity.ROLE_TRAFFIC) gv.entityRenderer.drawTrafficKit(c, e);
+            }
+            gv.drawLater.clear();
         }
         if (!detailed) {
             // (Civilians are the crowd, not the story: smaller, see-through, with a faint edge.)
@@ -623,8 +664,8 @@ final class WorldRenderer {
         drawSignals(c, vx0, vx1, vy0, vy1);
         // What the dead can hear: rings spreading out from gunfire, alarms, horns and screams.
         gv.stroke.setStrokeWidth(1.5f / Math.max(0.5f, gv.scale) * 2);
-        for (int i = 0, n = gv.world.noiseRings.size(); i < n; i++) {
-            float[] r = gv.world.noiseRings.get(i);
+        for (int i = 0, n = gv.dl.noiseRings.size(); i < n; i++) {
+            float[] r = gv.dl.noiseRings.get(i);
             float t = r[3] / 1.4f, rad = r[2] * Math.min(1, t * 1.6f);
             if (r[0] + rad < vx0 || r[0] - rad > vx1 || r[1] + rad < vy0 || r[1] - rad > vy1) continue;
             gv.stroke.setColor(alpha(0xFFFFE8B0, 0.35f * (1 - t)));
@@ -692,8 +733,8 @@ final class WorldRenderer {
 
     /** ((27.3) Step 6.) The vehicles on the ground, and the bridges and overpasses over them. */
     void drawVehicles(Canvas c, float vx0, float vy0, float vx1, float vy1, boolean detailed) {
-        for (int i = 0, n = gv.world.fleet.vehicles.size(); i < n; i++) {
-            Fleet.Vehicle v = gv.world.fleet.vehicles.get(i);
+        for (int i = 0, n = gv.dl.vehicles.size(); i < n; i++) {
+            Fleet.Vehicle v = gv.dl.vehicles.get(i);
             if (v.broken || Fleet.airborne(v)) continue;
             if (!v.lightsOn() || v.x < vx0 - 30 || v.x > vx1 + 30 || v.y < vy0 - 30 || v.y > vy1 + 30) continue;
             boolean blink = ((int) (v.anim * 8)) % 2 == 0;
@@ -704,8 +745,8 @@ final class WorldRenderer {
                 c.drawCircle(v.x + ox, v.y + oy, 10 + k * 7, gv.fill);
             }
         }
-        for (int i = 0, n = gv.world.fleet.vehicles.size(); i < n; i++) {
-            Fleet.Vehicle v = gv.world.fleet.vehicles.get(i);
+        for (int i = 0, n = gv.dl.vehicles.size(); i < n; i++) {
+            Fleet.Vehicle v = gv.dl.vehicles.get(i);
             if (Fleet.airborne(v)) continue;
             // Trains are long, so they get a wider margin before they count as off screen.
             float m = v.type == Fleet.TRAIN ? Fleet.TRAIN_LENGTH + 20 : 20;
@@ -737,8 +778,8 @@ final class WorldRenderer {
         if (!detailed) {
             float r = Math.max(4 * 1.35f, 2.6f * gv.dp / gv.scale), edge = 1.1f * gv.dp / gv.scale;
             float hl = r * 1.25f, hw = r * 0.75f;
-            for (int i = 0, n = gv.world.fleet.vehicles.size(); i < n; i++) {
-                Fleet.Vehicle v = gv.world.fleet.vehicles.get(i);
+            for (int i = 0, n = gv.dl.vehicles.size(); i < n; i++) {
+                Fleet.Vehicle v = gv.dl.vehicles.get(i);
                 if (v.broken || Fleet.airborne(v) || v.x < vx0 - 20 || v.x > vx1 + 20 || v.y < vy0 - 20 || v.y > vy1 + 20) continue;
                 int side = unitSide(v);
                 if (side < 0) continue;
@@ -781,8 +822,8 @@ final class WorldRenderer {
 
     /** ((27.3) Step 7.) Grenades in the air, particles and tracers. */
     void drawShots(Canvas c, float vx0, float vy0, float vx1, float vy1) {
-        for (int i = 0, n = gv.world.grenades.size(); i < n; i++) {
-            World.Grenade g = gv.world.grenades.get(i);
+        for (int i = 0, n = gv.dl.grenades.size(); i < n; i++) {
+            World.Grenade g = gv.dl.grenades.get(i);
             float t = g.t / g.dur;
             float x = g.sx + (g.tx - g.sx) * t, y = g.sy + (g.ty - g.sy) * t;
             float hgt = (float) Math.sin(t * Math.PI) * (g.shell ? 90 : 22);
@@ -876,13 +917,13 @@ final class WorldRenderer {
 
     /** ((27.3) Step 9, after the buildings.) Helicopters and planes, and the birds in the air. */
     void drawAircraft(Canvas c, float vx0, float vy0, float vx1, float vy1) {
-        for (int i = 0, n = gv.world.fleet.vehicles.size(); i < n; i++) {
-            Fleet.Vehicle v = gv.world.fleet.vehicles.get(i);
+        for (int i = 0, n = gv.dl.vehicles.size(); i < n; i++) {
+            Fleet.Vehicle v = gv.dl.vehicles.get(i);
             if (v.type == Fleet.HELI) gv.vehicleRenderer.drawHeli(c, v);
             else if (v.type == Fleet.JET) gv.vehicleRenderer.drawJet(c, v);
         }
-        for (int i = 0, n = gv.world.birds.size(); i < n; i++) {
-            World.Bird b = gv.world.birds.get(i);
+        for (int i = 0, n = gv.dl.birds.size(); i < n; i++) {
+            World.Bird b = gv.dl.birds.get(i);
             if (!b.flying || b.x < vx0 || b.x > vx1 || b.y < vy0 || b.y > vy1) continue;
             float wing = (float) Math.sin(b.flap) * 2.2f;
             gv.fill.setColor(0x30000000);
@@ -896,8 +937,8 @@ final class WorldRenderer {
 
     /** ((27.3) Step 10.) The marks over it all: infection, calls, call-outs, whoever is being followed, and the hazards. */
     void drawMarkers(Canvas c) {
-        for (int i = 0, n = gv.world.infection.size(); i < n; i++) {
-            World.InfectionZone z = gv.world.infection.get(i);
+        for (int i = 0, n = gv.dl.infection.size(); i < n; i++) {
+            World.InfectionZone z = gv.dl.infection.get(i);
             // ((11.0) Its quarantine wall: concrete barriers with a chain-link fence along the top.)
             float wx0 = gv.camX - 20, wy0 = gv.camY - 20, wx1 = gv.camX + gv.getWidth() / gv.scale + 20, wy1 = gv.camY + gv.getHeight() / gv.scale + 20;
             int cw = gv.world.city.w;
@@ -927,8 +968,8 @@ final class WorldRenderer {
                         z.x + (float) Math.cos(a1) * z.r, z.y + (float) Math.sin(a1) * z.r, gv.stroke);
             }
         }
-        for (int i = 0, n = gv.world.dispatch.incidents.size(); i < n; i++) {
-            Dispatch.Incident inc = gv.world.dispatch.incidents.get(i);
+        for (int i = 0, n = gv.dl.incidents.size(); i < n; i++) {
+            Dispatch.Incident inc = gv.dl.incidents.get(i);
             float pulse = (gv.world.time * 1.5f + i * 0.3f) % 1f;
             gv.stroke.setStrokeWidth(2f / Math.max(0.5f, gv.scale) + 0.6f);
             gv.stroke.setColor(alpha(0xFFFF4A3A, 1 - pulse));
@@ -941,8 +982,8 @@ final class WorldRenderer {
         // and for whoever you're following, the way they'll actually go, faintly, along the streets.)
         drawCallBadges(c);
         // Calls for help on the radio: rings going out from where the call was made.
-        for (int i = 0, n = gv.world.dispatch.callouts.size(); i < n; i++) {
-            Dispatch.Callout co = gv.world.dispatch.callouts.get(i);
+        for (int i = 0, n = gv.dl.callouts.size(); i < n; i++) {
+            Dispatch.Callout co = gv.dl.callouts.get(i);
             for (int k = 0; k < 3; k++) {
                 float ring = (co.age * 0.9f + k / 3f) % 1f;
                 gv.stroke.setStrokeWidth(1.6f / Math.max(0.5f, gv.scale) + 0.4f);
@@ -973,13 +1014,13 @@ final class WorldRenderer {
             if (gv.world.time - gv.inboundAt > 0.5f || gv.world.time < gv.inboundAt) {
                 gv.inboundAt = gv.world.time;
                 gv.inbound.clear();
-                for (int i = 0, n = gv.world.entities.size(); i < n; i++) {
-                    Entity e = gv.world.entities.get(i);
+                for (int i = 0, n = gv.dl.entities.size(); i < n; i++) {
+                    Entity e = gv.dl.entities.get(i);
                     if (e.dead || e.task != Dispatch.T_RESPOND || e.incident == null || e.onScene || e.incident.resolved) continue;
                     gv.tally(e.incident, e.type == Entity.SOLDIER, 1);
                 }
-                for (int i = 0, n = gv.world.fleet.vehicles.size(); i < n; i++) {
-                    Fleet.Vehicle v = gv.world.fleet.vehicles.get(i);
+                for (int i = 0, n = gv.dl.vehicles.size(); i < n; i++) {
+                    Fleet.Vehicle v = gv.dl.vehicles.get(i);
                     Dispatch.Incident inc = v.incident;
                     if (inc == null || inc.resolved || v.broken || (v.state != Fleet.DRIVE && v.state != Fleet.MUSTER)) continue;
                     int aboard = v.crew.size() + v.passengers;
@@ -1029,7 +1070,7 @@ final class WorldRenderer {
                 drawRoute(c, gv.follow.x, gv.follow.y, gv.follow.path, gv.follow.pathIdx, gv.follow.path.length, col, u);
             }
             if (gv.followV != null && gv.followV.state == Fleet.DRIVE && gv.followV.field != null) {
-                int n = gv.world.fleet.traceRoute(gv.followV, gv.routeBuf);
+                int n = gv.routeN;
                 int col = Fleet.army(gv.followV) ? 0xFFA8E070 : 0xFF70B0FF;
                 drawRoute(c, gv.followV.x, gv.followV.y, gv.routeBuf, 0, n, col, u);
             }
@@ -1038,8 +1079,8 @@ final class WorldRenderer {
 
     /** ((27.3) Step 11.) Drones, and the explosions over everything. */
     void drawDronesAndBlasts(Canvas c) {
-        for (int i = 0, n = gv.world.drones.size(); i < n; i++) {
-            World.Drone d = gv.world.drones.get(i);
+        for (int i = 0, n = gv.dl.drones.size(); i < n; i++) {
+            World.Drone d = gv.dl.drones.get(i);
             boolean up = d.state != World.DRONE_DOCKED;
             if (up) {
                 gv.fill.setColor(0x10A0C8FF);
@@ -1061,8 +1102,8 @@ final class WorldRenderer {
             c.drawCircle(d.x, d.y, 0.8f, gv.fill);
         }
 
-        for (int i = 0, n = gv.world.explosions.size(); i < n; i++) {
-            World.Explosion ex = gv.world.explosions.get(i);
+        for (int i = 0, n = gv.dl.explosions.size(); i < n; i++) {
+            World.Explosion ex = gv.dl.explosions.get(i);
             float t = 1 - ex.life / ex.max;
             float r = ex.r * (0.3f + 0.9f * t);
             // ((14.4) The first instant: a white flash lighting up the street well beyond the blast.)
@@ -1085,8 +1126,8 @@ final class WorldRenderer {
     void drawHazards(Canvas c) {
         float tm = gv.world.time;
         // ((18.4) The police's drones: small and dark with blue and red lights, the ground they watch ringed in blue.)
-        for (int i = 0, n = gv.world.policeDrones.size(); i < n; i++) {
-            float[] d = gv.world.policeDrones.get(i);
+        for (int i = 0, n = gv.dl.policeDrones.size(); i < n; i++) {
+            float[] d = gv.dl.policeDrones.get(i);
             if (World.hypot(d[0] - d[2], d[1] - d[3]) < 60) {
                 gv.stroke.setColor(0x506FA8FF);
                 gv.stroke.setStrokeWidth(1.5f);
@@ -1359,8 +1400,8 @@ final class WorldRenderer {
                 if (ew) c.drawRect(mid - 0.5f, t, mid + 0.5f, t + 5, gv.fill);
                 else c.drawRect(t, mid - 0.5f, t + 5, mid + 0.5f, gv.fill);
             }
-            for (int i = 0, n = gv.world.fleet.vehicles.size(); i < n; i++) {
-                Fleet.Vehicle v = gv.world.fleet.vehicles.get(i);
+            for (int i = 0, n = gv.dl.vehicles.size(); i < n; i++) {
+                Fleet.Vehicle v = gv.dl.vehicles.get(i);
                 if (Fleet.offRoad(v) || !gv.world.fleet.onBridge(v)) continue;
                 if (v.x < o[0] - 10 || v.x > o[2] + 10 || v.y < o[1] - 10 || v.y > o[3] + 10) continue;
                 gv.vehicleRenderer.drawVehicle(c, v);
@@ -1388,8 +1429,8 @@ final class WorldRenderer {
         gv.fill.setColor(0xFFB8BCC2);
         c.drawRect(x0, ry - 4.5f, x1, ry - 3.5f, gv.fill);
         c.drawRect(x0, ry + 3.5f, x1, ry + 4.5f, gv.fill);
-        for (int i = 0, n = gv.world.fleet.vehicles.size(); i < n; i++) {
-            Fleet.Vehicle v = gv.world.fleet.vehicles.get(i);
+        for (int i = 0, n = gv.dl.vehicles.size(); i < n; i++) {
+            Fleet.Vehicle v = gv.dl.vehicles.get(i);
             if (v.type != Fleet.TRAIN) continue;
             float dir = (float) Math.cos(v.angle), back = v.x - dir * Fleet.TRAIN_LENGTH;
             if (Math.max(v.x, back) < x0 || Math.min(v.x, back) > x1) continue;
@@ -1470,8 +1511,8 @@ final class WorldRenderer {
 
     /** ((25.0) Where planes came down: the broken, blackened fuselage, a torn-off wing and the scorched ground. */
     void drawCrashSites(Canvas c, float vx0, float vy0, float vx1, float vy1) {
-        for (int i = 0, n = gv.world.crashes.size(); i < n; i++) {
-            float[] k = gv.world.crashes.get(i);
+        for (int i = 0, n = gv.dl.crashes.size(); i < n; i++) {
+            float[] k = gv.dl.crashes.get(i);
             if (k[0] < vx0 - 140 || k[0] > vx1 + 140 || k[1] < vy0 - 140 || k[1] > vy1 + 140) continue;
             float u = 14f;
             boolean burning = k[3] < World.CRASH_BURN;
@@ -1781,8 +1822,8 @@ final class WorldRenderer {
         if (gv.dangerTimer <= 0) {
             gv.dangerTimer = 0.3f;
             java.util.Arrays.fill(gv.dangerGrid, 0);
-            for (int i = 0, n = gv.world.entities.size(); i < n; i++) {
-                Entity e = gv.world.entities.get(i);
+            for (int i = 0, n = gv.dl.entities.size(); i < n; i++) {
+                Entity e = gv.dl.entities.get(i);
                 if (e.dead || !e.isZombie()) continue;
                 int gx = (int) (e.x / DANGER_CELL), gy = (int) (e.y / DANGER_CELL);
                 if (gx >= 0 && gy >= 0 && gx < gw && gy < gh) gv.dangerGrid[gy * gw + gx]++;
@@ -1851,16 +1892,16 @@ final class WorldRenderer {
         int w = gv.getWidth();
         float top = gv.topRects[0].bottom + (gv.portrait ? 150 : 115) * gv.dp, bottom = gv.barTop - 60 * gv.dp;
         // The radio calls for help, tagged where they were made (for their first few seconds).
-        for (int i = 0; i < gv.world.dispatch.callouts.size(); i++) {
-            Dispatch.Callout co = gv.world.dispatch.callouts.get(i);
+        for (int i = 0; i < gv.dl.callouts.size(); i++) {
+            Dispatch.Callout co = gv.dl.callouts.get(i);
             if (co.age > 4) continue;
             float sx = gv.screenX(co.x), sy = gv.screenY(co.y);
             if (sx < 0 || sx > w || sy < top || sy > bottom) continue;
             gv.mapLabels.smallTag(c, co.label, sx, sy - 18 * gv.dp, co.color);
         }
         float pulse = (float) Math.abs(Math.sin(gv.world.time * 4));
-        for (int i = 0; i < gv.world.dispatch.convoys.size(); i++) {
-            Dispatch.Convoy cv = gv.world.dispatch.convoys.get(i);
+        for (int i = 0; i < gv.dl.convoys.size(); i++) {
+            Dispatch.Convoy cv = gv.dl.convoys.get(i);
             int col = convoyColor(cv);
             float hx = gv.screenX(cv.x), hy = gv.screenY(cv.y), tx = gv.screenX(cv.toX), ty = gv.screenY(cv.toY);
             // The route: dashes from the column to the destination, marching along.
@@ -1973,4 +2014,46 @@ final class WorldRenderer {
             }
         }
     }
+
+    /** ((31.3) How many of the dead and the townspeople in view before they're drawn as a crowd (see drawWorld). */
+    static final int CROWD = 250;
+    // (The dead in four drab, torn colours with grey-green heads; the townspeople in four brighter ones with skin-toned heads.)
+    private static final int[] CROWD_BODY = {0xFF5E5A4A, 0xFF4E5E6A, 0xFF6A4A44, 0xFF56604A, 0xFF3A6EA8, 0xFFB04A4A, 0xFFD0A040, 0xFF5A8A5A},
+            CROWD_HEAD = {0xFF9DB07E, 0xFF9DB07E, 0xFF8FA173, 0xFF8FA173, 0xFFE0BC96, 0xFFC99A74, 0xFFE0BC96, 0xFF8E6448};
+
+    /** ((31.3) One of the crowd: their body and, a little ahead the way they face, their head. */
+    private void crowdDot(int k, Entity e) {
+        float[] b = gv.crowdBody[k], h = gv.crowdHead[k];
+        int n = gv.crowdN[k];
+        if (b == null || n + 2 > b.length) {
+            int size = Math.max(512, n * 2);
+            gv.crowdBody[k] = b = b == null ? new float[size] : java.util.Arrays.copyOf(b, size);
+            gv.crowdHead[k] = h = h == null ? new float[size] : java.util.Arrays.copyOf(h, size);
+        }
+        float r = e.radius * 0.45f;
+        b[n] = e.x;
+        b[n + 1] = e.y;
+        h[n] = e.x + (float) Math.cos(e.angle) * r;
+        h[n + 1] = e.y + (float) Math.sin(e.angle) * r;
+        gv.crowdN[k] = n + 2;
+    }
+
+    /** ((31.3) The crowd, all at once: a dark edge, the bodies, then the heads - three strokes for each side. */
+    private void drawCrowd(Canvas c) {
+        for (int k = 0; k < gv.crowdN.length; k++) {
+            int n = gv.crowdN[k];
+            if (n == 0) continue;
+            gv.dotPaint.setColor(0xB0101010);
+            gv.dotPaint.setStrokeWidth(7.6f + 1.2f);
+            c.drawPoints(gv.crowdBody[k], 0, n, gv.dotPaint);
+            gv.dotPaint.setColor(CROWD_BODY[k]);
+            gv.dotPaint.setStrokeWidth(7.6f);
+            c.drawPoints(gv.crowdBody[k], 0, n, gv.dotPaint);
+            gv.dotPaint.setColor(CROWD_HEAD[k]);
+            gv.dotPaint.setStrokeWidth(4.2f);
+            c.drawPoints(gv.crowdHead[k], 0, n, gv.dotPaint);
+            gv.crowdN[k] = 0;
+        }
+    }
+
 }

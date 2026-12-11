@@ -267,6 +267,21 @@ final class City {
      */
     Bitmap[] mapTiles;
     int mapCols, mapRows, mapW, mapH;
+    /**
+     * ((31.3) The whole map once, small (ovScale of the full picture), and which sharp tiles are drawn: on the big maps
+     * they're drawn on their own thread when the view first needs them (mapTile) and let go when it's long gone, rather
+     * than the whole map drawn sharp at the start and kept - 75 MB of it, which is what set the size of the maps.
+     */
+    Bitmap overview;
+    float ovScale = 1;
+    /** ((31.3) Sharp tiles drawn when wanted (false: all of them drawn at the start, a small map). */
+    boolean tilesOnDemand;
+    long[] tileSeen;
+    int[] tileEdits;
+    private long tileFrame;
+    private int tilesHeld;
+    private final java.util.Set<Integer> tilesPending = java.util.Collections.synchronizedSet(new java.util.HashSet<Integer>());
+    private java.util.concurrent.ExecutorService tileExec;
     static final int TILE_PX = 512;
     Bitmap.Config mapConfig;
     /** (Only while the whole map is being drawn; null otherwise.) */
@@ -412,7 +427,13 @@ final class City {
      * are kept outside the game's own memory, and at 16 bits a pixel that's 75 MB, under the 100 MB a picture may be to
      * be drawn at all. Half as sharp again on every big map.)
      */
-    static final float MAP_PIXELS = 6144f;
+    // ((31.3) 16384: with the map's sharp tiles drawn only where the view is (see mapTile), memory no longer sets how big
+    // or how sharp a map can be - every map but the Large one is drawn at full sharpness, and that one nearly.)
+    static final float MAP_PIXELS = 16384f;
+    /** ((31.3) The whole map, small (at most OVERVIEW_PX across): seen zoomed out, and in place of a sharp tile not yet drawn. */
+    static final int OVERVIEW_PX = 2048;
+    /** ((31.3) Sharp tiles kept at once (about 20 MB); the least lately seen let go past it. */
+    static final int MAX_TILES = 40;
 
     City(CityConfig cfg) {
         // The map picture is kept to MAP_PIXELS across, so a big map still fits.
@@ -909,16 +930,34 @@ final class City {
         labels.clear();
         trees.clear();
         computeJunctions();
-        bitmap = Bitmap.createBitmap(mapW, mapH, mapConfig);
+        // ((31.3) A big map: the whole of it drawn small, once, and its sharp tiles left to be drawn when they're wanted.)
+        tilesOnDemand = Math.max(mapW, mapH) > OVERVIEW_PX;
+        ovScale = tilesOnDemand ? OVERVIEW_PX / (float) Math.max(mapW, mapH) : 1;
+        int ow = Math.max(1, Math.round(mapW * ovScale)), oh = Math.max(1, Math.round(mapH * ovScale));
+        bitmap = Bitmap.createBitmap(tilesOnDemand ? ow : mapW, tilesOnDemand ? oh : mapH, mapConfig);
         Canvas canvas = new Canvas(bitmap);
-        if (detail != 1f) canvas.scale(detail, detail);
-        setRes(detail);
+        float drawScale = detail * ovScale;
+        if (drawScale != 1f) canvas.scale(drawScale, drawScale);
+        setRes(drawScale);
         drawnRealistic = realistic;
         collectLabels = true;
         art.render(canvas);
         collectLabels = false;
         for (Building b : buildings) if (b.collapsed) art.drawRubble(canvas, b);
-        cutTiles();
+        if (tilesOnDemand) {
+            overview = bitmap;
+            bitmap = null;
+            mapCols = (mapW + TILE_PX - 1) / TILE_PX;
+            mapRows = (mapH + TILE_PX - 1) / TILE_PX;
+            mapTiles = new Bitmap[mapCols * mapRows];
+            tileSeen = new long[mapCols * mapRows];
+            tileEdits = new int[mapCols * mapRows];
+            tilesHeld = 0;
+            tilesPending.clear();
+        } else {
+            overview = null;
+            cutTiles();
+        }
         // (Sorted top to bottom, so the view only looks at the rows of trees on screen.)
         java.util.Collections.sort(trees, new java.util.Comparator<float[]>() {
             @Override
@@ -960,14 +999,136 @@ final class City {
         int px0 = Math.max(0, (int) Math.floor(x0 * detail) - 2), py0 = Math.max(0, (int) Math.floor(y0 * detail) - 2);
         int px1 = Math.min(mapW - 1, (int) Math.ceil(x1 * detail) + 2), py1 = Math.min(mapH - 1, (int) Math.ceil(y1 * detail) + 2);
         if (px1 < px0 || py1 < py0) return;
+        // ((31.3) Into the small whole map too, and each sharp tile it touches marked changed (one being drawn just now is
+        // drawn again); a tile not drawn yet is drawn from the city as it is, so it has the change already.)
+        if (overview != null) {
+            Canvas oc = new Canvas(overview);
+            oc.scale(detail * ovScale, detail * ovScale);
+            oc.clipRect(x0, y0, x1, y1);
+            painter.paint(oc);
+        }
         for (int ty = py0 / TILE_PX; ty <= py1 / TILE_PX; ty++)
             for (int tx = px0 / TILE_PX; tx <= px1 / TILE_PX; tx++) {
-                Canvas c = new Canvas(mapTiles[ty * mapCols + tx]);
+                if (tileEdits != null) tileEdits[ty * mapCols + tx]++;
+                Bitmap tb = mapTiles[ty * mapCols + tx];
+                if (tb == null) continue;
+                Canvas c = new Canvas(tb);
                 c.translate(-tx * TILE_PX, -ty * TILE_PX);
                 if (detail != 1f) c.scale(detail, detail);
                 c.clipRect(x0, y0, x1, y1);
                 painter.paint(c);
             }
+    }
+
+    private final RectF ovDst = new RectF();
+    private final android.graphics.Rect ovSrc = new android.graphics.Rect();
+
+    /** ((31.3) Part of the map (in the full picture's pixels) from the small whole map. */
+    private void drawOverview(Canvas c, float sx0, float sy0, float sx1, float sy1, RectF dst, Paint paint) {
+        Bitmap o = overview;
+        if (o == null) return;
+        ovSrc.set((int) Math.floor(sx0 * ovScale), (int) Math.floor(sy0 * ovScale),
+                Math.min(o.getWidth(), (int) Math.ceil(sx1 * ovScale)), Math.min(o.getHeight(), (int) Math.ceil(sy1 * ovScale)));
+        if (ovSrc.right <= ovSrc.left || ovSrc.bottom <= ovSrc.top) return;
+        c.drawBitmap(o, ovSrc, dst, paint);
+    }
+
+    /**
+     * ((31.3) Sharp tile i: here if it's been drawn, otherwise asked for (drawn on the map's own thread from the city as it
+     * is) and null for now. The ones not seen for longest are let go once there are more than MAX_TILES.
+     */
+    Bitmap mapTile(int i) {
+        tileSeen[i] = tileFrame;
+        Bitmap b = mapTiles[i];
+        if (b != null) return b;
+        if (tilesPending.add(i)) {
+            if (tileExec == null) tileExec = java.util.concurrent.Executors.newSingleThreadExecutor(new java.util.concurrent.ThreadFactory() {
+                @Override
+                public Thread newThread(Runnable r) {
+                    Thread t = new Thread(r, "map tiles");
+                    t.setDaemon(true);
+                    t.setPriority(Thread.NORM_PRIORITY - 1);
+                    return t;
+                }
+            });
+            final int ti = i;
+            final Bitmap[] tiles = mapTiles;
+            try {
+                tileExec.submit(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            if (tiles == mapTiles) drawTile(tiles, ti);
+                        } catch (Throwable t) {
+                            // (Out of memory or similar: the small whole map does meanwhile.)
+                        } finally {
+                            tilesPending.remove(ti);
+                        }
+                    }
+                });
+            } catch (RuntimeException e) {
+                tilesPending.remove(i);
+            }
+        }
+        return null;
+    }
+
+    /** ((31.3) Draws sharp tile i from the city as it is now (again, if the map changed under it meanwhile). */
+    private void drawTile(Bitmap[] tiles, int i) {
+        int tx = i % mapCols, ty = i / mapCols;
+        int x0 = tx * TILE_PX, y0 = ty * TILE_PX, tw = Math.min(TILE_PX, mapW - x0), th = Math.min(TILE_PX, mapH - y0);
+        for (int tries = 0; tries < 3; tries++) {
+            int edits = tileEdits[i];
+            Bitmap b = Bitmap.createBitmap(tw, th, mapConfig);
+            synchronized (this) {
+                Canvas c = new Canvas(b);
+                c.scale(detail, detail);
+                float wx0 = x0 / detail, wy0 = y0 / detail, wx1 = (x0 + tw) / detail, wy1 = (y0 + th) / detail;
+                c.translate(-wx0, -wy0);
+                c.clipRect(wx0, wy0, wx1, wy1);
+                setRes(detail);
+                regionOnly = true;
+                rwx0 = wx0;
+                rwy0 = wy0;
+                rwx1 = wx1;
+                rwy1 = wy1;
+                rx0 = Math.max(0, (int) (wx0 / T) - 3);
+                ry0 = Math.max(0, (int) (wy0 / T) - 3);
+                rx1 = Math.min(w, (int) (wx1 / T) + 3);
+                ry1 = Math.min(h, (int) (wy1 / T) + 3);
+                try {
+                    art.render(c);
+                    for (Building bd : buildings) if (bd.collapsed && !offRegion(bd.x0, bd.y0, bd.x1, bd.y1)) art.drawRubble(c, bd);
+                    for (int[] t : charred) charTile(c, t[0], t[1]);
+                } finally {
+                    regionOnly = false;
+                }
+            }
+            if (edits != tileEdits[i]) continue;
+            if (tiles != mapTiles) return;
+            tiles[i] = b;
+            synchronized (tilesPending) {
+                tilesHeld++;
+                if (tilesHeld > MAX_TILES) letGoOfTiles(tiles);
+            }
+            return;
+        }
+    }
+
+    /** ((31.3) The tiles not seen for longest let go, down to MAX_TILES. */
+    private void letGoOfTiles(Bitmap[] tiles) {
+        while (tilesHeld > MAX_TILES) {
+            int worst = -1;
+            long oldest = Long.MAX_VALUE;
+            for (int k = 0; k < tiles.length; k++)
+                if (tiles[k] != null && tileSeen[k] < oldest) {
+                    oldest = tileSeen[k];
+                    worst = k;
+                }
+            if (worst < 0) return;
+            tiles[worst] = null;
+            tilesHeld--;
+        }
     }
 
     final android.graphics.Rect tileSrc = new android.graphics.Rect();
@@ -985,12 +1146,27 @@ final class City {
             sy1 = mapH;
         }
         float kx = dst.width() / Math.max(1e-3f, sx1 - sx0), ky = dst.height() / Math.max(1e-3f, sy1 - sy0);
+        // ((31.3) Shown no bigger than the small whole map is: from that, and no sharp tiles wanted.)
+        if (overview != null && kx <= ovScale * 1.25f) {
+            drawOverview(c, sx0, sy0, sx1, sy1, dst, paint);
+            return;
+        }
+        tileFrame++;
         int c0 = Math.max(0, (int) (sx0 / TILE_PX)), c1 = Math.min(mapCols - 1, (int) ((sx1 - 1e-3f) / TILE_PX));
         int r0 = Math.max(0, (int) (sy0 / TILE_PX)), r1 = Math.min(mapRows - 1, (int) ((sy1 - 1e-3f) / TILE_PX));
         for (int ty = r0; ty <= r1; ty++)
             for (int tx = c0; tx <= c1; tx++) {
-                Bitmap b = mapTiles[ty * mapCols + tx];
+                int ti = ty * mapCols + tx;
+                Bitmap b = tilesOnDemand ? mapTile(ti) : mapTiles[ti];
                 float ox = tx * TILE_PX, oy = ty * TILE_PX;
+                if (b == null) {
+                    // ((31.3) Not drawn yet: the small whole map for that square meanwhile.)
+                    float qx0 = Math.max(sx0, ox), qy0 = Math.max(sy0, oy), qx1 = Math.min(sx1, ox + TILE_PX), qy1 = Math.min(sy1, oy + TILE_PX);
+                    if (qx1 <= qx0 || qy1 <= qy0) continue;
+                    ovDst.set(dst.left + (qx0 - sx0) * kx, dst.top + (qy0 - sy0) * ky, dst.left + (qx1 - sx0) * kx, dst.top + (qy1 - sy0) * ky);
+                    drawOverview(c, qx0, qy0, qx1, qy1, ovDst, paint);
+                    continue;
+                }
                 float ix0 = Math.max(sx0, ox), iy0 = Math.max(sy0, oy), ix1 = Math.min(sx1, ox + b.getWidth()), iy1 = Math.min(sy1, oy + b.getHeight());
                 if (ix1 <= ix0 || iy1 <= iy0) continue;
                 tileSrc.set((int) Math.floor(ix0 - ox), (int) Math.floor(iy0 - oy), (int) Math.ceil(ix1 - ox), (int) Math.ceil(iy1 - oy));
