@@ -161,7 +161,17 @@ final class TouchInput {
             gv.tactical = false;
             gv.hotOpen = false;
             gv.timeOpen = false;
+            gv.infoOpen = false;
             return controlTouch(ev);
+        }
+        if (gv.infoOpen) {
+            gv.mode = MODE_NONE;
+            if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) gv.infoDown = true;
+            else if (ev.getActionMasked() == MotionEvent.ACTION_UP && gv.infoDown) {
+                gv.infoDown = false;
+                gv.hud.infoTap(ev.getX(), ev.getY());
+            }
+            return true;
         }
         if (gv.hotOpen) {
             gv.mode = MODE_NONE;
@@ -357,12 +367,8 @@ final class TouchInput {
                     return true;
                 }
         }
-        if (!gv.hotBtn.isEmpty() && gv.hotBtn.contains(x, y) || !gv.hotChip.isEmpty() && gv.hotChip.contains(x, y)) {
-            gv.hud.openHot();
-            return true;
-        }
-        if (!gv.timeBtn.isEmpty() && gv.timeBtn.contains(x, y) || !gv.timeChip.isEmpty() && gv.timeChip.contains(x, y)) {
-            gv.hud.openTimeline();
+        if (!gv.infoBtn.isEmpty() && gv.infoBtn.contains(x, y) || !gv.infoChip.isEmpty() && gv.infoChip.contains(x, y)) {
+            gv.hud.openInfo();
             return true;
         }
         // ((27.5) The overlays: on to the next one (heat, reach, off).)
@@ -370,14 +376,6 @@ final class TouchInput {
                 || !gv.overlayChip.isEmpty() && gv.overlayChip.contains(x, y)) {
             gv.click();
             gv.overlays.cycle();
-            return true;
-        }
-        if (!gv.tacBtn.isEmpty() && gv.tacBtn.contains(x, y)) {
-            gv.click();
-            gv.hotOpen = false;
-            gv.tactical = true;
-            gv.tacDown = false;
-            gv.tacTimer = 0;
             return true;
         }
         if (!gv.miniX.isEmpty() && gv.miniX.contains(x, y) || !gv.mapChip.isEmpty() && gv.mapChip.contains(x, y)) {

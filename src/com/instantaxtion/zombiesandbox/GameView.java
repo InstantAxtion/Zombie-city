@@ -473,8 +473,10 @@ final class GameView extends View implements Menu.Host {
                 return true;
             case KeyEvent.KEYCODE_ESCAPE:
                 if (ev.getRepeatCount() > 0) return true;
-                if (tactical) tactical = false;
+                if (infoOpen) infoOpen = false;
+                else if (tactical) tactical = false;
                 else if (hotOpen) hotOpen = false;
+                else if (timeOpen) timeOpen = false;
                 else if (world.controlled != null && code == KeyEvent.KEYCODE_ESCAPE) touchInput.releaseControl();
                 else if (picker >= 0 || clearMenu) {
                     picker = -1;
@@ -959,6 +961,11 @@ final class GameView extends View implements Menu.Host {
     /** System back button. Returns false when the app should close. */
     boolean onBack() {
         if (loading) return true;
+        if (infoOpen && !menu.isOpen()) {
+            infoOpen = false;
+            click();
+            return true;
+        }
         if (tactical && !menu.isOpen()) {
             tactical = false;
             click();
@@ -1540,7 +1547,8 @@ final class GameView extends View implements Menu.Host {
             if (menu.isOpen()) menu.draw(c, getWidth(), getHeight(), dt);
             else if (!hudHidden) {
                 hud.drawUi(c);
-                if (tactical) hud.drawTactical(c);
+                if (infoOpen) hud.drawInfo(c);
+                else if (tactical) hud.drawTactical(c);
                 else if (hotOpen) hud.drawHot(c);
                 else if (timeOpen) hud.drawTimeline(c);
             }
@@ -1622,6 +1630,16 @@ final class GameView extends View implements Menu.Host {
     int miniCollapsed = -1;
     final Rect miniSrc = new Rect();
 
+    // ------------------------------------------------------------------ ((31.5) the Info panel
+
+    /**
+     * ((31.5) One button for everything there is to look at: the tactical map, the hot spots, the timeline, the radio
+     * log and the stats. It takes the place of the minimap's three corner buttons (and the chips with it closed).
+     */
+    boolean infoOpen, infoDown;
+    final RectF infoBtn = new RectF(), infoChip = new RectF(), infoClose = new RectF();
+    final RectF[] infoRows = {new RectF(), new RectF(), new RectF(), new RectF(), new RectF()};
+
     // ------------------------------------------------------------------ (13.8) hot spots
 
     /**
@@ -1629,7 +1647,7 @@ final class GameView extends View implements Menu.Host {
      * and how many police and soldiers are there. Tap one to go there.
      */
     boolean hotOpen, hotDown;
-    final RectF hotBtn = new RectF(), hotChip = new RectF(), hotClose = new RectF();
+    final RectF hotClose = new RectF();
     java.util.List<World.HotSpot> hot = new java.util.ArrayList<World.HotSpot>();
     final java.util.ArrayList<RectF> hotRows = new java.util.ArrayList<RectF>();
     float hotAt = -99;
@@ -1640,7 +1658,7 @@ final class GameView extends View implements Menu.Host {
 
     /** The key moments of this outbreak, newest first, with when; tap one that happened somewhere to go there. */
     boolean timeOpen, timeDown;
-    final RectF timeBtn = new RectF(), timeChip = new RectF(), timeClose = new RectF();
+    final RectF timeClose = new RectF();
     final java.util.ArrayList<RectF> timeRows = new java.util.ArrayList<RectF>();
     final java.util.ArrayList<World.Moment> timeShown = new java.util.ArrayList<World.Moment>();
 
@@ -1648,7 +1666,7 @@ final class GameView extends View implements Menu.Host {
 
     /** The whole map full screen: where the dead are, the towns, bases, checkpoints, calls and help coming in. */
     boolean tactical, tacDown;
-    final RectF tacBtn = new RectF(), tacRect = new RectF(), tacClose = new RectF();
+    final RectF tacRect = new RectF(), tacClose = new RectF();
     /** ((27.5) The overlay button on the minimap's left edge, its legend below the minimap, and the chip with the minimap closed. */
     final RectF overlayBtn = new RectF(), overlayKey = new RectF(), overlayChip = new RectF();
     android.graphics.Bitmap tacMap;

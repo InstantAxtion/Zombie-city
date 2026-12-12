@@ -29,7 +29,6 @@ final class Hud {
         this.gv = gv;
     }
 
-
     /** (10.59) The living (blue), the dead (green) and the armed (gold) over the game so far, in the box given. */
     void drawLiveGraph(Canvas c, float x0, float y0, float x1, float y1) {
         int n = gv.world.histCount;
@@ -129,14 +128,11 @@ final class Hud {
         // While you're controlling someone, the attack button goes where the minimap was.
         gv.miniX.setEmpty();
         gv.mapChip.setEmpty();
-        gv.tacBtn.setEmpty();
+        gv.infoBtn.setEmpty();
+        gv.infoChip.setEmpty();
         gv.overlayBtn.setEmpty();
         gv.overlayKey.setEmpty();
         gv.overlayChip.setEmpty();
-        gv.hotBtn.setEmpty();
-        gv.hotChip.setEmpty();
-        gv.timeBtn.setEmpty();
-        gv.timeChip.setEmpty();
         if (!gv.settings.minimap() || gv.world.controlled != null || gv.miniClosed) {
             gv.miniRect.setEmpty();
         } else {
@@ -294,22 +290,9 @@ final class Hud {
             c.drawRect(mx(gv.camX), my(gv.camY), mx((gv.camX + gv.getWidth() / gv.scale)),
                     my((gv.camY + gv.barTop / gv.scale)), gv.stroke);
             c.restore();
-            // (10.32) And a button in the other corner opens the tactical map.
-            gv.tacBtn.set(gv.miniRect.left - 2 * gv.dp, gv.miniRect.top - 2 * gv.dp, gv.miniRect.left + 16 * gv.dp, gv.miniRect.top + 16 * gv.dp);
-            gv.fill.setColor(0xE0101216);
-            c.drawCircle(gv.tacBtn.centerX(), gv.tacBtn.centerY(), 8 * gv.dp, gv.fill);
-            gv.stroke.setColor(0xFFC8CCD2);
-            gv.stroke.setStrokeWidth(1.4f * gv.dp);
-            float bx = gv.tacBtn.centerX(), by = gv.tacBtn.centerY(), bu = 3.6f * gv.dp;
-            c.drawRect(bx - bu, by - bu, bx + bu, by + bu, gv.stroke);
-            c.drawLine(bx - bu, by, bx + bu, by, gv.stroke);
-            c.drawLine(bx, by - bu, bx, by + bu, gv.stroke);
-            // ((13.8) And one in the corner below it opens the hot spots list.)
-            gv.hotBtn.set(gv.miniRect.left - 2 * gv.dp, gv.miniRect.bottom - 16 * gv.dp, gv.miniRect.left + 16 * gv.dp, gv.miniRect.bottom + 2 * gv.dp);
-            drawHotIcon(c, gv.hotBtn.centerX(), gv.hotBtn.centerY());
-            // ((14.4) And the last corner, the timeline: a little clock.)
-            gv.timeBtn.set(gv.miniRect.right - 16 * gv.dp, gv.miniRect.bottom - 16 * gv.dp, gv.miniRect.right + 2 * gv.dp, gv.miniRect.bottom + 2 * gv.dp);
-            drawClockIcon(c, gv.timeBtn.centerX(), gv.timeBtn.centerY());
+            // ((31.5) And in the top corner, Info: the tactical map, hot spots, timeline, radio log and stats.)
+            gv.infoBtn.set(gv.miniRect.left - 4 * gv.dp, gv.miniRect.top - 4 * gv.dp, gv.miniRect.left + 18 * gv.dp, gv.miniRect.top + 18 * gv.dp);
+            drawInfoIcon(c, gv.infoBtn.centerX(), gv.infoBtn.centerY());
             // ((27.5) Halfway down the left edge, the overlays: a tap goes on to the next (heat, reach, off), with its key below the minimap.)
             gv.overlayBtn.set(gv.miniRect.left - 10 * gv.dp, gv.miniRect.centerY() - 9 * gv.dp, gv.miniRect.left + 8 * gv.dp, gv.miniRect.centerY() + 9 * gv.dp);
             drawOverlayIcon(c, gv.overlayBtn.centerX(), gv.overlayBtn.centerY());
@@ -336,21 +319,15 @@ final class Hud {
             c.drawRoundRect(gv.mapChip, 9 * gv.dp, 9 * gv.dp, gv.fill);
             gv.text.setColor(0xFFF2F2F2);
             c.drawText("Map", gv.mapChip.centerX(), gv.mapChip.centerY() + 4 * gv.dp, gv.text);
-            // ((13.8) And beside it, the hot spots.)
-            float hw = gv.text.measureText("Hot spots") + 20 * gv.dp;
-            gv.hotChip.set(gv.mapChip.left - 8 * gv.dp - hw, top, gv.mapChip.left - 8 * gv.dp, top + 28 * gv.dp);
+            // ((31.5) And beside it, Info.)
+            float iw = gv.text.measureText("Info") + 20 * gv.dp;
+            gv.infoChip.set(gv.mapChip.left - 8 * gv.dp - iw, top, gv.mapChip.left - 8 * gv.dp, top + 28 * gv.dp);
             gv.fill.setColor(0xE0202227);
-            c.drawRoundRect(gv.hotChip, 9 * gv.dp, 9 * gv.dp, gv.fill);
-            gv.text.setColor(0xFFFFB0A0);
-            c.drawText("Hot spots", gv.hotChip.centerX(), gv.hotChip.centerY() + 4 * gv.dp, gv.text);
-            float tw = gv.text.measureText("Timeline") + 20 * gv.dp;
-            gv.timeChip.set(gv.hotChip.left - 8 * gv.dp - tw, top, gv.hotChip.left - 8 * gv.dp, top + 28 * gv.dp);
-            gv.fill.setColor(0xE0202227);
-            c.drawRoundRect(gv.timeChip, 9 * gv.dp, 9 * gv.dp, gv.fill);
+            c.drawRoundRect(gv.infoChip, 9 * gv.dp, 9 * gv.dp, gv.fill);
             gv.text.setColor(0xFFC8D8F0);
-            c.drawText("Timeline", gv.timeChip.centerX(), gv.timeChip.centerY() + 4 * gv.dp, gv.text);
+            c.drawText("Info", gv.infoChip.centerX(), gv.infoChip.centerY() + 4 * gv.dp, gv.text);
             float ow = gv.text.measureText("Overlay") + 20 * gv.dp;
-            gv.overlayChip.set(gv.timeChip.left - 8 * gv.dp - ow, top, gv.timeChip.left - 8 * gv.dp, top + 28 * gv.dp);
+            gv.overlayChip.set(gv.infoChip.left - 8 * gv.dp - ow, top, gv.infoChip.left - 8 * gv.dp, top + 28 * gv.dp);
             gv.fill.setColor(gv.overlays.mode != Overlays.OFF ? 0xE0404650 : 0xE0202227);
             c.drawRoundRect(gv.overlayChip, 9 * gv.dp, 9 * gv.dp, gv.fill);
             gv.text.setColor(0xFFD8E8C8);
@@ -399,23 +376,92 @@ final class Hud {
         c.drawText(hi, x, base, gv.text);
     }
 
+    /** ((31.5) A blue circle with an "i" in it. */
+    void drawInfoIcon(Canvas c, float x, float y) {
+        gv.fill.setColor(0xE0101216);
+        c.drawCircle(x, y, 10 * gv.dp, gv.fill);
+        gv.fill.setColor(0xFF3C7CD8);
+        c.drawCircle(x, y, 7.5f * gv.dp, gv.fill);
+        gv.fill.setColor(0xFFFFFFFF);
+        c.drawCircle(x, y - 3.4f * gv.dp, 1.3f * gv.dp, gv.fill);
+        c.drawRect(x - 1.1f * gv.dp, y - 1.2f * gv.dp, x + 1.1f * gv.dp, y + 4.4f * gv.dp, gv.fill);
+    }
+
+    void openInfo() {
+        gv.click();
+        gv.infoOpen = true;
+        gv.infoDown = false;
+        gv.hotOpen = false;
+        gv.timeOpen = false;
+        gv.tactical = false;
+    }
+
+    private static final String[] INFO_NAMES = {"Tactical map", "Hot spots", "Timeline", "Radio log", "Stats"};
+    private static final String[] INFO_LINES = {"The whole city: where the dead are, calls and help on the way",
+            "The busiest fights right now, the worst first", "The outbreak's key moments, newest first",
+            "Every radio message this game", "Counts, the strain, the city's readiness and who bit whom"};
+
+    /** ((31.5) The Info panel: a row for each of the five, tap one to open it. */
+    void drawInfo(Canvas c) {
+        gv.fill.setColor(0xF0101216);
+        c.drawRect(0, 0, gv.getWidth(), gv.getHeight(), gv.fill);
+        gv.text.setTextAlign(Paint.Align.CENTER);
+        gv.text.setTextSize(16 * gv.dp);
+        gv.text.setColor(0xFFF2F2F2);
+        c.drawText("Info", gv.getWidth() / 2f, 30 * gv.dp, gv.text);
+        float w = Math.min(gv.getWidth() - 32 * gv.dp, 460 * gv.dp);
+        float left = (gv.getWidth() - w) / 2, right = left + w, y = 56 * gv.dp, rowH = 58 * gv.dp;
+        for (int i = 0; i < INFO_NAMES.length; i++) {
+            RectF r = gv.infoRows[i];
+            r.set(left, y, right, y + rowH - 8 * gv.dp);
+            gv.fill.setColor(0xE0262A30);
+            c.drawRoundRect(r, 10 * gv.dp, 10 * gv.dp, gv.fill);
+            gv.text.setTextAlign(Paint.Align.LEFT);
+            gv.text.setTextSize(14 * gv.dp);
+            gv.text.setColor(0xFFF2F2F2);
+            c.drawText(INFO_NAMES[i], r.left + 14 * gv.dp, r.top + 21 * gv.dp, gv.text);
+            gv.text.setTextSize(11.5f * gv.dp);
+            gv.text.setColor(0xFFB8BCC4);
+            c.drawText(fitText(INFO_LINES[i], r.width() - 28 * gv.dp), r.left + 14 * gv.dp, r.top + 38 * gv.dp, gv.text);
+            y += rowH;
+        }
+        gv.text.setTextAlign(Paint.Align.CENTER);
+        gv.infoClose.set(gv.getWidth() - 44 * gv.dp, 8 * gv.dp, gv.getWidth() - 8 * gv.dp, 40 * gv.dp);
+        gv.fill.setColor(0xE0303238);
+        c.drawRoundRect(gv.infoClose, 9 * gv.dp, 9 * gv.dp, gv.fill);
+        gv.stroke.setColor(0xFFE0E0E0);
+        gv.stroke.setStrokeWidth(2 * gv.dp);
+        float mx = gv.infoClose.centerX(), my = gv.infoClose.centerY(), u = 6 * gv.dp;
+        c.drawLine(mx - u, my - u, mx + u, my + u, gv.stroke);
+        c.drawLine(mx - u, my + u, mx + u, my - u, gv.stroke);
+    }
+
+    void infoTap(float x, float y) {
+        gv.infoOpen = false;
+        for (int i = 0; i < gv.infoRows.length; i++) {
+            if (!gv.infoRows[i].contains(x, y)) continue;
+            if (i == 0) {
+                gv.click();
+                gv.tactical = true;
+                gv.tacDown = false;
+                gv.tacTimer = 0;
+            } else if (i == 1) openHot();
+            else if (i == 2) openTimeline();
+            else {
+                gv.click();
+                gv.menu.open(i == 3 ? Menu.LOG : Menu.STATS);
+            }
+            return;
+        }
+        gv.click();
+    }
+
     void openHot() {
         gv.click();
         gv.hotOpen = true;
         gv.hotDown = false;
         gv.tactical = false;
         gv.hotAt = -99;
-    }
-
-    /** A small red circle with a "!" in it. */
-    void drawHotIcon(Canvas c, float x, float y) {
-        gv.fill.setColor(0xE0101216);
-        c.drawCircle(x, y, 8 * gv.dp, gv.fill);
-        gv.fill.setColor(0xFFE0503C);
-        c.drawCircle(x, y, 6 * gv.dp, gv.fill);
-        gv.fill.setColor(0xFFFFFFFF);
-        c.drawRect(x - 0.9f * gv.dp, y - 3.6f * gv.dp, x + 0.9f * gv.dp, y + 0.8f * gv.dp, gv.fill);
-        c.drawCircle(x, y + 2.6f * gv.dp, 1 * gv.dp, gv.fill);
     }
 
     void drawHot(Canvas c) {
@@ -492,16 +538,6 @@ final class Hud {
         gv.timeDown = false;
         gv.hotOpen = false;
         gv.tactical = false;
-    }
-
-    void drawClockIcon(Canvas c, float x, float y) {
-        gv.fill.setColor(0xE0101216);
-        c.drawCircle(x, y, 8 * gv.dp, gv.fill);
-        gv.stroke.setColor(0xFFC8D8F0);
-        gv.stroke.setStrokeWidth(1.4f * gv.dp);
-        c.drawCircle(x, y, 5.2f * gv.dp, gv.stroke);
-        c.drawLine(x, y, x, y - 3.4f * gv.dp, gv.stroke);
-        c.drawLine(x, y, x + 2.6f * gv.dp, y, gv.stroke);
     }
 
     void drawTimeline(Canvas c) {
