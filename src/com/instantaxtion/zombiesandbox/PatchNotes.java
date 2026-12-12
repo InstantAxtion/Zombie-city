@@ -2,11 +2,18 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "31.4";
-    static final int VERSION_CODE = 314;
+    static final String VERSION = "31.5";
+    static final int VERSION_CODE = 315;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "31.5  -  Easier to follow",
+                    "Event cards: when something big happens somewhere, a card says what and where. Tap Go to see it (Settings: Event cards).",
+                    "One Info button on the minimap for the tactical map, hot spots, timeline, radio log and stats.",
+                    "The retired maps and sizes are gone from the game for good.",
+                    "Saves from 31.4 and earlier no longer load.",
+            },
             {
                     "31.4  -  Cleanup",
                     "Old saves no longer load (saves from 31.4 on only).",
