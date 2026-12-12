@@ -2446,6 +2446,9 @@ final class World {
         float x = Float.NaN, y = Float.NaN;
     }
 
+    /** ((31.5) Big moments waiting to be shown as cards (Stats.card); the screen takes them between steps. Not saved. */
+    final ArrayList<Moment> cardQ = new ArrayList<Moment>();
+
     /** The outbreak as it happened, for the summary. */
     final ArrayList<Moment> timeline = new ArrayList<Moment>();
 

@@ -37,9 +37,11 @@ final class Holdouts {
         h.count = b.occupants.size();
         h.stash = 10 * b.occupants.size();
         w.holdouts.add(h);
-        if (announce)
+        if (announce) {
             w.dispatch.say(Dispatch.WHO_INFO, null, "News: Survivors holed up on " + w.city.placeName(b.doorX, b.doorY)
                     + " have organised. They're calling themselves " + h.name + ".", b.doorX, b.doorY);
+            w.stats.card("Survivors organised: " + h.name, b.doorX, b.doorY);
+        }
         return h;
     }
 
@@ -69,6 +71,7 @@ final class Holdouts {
             if (b.collapsed || people == 0 || (b.lurkers > 0 && b.occupants.isEmpty())) {
                 w.aftermathLife.disband(h);
                 w.dispatch.say(Dispatch.WHO_INFO, null, "News: We've lost contact with " + h.name + ".", h.x, h.y);
+                w.stats.card("Contact lost with " + h.name, h.x, h.y);
                 continue;
             }
             if (!tick) continue;
@@ -81,6 +84,7 @@ final class Holdouts {
                     h.said = level;
                     w.dispatch.say(Dispatch.WHO_INFO, null, "News: " + World.cap(h.name) + (level == 1 ? " have dug in and are keeping watch."
                             : level == 2 ? " have pushed cars across the street and are filling sandbags." : " have walled off their block."), h.x, h.y);
+                    if (level == 3) w.stats.card(World.cap(h.name) + " have walled off their block", h.x, h.y);
                 }
             }
             // ((16.9) No barricading the doors as they dig in.)

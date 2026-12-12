@@ -13,17 +13,19 @@ final class Settings implements OptionSet {
             // ((19.0) The Sound Update.)
             "Ambience", "Radio chatter", "Menu sounds", "Mono audio", "Dynamic range", "Sound captions", "Shell shock",
             // ((19.5) The Visuals Update.)
-            "Effects", "Screen effects", "Colour grading"};
+            "Effects", "Screen effects", "Colour grading",
+            // ((31.5) Cards for the big moments, tap one to go there.)
+            "Event cards"};
     private static final String[][] VALUES = {VOLUME, VOLUME, {"Bird's-eye", "3D"}, ON_OFF, ON_OFF, ON_OFF, ON_OFF,
             {"Auto", "2500", "5000", "8000", "12000"}, ON_OFF, ON_OFF, {"Small", "Normal", "Large"}, ON_OFF, ON_OFF,
             {"Classic", "Realistic"}, ON_OFF, {"1", "2", "3", "4"}, {"Normal", "Heavy"},
             VOLUME, VOLUME, VOLUME, ON_OFF, {"Full", "Night"}, ON_OFF, ON_OFF,
-            {"Low", "Medium", "High", "Ultra"}, ON_OFF, ON_OFF};
+            {"Low", "Medium", "High", "Ultra"}, ON_OFF, ON_OFF, ON_OFF};
     private static final String[] KEYS = {"music", "sfx", "buildings3d", "gore", "healthBars", "shake", "fps",
             "maxPop2", "radio", "minimap", "uiSize", "battery", "nameTags", "graphics", "vibration", "feedLines", "destruction",
-            "ambience", "radioVol", "uiVol", "mono", "nightMode", "captions", "shellShock", "effects", "screenFx", "grading"};
+            "ambience", "radioVol", "uiVol", "mono", "nightMode", "captions", "shellShock", "effects", "screenFx", "grading", "eventCards"};
     // ((22.0) One line of radio on screen, not two.)
-    private static final int[] DEFAULTS = {2, 3, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 3, 3, 3, 0, 0, 0, 1, 2, 1, 1};
+    private static final int[] DEFAULTS = {2, 3, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 3, 3, 3, 0, 0, 0, 1, 2, 1, 1, 1};
     /** 0 is Auto: room for everyone who lives in the city, and plenty of zombies. */
     private static final int[] MAX_POP = {0, 2500, 5000, 8000, 12000};
 
@@ -31,7 +33,7 @@ final class Settings implements OptionSet {
      * ((21.4) The settings offered, by index: the rest stay as they come (FPS, radio, name tags, radio lines,
      * destruction, the extra volumes and sound options, screen effects and colour grading).
      */
-    private static final int[] SHOWN = {0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 13, 24, 14};
+    private static final int[] SHOWN = {0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 13, 24, 14, 27};
 
     private final SharedPreferences prefs;
     private final int[] v = DEFAULTS.clone();
@@ -75,6 +77,8 @@ final class Settings implements OptionSet {
     boolean screenEffects() { return v[25] == 1; }
     /** Each mode's own colour over the city. */
     boolean colourGrading() { return v[26] == 1; }
+    /** ((31.5) A card for each big moment where it happened (survivors organising, a riot, a prison break...): tap to go there. */
+    boolean eventCards() { return v[27] == 1; }
     /** ((12.0) How many radio messages show at once along the top.) */
     int feedLines() { return v[15] + 1; }
     boolean radio() { return v[8] == 1; }

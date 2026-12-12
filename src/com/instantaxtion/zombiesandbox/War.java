@@ -341,10 +341,12 @@ final class War {
                 w.blackout = true;
                 w.dispatch.say(Dispatch.WHO_INFO, null, "The power station has been overrun. The power is out across the city: no more sirens or broadcasts.",
                         p.doorX, p.doorY);
+                w.timeline("The power station was overrun: a blackout", p.doorX, p.doorY);
             } else if (w.blackout && !p.collapsed && w.powerThreat == 0 && w.spatial.countZombiesNear(p.doorX, p.doorY, 200) == 0
                     && w.spatial.peopleNear(p.doorX, p.doorY, 120)) {
                 w.blackout = false;
                 w.dispatch.say(Dispatch.WHO_INFO, null, "Engineers have the power station running again. The lights are back on.", p.doorX, p.doorY);
+                w.stats.card("The lights are back on", p.doorX, p.doorY);
             }
         }
     }
@@ -720,6 +722,7 @@ final class War {
             }
             w.dispatch.say(Dispatch.WHO_INFO, null, group.size() + " armed residents have taken over a building on "
                     + w.city.placeName(b.doorX, b.doorY) + " and are holding the street.", b.doorX, b.doorY);
+            w.stats.card("A militia holds " + w.city.placeName(b.doorX, b.doorY), b.doorX, b.doorY);
             // ((25.0) And they set about walling the place in: a survivor base.)
             SurvivorBases.Base sb = w.baseLife.foundBase(b, true);
             if (sb != null) for (int k = 0; k < group.size(); k++) w.baseLife.joinBase(group.get(k), sb, true);

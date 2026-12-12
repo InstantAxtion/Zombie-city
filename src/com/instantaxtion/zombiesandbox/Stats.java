@@ -316,6 +316,7 @@ final class Stats {
 
     /** (14.4) A moment that happened somewhere: the timeline can take you there. */
     void timeline(String text, float x, float y) {
+        card(text, x, y);
         if (w.timeline.size() >= 40) return;
         World.Moment m = new World.Moment();
         m.time = w.time;
@@ -323,6 +324,22 @@ final class Stats {
         m.x = x;
         m.y = y;
         w.timeline.add(m);
+    }
+
+    /**
+     * ((31.5) A card for a big moment where it happened, for the screen to show (GameView.takeCards, between steps):
+     * every moment on the timeline that has a place, and the others the systems call out (survivors organising,
+     * militias, the power going). Only the newest few are kept.
+     */
+    void card(String text, float x, float y) {
+        if (Float.isNaN(x)) return;
+        if (w.cardQ.size() >= 6) w.cardQ.remove(0);
+        World.Moment m = new World.Moment();
+        m.time = w.time;
+        m.text = text;
+        m.x = x;
+        m.y = y;
+        w.cardQ.add(m);
     }
 
     /** A hero's milestone, called out on the radio. */

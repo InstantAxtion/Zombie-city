@@ -194,6 +194,27 @@ final class GameView extends View implements Menu.Host {
     float headTime;
     int seenBanner;
     static final float HEAD_SECONDS = 4.5f;
+    /**
+     * ((31.5) Cards for the big moments (World.cardQ), one at a time above the tool bar: tap one to go there. Never
+     * more than three waiting; the camera only moves if the card is tapped.
+     */
+    final java.util.ArrayList<World.Moment> cards = new java.util.ArrayList<World.Moment>();
+    float cardTime;
+    final RectF cardRect = new RectF();
+    static final float CARD_SECONDS = 7f;
+
+    /** ((31.5) The step's new cards, taken between steps (the simulation isn't running). */
+    void takeCards() {
+        if (world == null) return;
+        if (hasGame && !menu.isOpen() && settings.eventCards() && !world.cardQ.isEmpty()) {
+            for (int i = 0; i < world.cardQ.size(); i++) {
+                if (cards.size() >= 3) cards.remove(1 < cards.size() ? 1 : 0);
+                cards.add(world.cardQ.get(i));
+            }
+        }
+        world.cardQ.clear();
+    }
+
     /** Where the radio feed ended this frame (the headline band goes below it in portrait). */
     float feedBottom;
 
@@ -593,6 +614,7 @@ final class GameView extends View implements Menu.Host {
         // ((10.63) Pins belong to the city they were made in: a new map starts with none, not stars left lying on
         // the ground where those people stood in the last one.)
         pinned.clear();
+        cards.clear();
         inspectB = null;
         inspectZ = null;
         inspectBase = null;
@@ -845,6 +867,7 @@ final class GameView extends View implements Menu.Host {
         selection.clear();
         lastAction.clear();
         pinned.clear();
+        cards.clear();
         System.gc();
         loader = new Thread(new Runnable() {
             @Override
@@ -874,6 +897,7 @@ final class GameView extends View implements Menu.Host {
         // ((10.63) Pins belong to the city they were made in: a new map starts with none, not stars left lying on
         // the ground where those people stood in the last one.)
         pinned.clear();
+        cards.clear();
         selection.clear();
         inspectB = null;
         inspectZ = null;
@@ -904,6 +928,7 @@ final class GameView extends View implements Menu.Host {
         // ((10.63) Pins belong to the city they were made in: a new map starts with none, not stars left lying on
         // the ground where those people stood in the last one.)
         pinned.clear();
+        cards.clear();
         inspectB = null;
         inspectZ = null;
         inspectBase = null;
@@ -1481,6 +1506,13 @@ final class GameView extends View implements Menu.Host {
                 headline(world.warBanner, world.warSub, good ? 0xFF8FB8FF : 0xFF9BE070);
             }
         }
+        if (!cards.isEmpty()) {
+            cardTime += dt;
+            if (cardTime > CARD_SECONDS || cards.get(0) == null) {
+                cards.remove(0);
+                cardTime = 0;
+            }
+        }
         if (!headlines.isEmpty()) {
             headTime += dt;
             if (headTime > HEAD_SECONDS) {
@@ -1535,6 +1567,7 @@ final class GameView extends View implements Menu.Host {
             if (world != null) for (int i = 0; i < smokeN; i += 2)
                 world.particle(smokeQ[i], smokeQ[i + 1], 3, -8, 1.5f, 2.5f, 0xFF3A3A3A, World.P_SMOKE);
             smokeN = 0;
+            takeCards();
         }
         if (worldOom) {
             chunks.clear();

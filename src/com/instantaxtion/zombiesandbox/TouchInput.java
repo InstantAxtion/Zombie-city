@@ -395,6 +395,18 @@ final class TouchInput {
             gv.click();
             return true;
         }
+        // ((31.5) A big moment's card: off to where it happened.)
+        if (!gv.cardRect.isEmpty() && gv.cardRect.contains(x, y) && !gv.cards.isEmpty()) {
+            World.Moment m = gv.cards.remove(0);
+            gv.cardTime = 0;
+            gv.follow = null;
+            gv.followV = null;
+            gv.camX = m.x - gv.getWidth() / gv.scale / 2;
+            gv.camY = m.y - gv.barTop / gv.scale / 2;
+            gv.clampCamera();
+            gv.click();
+            return true;
+        }
         if (!gv.lastAction.isEmpty() && gv.undoRect.contains(x, y)) {
             gv.click();
             undo();

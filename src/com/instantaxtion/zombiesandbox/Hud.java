@@ -1425,7 +1425,36 @@ final class Hud {
         if (gv.picker >= 0) gv.toolBar.drawPicker(c);
 
         drawHeadlines(c);
+        drawCard(c);
         if (gv.settings.captions()) drawCaptions(c, gv.frameDt);
+    }
+
+    /** ((31.5) The big moment's card above the tool bar: what happened and where, and Go to see it. */
+    void drawCard(Canvas c) {
+        gv.cardRect.setEmpty();
+        if (gv.cards.isEmpty() || gv.world.controlled != null || gv.picker >= 0 || gv.clearMenu) return;
+        World.Moment m = gv.cards.get(0);
+        float a = Math.min(1, Math.min(gv.cardTime * 4, (GameView.CARD_SECONDS - gv.cardTime) / 0.6f));
+        if (a <= 0) return;
+        float w = Math.min(gv.getWidth() - 32 * gv.dp, 440 * gv.dp), h = 40 * gv.dp;
+        float left = (gv.getWidth() - w) / 2, bottom = gv.barTop - 56 * gv.dp, top = bottom - h;
+        if (top < gv.barTop * 0.35f) return;
+        gv.cardRect.set(left, top, left + w, bottom);
+        gv.fill.setColor(alpha(0xEE14181E, a));
+        c.drawRoundRect(gv.cardRect, 10 * gv.dp, 10 * gv.dp, gv.fill);
+        gv.fill.setColor(alpha(0xFFE8C547, a));
+        c.drawCircle(left + 16 * gv.dp, top + h / 2, 4 * gv.dp, gv.fill);
+        gv.text.setTextSize(13 * gv.dp);
+        gv.text.setTextAlign(Paint.Align.RIGHT);
+        gv.text.setColor(alpha(0xFF7CE04A, a));
+        c.drawText("Go \u203A", left + w - 12 * gv.dp, top + h / 2 + 4.5f * gv.dp, gv.text);
+        float go = gv.text.measureText("Go \u203A") + 22 * gv.dp;
+        gv.text.setTextAlign(Paint.Align.LEFT);
+        gv.text.setColor(alpha(0xFFF2F2F2, a));
+        c.drawText(fitText(m.text, w - 30 * gv.dp - go), left + 28 * gv.dp, top + h / 2 + 4.5f * gv.dp, gv.text);
+        // How long it stays: a thin bar along the bottom.
+        gv.fill.setColor(alpha(0x60E8C547, a));
+        c.drawRect(left + 10 * gv.dp, bottom - 2 * gv.dp, left + 10 * gv.dp + (w - 20 * gv.dp) * (1 - gv.cardTime / GameView.CARD_SECONDS), bottom - 1 * gv.dp, gv.fill);
     }
 
     /** ((27.3) From drawUi.) The line over the tool bar saying what the tool in hand will do. */
