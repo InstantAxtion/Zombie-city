@@ -46,11 +46,9 @@ final class CityBlocks extends CityPart {
         cityHallSquare(takeBlock(used, hall));
         if (preset != 9) moreGovernment(used, hall, preset);
         // (Since 10.5, every town has its own National Guard armory, out towards the edge of town.)
-        if (city.cfg.civic >= 2) {
-            int arm = govBlock(used, 9, 7, hall, -2);
-            if (arm < 0) arm = govBlock(used, 7, 6, hall, -2);
-            if (arm >= 0) armoryCompound(takeBlock(used, arm));
-        }
+        int arm = govBlock(used, 9, 7, hall, -2);
+        if (arm < 0) arm = govBlock(used, 7, 6, hall, -2);
+        if (arm >= 0) armoryCompound(takeBlock(used, arm));
     }
 
     void moreGovernment(boolean[] used, int hall, int preset) {
@@ -1202,14 +1200,12 @@ final class CityBlocks extends CityPart {
         }
         if (hq != null) addServicePad(hq.x, hq.y, PAD_POLICE);
         // ((31.0) Map version 51: a police helicopter at every third station besides, up to four in all.)
-        if (city.cfg.civic >= 51) {
-            int k = 0, extra = 0;
-            for (Facility f : new java.util.ArrayList<Facility>(city.facilities)) {
-                if (f.kind != FACILITY_POLICE || f == hq || f.fed) continue;
-                if (k++ % 3 == 2 && extra < 3) {
-                    addServicePad(f.x, f.y, PAD_POLICE);
-                    extra++;
-                }
+        int k = 0, extra = 0;
+        for (Facility f : new java.util.ArrayList<Facility>(city.facilities)) {
+            if (f.kind != FACILITY_POLICE || f == hq || f.fed) continue;
+            if (k++ % 3 == 2 && extra < 3) {
+                addServicePad(f.x, f.y, PAD_POLICE);
+                extra++;
             }
         }
         if (hospital != null) addServicePad(hospital.x, hospital.y, PAD_RESCUE);
@@ -1269,7 +1265,7 @@ final class CityBlocks extends CityPart {
             for (int i = x; i < x + pw; i++)
                 if (city.tiles[j * city.w + i] == GRASS && city.rnd.nextFloat() < 0.13f && !city.hasNeighbor(i, j, TREE))
                     city.tiles[j * city.w + i] = TREE;
-        if (organic && city.cfg.civic >= 11) {
+        if (organic) {
             // (Since 10.26) No trees standing in the middle of the footpaths.
             float pcx = x + pw / 2f, pcy = y + ph / 2f, rx = pw * 0.32f, ry = ph * 0.3f;
             for (int j = y; j < y + ph; j++)

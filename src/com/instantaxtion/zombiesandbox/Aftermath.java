@@ -25,7 +25,6 @@ final class Aftermath {
             w.prison.prisonLife();
         }
         if (w.city.apron != null) w.exodus.airportLife();
-        w.recruiting.reservePilots();
         if (((int) w.time) % 5 == 0) w.fleet.stationHelis();
         w.war.government();
         w.war.updateAlert();

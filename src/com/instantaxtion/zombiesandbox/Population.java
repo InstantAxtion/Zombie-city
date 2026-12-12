@@ -143,7 +143,7 @@ final class Population {
      */
     int roadCars(int cars) {
         // (Every officer, not five in six: nobody walks a beat now.)
-        return w.city.cfg.civic >= 50 ? Math.max(1, (int) Math.ceil(cars / World.PATROL_SHARE / 2)) : cars;
+        return Math.max(1, (int) Math.ceil(cars / World.PATROL_SHARE / 2));
     }
 
     /** The police: most out in patrol cars, the rest at their precincts. */
@@ -164,7 +164,7 @@ final class Population {
         // so a big city had dozens fewer officers than it should.)
         int aboard = 0;
         for (City.Facility f : precincts)
-            if (f != null && f.satellite && cfg.civic >= 19)
+            if (f != null && f.satellite)
                 for (int k = 0; k < 2 && ci < cars; k++, ci++) {
                     Fleet.Vehicle v = w.fleet.startPatrol(f);
                     if (v != null) {
@@ -174,7 +174,7 @@ final class Population {
                 }
         for (int i = 0; ci < cars; i++, ci++) {
             City.Facility f = precincts[i % precincts.length];
-            if (cfg.civic >= 19 && town > 0) while (f.satellite) f = precincts[++i % precincts.length];
+            if (town > 0) while (f.satellite) f = precincts[++i % precincts.length];
             Fleet.Vehicle v = w.fleet.startPatrol(f);
             if (v != null) {
                 made++;
@@ -185,7 +185,7 @@ final class Population {
         // ((28.0) A country town's station keeps four of its own in (a car's crew seated, two more inside); the rest are at
         // the city's precincts. Each had an equal share before - and the 27.5 cities, a corner or two of them left as
         // country, have half a dozen such towns: a third of the force stood about in the hamlets out in the fields.)
-        int sats = stations - town, satEach = cfg.civic >= 40 && town > 0 ? Math.min(4, copsAtStations / stations) : -1;
+        int sats = stations - town, satEach = town > 0 ? Math.min(4, copsAtStations / stations) : -1;
         int inTown = satEach >= 0 ? copsAtStations - sats * satEach : copsAtStations, shares = satEach >= 0 ? town : stations;
         int k = 0;
         for (City.Facility f : w.city.facilities) {
@@ -615,7 +615,7 @@ final class Population {
                 break;
             case Entity.COP:
                 // ((31.0) Map version 51: body armour under the uniform - a fifth tougher.)
-                e.hp = w.city.cfg.civic >= 51 ? 80 : 60;
+                e.hp = 80;
                 e.radius = 3.8f;
                 e.speed = 22;
                 e.runSpeed = 40;
@@ -824,12 +824,10 @@ final class Population {
         }
         // ((28.0) The city's precincts first: the country towns' stations came first in the list, and the SWAT teams and
         // riot squads all stood by out at the hamlets.)
-        if (w.city.cfg.civic >= 40) {
-            ArrayList<City.Facility> sorted = new ArrayList<City.Facility>();
-            for (City.Facility f : pol) if (!f.satellite && !f.fed) sorted.add(f);
-            for (City.Facility f : pol) if (f.satellite || f.fed) sorted.add(f);
-            pol = sorted;
-        }
+        ArrayList<City.Facility> sorted = new ArrayList<City.Facility>();
+        for (City.Facility f : pol) if (!f.satellite && !f.fed) sorted.add(f);
+        for (City.Facility f : pol) if (f.satellite || f.fed) sorted.add(f);
+        pol = sorted;
         if (!pol.isEmpty()) {
             int have = 0, riot = 0;
             for (City.Facility f : pol) {

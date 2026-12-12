@@ -157,25 +157,6 @@ final class CivilianAI {
 
     /** Called up or volunteering: on the way to the pad or to sign up - not with the dead close. True when that was their step. */
     private boolean enlistStep(final Entity e, final Entity threat, final float threatDist, final float dt) {
-        // ((11.0) A reserve pilot called up: to the pad.)
-        if (e.task == Dispatch.T_ENLIST && e.pilotFor != null) {
-            if (threat != null && threatDist < 45) {
-                w.movement.flee(e, (e.x - threat.x) / threatDist, (e.y - threat.y) / threatDist, e.runSpeed);
-                return true;
-            }
-            if (w.recruiting.pilotWalk(e)) return true;
-        }
-        // Volunteers on their way to sign up.
-        if (e.task == Dispatch.T_ENLIST) {
-            if (threat != null && threatDist < 60 || e.enlistAt == null) {
-                // Not now: run, and maybe try again later.
-                e.task = Dispatch.T_NONE;
-                e.enlistAt = null;
-            } else {
-                w.recruiting.enlistWalk(e, dt);
-                return true;
-            }
-        }
         return false;
     }
 

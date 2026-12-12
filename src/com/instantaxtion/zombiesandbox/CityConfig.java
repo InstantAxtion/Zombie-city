@@ -274,7 +274,7 @@ final class CityConfig implements OptionSet {
 
     boolean exodus() { return exodus != EXODUS_OFF; }
 
-    boolean littleNature() { return (outskirts == 1 || crossroads()) && civic >= 7; }
+    boolean littleNature() { return (outskirts == 1 || crossroads()); }
     /**
      * Which public buildings the city was laid out with: 0 as before 10.4, 1 the government quarter (10.4),
      * 2 and the National Guard armory (10.5), 3 the bigger maps of 10.10 with hills, mountains, lakes, streams
@@ -282,12 +282,12 @@ final class CityConfig implements OptionSet {
      * lanes, a ranger station and fire lookout towers), 5 the lanes of 10.18 (no stretch of tarmac in the
      * middle of a dirt lane) and the real cities, 6 the driveways of 10.19, 7 the helipads and busier outskirts of 10.20, 8 dirt lanes that stay dirt into town (10.23), 9 streets that line up, more kinds of road and hills in town (10.24), 10 curved streets in the suburbs (10.25), 11 farm fields and park paths kept clear (10.26), 12 the ring road, wider avenues and stations on the road network (10.28), 13 highway interchanges with slip roads instead of crossroads (10.29), 14 fuller country on the Massive maps with a big army base and its checkpoints (10.30), 15 one-way slip roads that run in alongside the highway, and the Gigantic size (10.31), 16 bridges over the highway at the interchanges, the army base checkpoints (10.32), 17 nothing joining the highway but its slip roads, and fuller maps (10.33), 18 every road joined up, and livelier maps (10.34), 21 another police station on every map from the Default size up, 22 the beltway right round the map, 23 an army base out in the country from the Default size up (bigger on the Massive maps) and a police headquarters, 24 buildings of more shapes than a box (10.52), 25 about the same number of people on every map (10.63), 28 winding neighbourhoods on more of the map and homes set back by different amounts (11.5), 29 the airport on the big city maps (16.0), 30 no hospital (16.5), 31 no fire stations (16.9), 40 every city its own (27.5: its grid, district mix, downtown, park, colours and the new neighbourhoods), 41 police stations on every island (28.0), 42 the quick reaction force's base near the middle of town (28.7), 43 more town on the mostly-country maps (29.0), 44 every map but the island ones a fifth smaller across (29.7), 45 Prison Island and Theme Park Island too (29.8). Saved games rebuild with what they had.
      */
-    // ((31.2) 52: no recruitment, and no medevac - the wounded fight on (World.noRecruits, World.noMedevac).)
+    // ((31.2) 52: no recruitment, and no medevac - the wounded fight on (Recruitment and FleetMedevac removed in 31.4.)
     // ((31.3) 53: the full-size maps and their people again (smaller46, smaller47).)
     int civic = 53;
 
     /** ((16.9) Fire stations: only in cities built before 16.9. There's been no fire service since 10.49. */
-    boolean fireStations() { return civic < 31; }
+    boolean fireStations() { return false; }
 
     /** ((28.7) The quick reaction force's small base near the middle of town (map version 42, wherever there's an army). */
     /**
@@ -295,39 +295,39 @@ final class CityConfig implements OptionSet {
      * villages bigger and one more village, Swamp Bayou's town bigger with more and bigger hamlets, Frozen North's town
      * wider and deeper, Desert City's spreading over more of the desert.)
      */
-    boolean moreTown() { return civic >= 43; }
+    boolean moreTown() { return true; }
 
-    boolean qrfBase() { return civic >= 42 && militaryBase() && !bigGarrison(); }
+    boolean qrfBase() { return militaryBase() && !bigGarrison(); }
 
     /** ((16.9) An FBI field office in town (cities built since 16.9). */
-    boolean fbiOffice() { return civic >= 31; }
+    boolean fbiOffice() { return true; }
 
     /** ((21.4) Map version 32: three or four small islands round the Archipelago's big one.) */
-    boolean moreIslands() { return civic >= 32; }
+    boolean moreIslands() { return true; }
 
     /** ((22.0) Map version 33: a second mall and a walled prison on the bigger maps, malls that shelter more. */
-    boolean v22() { return civic >= 33; }
+    boolean v22() { return true; }
 
     /** ((22.4) Map version 35: one-of-a-kind landmarks, fewer car parks, roads that stop short of the river. */
-    boolean landmarks() { return civic >= 35; }
+    boolean landmarks() { return true; }
 
     /** ((16.5) A hospital in town: only in cities built before 16.5. It had nothing left to do. */
-    boolean hospital() { return civic < 30; }
+    boolean hospital() { return false; }
 
     /** Hills, mountains, streams, lakes, parks and campsites (cities built since 10.10). */
-    boolean nature() { return civic >= 3; }
+    boolean nature() { return true; }
 
     /** Fords, trails that cross the lanes and the railway, the ranger station and fire towers (since 10.14). */
-    boolean wilds() { return civic >= 4; }
+    boolean wilds() { return true; }
 
     /** Country lanes that stay dirt all the way (since 10.18). */
-    boolean dirtLanes() { return civic >= 5; }
+    boolean dirtLanes() { return true; }
 
     /** Driveways out to the road from houses and farms that open onto nothing but grass (since 10.19). */
-    boolean driveways() { return civic >= 6; }
+    boolean driveways() { return true; }
 
     /** Helipads for the police and rescue helicopters, livelier outskirts with their own small towns (since 10.20). */
-    boolean servicePads() { return civic >= 7; }
+    boolean servicePads() { return true; }
 
     int preset() {
         return v[OPT_PRESET];
@@ -452,7 +452,7 @@ final class CityConfig implements OptionSet {
     boolean prisonIsland() { return v[OPT_PRESET] == PRISON_ISLAND; }
 
     /** ((15.10) An airport on the edge of town: on the big city maps, from the Default size up.) */
-    boolean airport() { return (v[OPT_PRESET] == METROPOLIS || v[OPT_PRESET] == TOWERS) && v[OPT_SIZE] >= MEDIUM && civic >= 29; }
+    boolean airport() { return (v[OPT_PRESET] == METROPOLIS || v[OPT_PRESET] == TOWERS) && v[OPT_SIZE] >= MEDIUM; }
 
     /** Islands only comes in one size: it counts as Massive for everything that depends on size. */
     void normalize() {
@@ -591,7 +591,7 @@ final class CityConfig implements OptionSet {
     int tiles() {
         // ((22.3) Map version 34: every city a fifth smaller across (nine tenths, twice), the same number of people in it -
         // an outbreak quicker to work out, a new city quicker to make and a third less memory for the map.)
-        boolean small = civic >= 34;
+        boolean small = true;
         int t;
         if (v[OPT_PRESET] == ISLANDS) t = nature() ? (small ? 1040 : ISLANDS_TILES) : 512;
         else if (v[OPT_PRESET] == ARCHIPELAGO) t = small ? 1040 : ARCHIPELAGO_TILES;
@@ -607,22 +607,8 @@ final class CityConfig implements OptionSet {
     /** ((30.3) How much smaller across than its size used to be (1 none): a fifth on 44 (45 for the two islands), a fifth again on 46. */
     float shrinkScale() {
         float s = shrunk() ? SHRINK : 1;
-        if (smaller46()) s *= SHRINK;
         // ((30.4) Map version 47: a fifth smaller again.)
-        if (smaller47()) s *= SHRINK;
         return s;
-    }
-
-    /**
-     * ((31.3) Map version 53: the maps and the people as they were before 30.3 - the full-size maps, the twenty to thirty
-     * thousand people, the stations, bases and forces that went with them. Versions 46 to 52 had them cut down.
-     */
-    boolean smaller46() {
-        return civic >= 46 && civic < 53;
-    }
-
-    boolean smaller47() {
-        return civic >= 47 && civic < 53;
     }
 
     /** ((29.7) How much smaller across the maps are from map version 44. */
@@ -634,8 +620,8 @@ final class CityConfig implements OptionSet {
      */
     boolean shrunk() {
         int p = v[OPT_PRESET];
-        if (civic < 44 || p == ISLANDS || p == ARCHIPELAGO) return false;
-        return civic >= 45 || (p != PRISON_ISLAND && p != THEME_PARK);
+        if (p == ISLANDS || p == ARCHIPELAGO) return false;
+        return true || (p != PRISON_ISLAND && p != THEME_PARK);
     }
 
     /**
@@ -658,7 +644,7 @@ final class CityConfig implements OptionSet {
         return size >= 0 && size < VALUES[OPT_SIZE].length ? VALUES[OPT_SIZE][size] : "";
     }
     /** (10.30) A big army base out in the country: every Massive and Huge map with country round the town. */
-    boolean outskirtsBase() { return civic >= 14 && civic < 26 && (massive() || (civic >= 23 && v[OPT_SIZE] >= LARGE)) && water() == W_NONE && coreFraction() < 0.99f; }
+    boolean outskirtsBase() { return false && (massive() || (v[OPT_SIZE] >= LARGE)) && water() == W_NONE && coreFraction() < 0.99f; }
 
     int size() { return v[OPT_SIZE]; }
 
@@ -687,21 +673,11 @@ final class CityConfig implements OptionSet {
         // The Garrison State keeps its open country for its bases and the prison.)
         // ((22.9) Desert City: open desert round a town that sprawls over seven tenths of the map.)
         if (p == DESERT) return moreTown() ? 0.85f : 0.7f;
-        if (civic >= 26) {
-            int t = tiles();
-            float band = Math.max(28, t * 0.04f) * 2f / t;
-            return Math.max(p == 9 ? 0.72f : 0.78f, 1 - band);
-        }
-        if (p == 9) return v[OPT_SIZE] <= SMALL ? 0.6f : 0.5f;
-        if (p == 9) return v[OPT_SIZE] <= SMALL ? 0.6f : 0.5f;
-        float town = new float[]{1f, 0.86f, 0.8f, 0.76f, 0.74f, 0.66f, 0.66f, 0.66f, 0.66f}[v[OPT_SIZE]];
-        // (Since 10.30 the Massive and Huge maps have more country round the town, for its towns and the base.)
-        if (civic >= 14 && massive()) town = v[OPT_SIZE] >= GIGANTIC ? 0.7f : v[OPT_SIZE] >= HUGE ? 0.6f : 0.66f;
-        // (10.33) Less empty country: the town reaches further out (the country beyond fills with towns too).
-        if (civic >= 17) town = Math.min(1f, town + (v[OPT_SIZE] >= GIGANTIC ? 0.04f : massive() ? 0.08f : 0.02f));
-        // ((10.56) The Garrison State keeps more open country round the town, for its bases and the prison.)
-        return p == 6 ? town * 0.8f : town;
+        int t = tiles();
+        float band = Math.max(28, t * 0.04f) * 2f / t;
+        return Math.max(p == 9 ? 0.72f : 0.78f, 1 - band);
     }
+
     /** How many of a city's residents (everyone its homes can house) are in the game. */
     int civilians(int residents) {
         return Math.round(residents * RESIDENT_SHARE[v[OPT_CIVILIANS]] * POP_MORE);
@@ -716,13 +692,13 @@ final class CityConfig implements OptionSet {
     private static final int[] POP_TILES = {128, 192, 256, 320, 456, 568, 832, 1040, 1464};
     private static final int[] POP_TARGET = {2500, 5000, 8000, 12000, 16000, 20000, 25000, 28000, 30000};
 
-    boolean popLadder() { return civic >= 36; }
+    boolean popLadder() { return true; }
 
     /** ((22.6) Map version 37: more colours for homes, shops, flats, cars and people, more names for streets and places. */
-    boolean variety() { return civic >= 37; }
+    boolean variety() { return true; }
 
     /** ((22.8) Map version 38: themed neighbourhoods, more colours, another hundred landmarks. */
-    boolean neighbourhoods() { return civic >= 38; }
+    boolean neighbourhoods() { return true; }
 
     /**
      * The people at the start: from the size of the map on version 36 (a smooth step up from size to size, thinner
@@ -743,18 +719,6 @@ final class CityConfig implements OptionSet {
                     break;
                 }
         float dens = density() == 0 ? 0.5f : 1f;
-        if (smaller46()) {
-            // ((30.3) Map version 46: 5,000 people on the Default size, 7,500 on Big, 10,000 on Large (the island maps as Big),
-            // the country towns no fewer than the Default, whatever the map; smaller (old) sizes fewer, in step.)
-            float k = tiles >= POP_TILES[6] ? Math.min(1f, (tiles - POP_TILES[6]) / (float) (POP_TILES[8] - POP_TILES[6])) : -1;
-            float people = k >= 0 ? (tiles <= POP_TILES[7] ? 5000 + 2500 * (tiles - POP_TILES[6]) / (float) (POP_TILES[7] - POP_TILES[6])
-                    : 7500 + 2500 * (tiles - POP_TILES[7]) / (float) (POP_TILES[8] - POP_TILES[7]))
-                    : 5000f * target / POP_TARGET[6];
-            if (k < 0) people *= dens;
-            // ((30.4) Map version 47: fewer in step with the smaller ground (a fifth smaller across, so 64% of the people).)
-            float area = smaller47() ? SHRINK * SHRINK : 1;
-            return Math.round(Math.min(10000, people) * area * RESIDENT_SHARE[v[OPT_CIVILIANS]] / RESIDENT_SHARE[PEOPLE_ABOUT]);
-        }
         return Math.round(target * dens * RESIDENT_SHARE[v[OPT_CIVILIANS]] / RESIDENT_SHARE[PEOPLE_ABOUT] * POP_MORE);
     }
     /**
@@ -770,7 +734,7 @@ final class CityConfig implements OptionSet {
     }
 
     /** ((30.4) Map version 47: police, soldiers and the help from outside 15% fewer. */
-    float forceCut() { return smaller47() ? 0.85f : 1f; }
+    float forceCut() { return 1f; }
 
     /** ((26.0) Police/army strength (a New Game choice, not one of the eight in v): Weak, Normal, Strong. */
     static final int OPT_FORCE = 10;
@@ -836,11 +800,11 @@ final class CityConfig implements OptionSet {
         int s = v[OPT_SIZE];
         int was = n == 0 ? 0 : Math.max(1, n - (s == TINY ? 1 : 0)) + (s >= LARGE ? 1 : 0) + (s >= MASSIVE ? 1 : 0) + (s >= HUGE ? 1 : 0) + (s >= GIGANTIC ? 2 : 0)
                 // ((10.52) One more on every map from the Default size up.)
-                + (civic >= 21 && s >= LARGE ? 1 : 0);
+                + (s >= LARGE ? 1 : 0);
         // ((13.0) Twice as many, and two more again on the Colossal map.)
         int n2 = was * 2 + (s >= COLOSSAL ? 2 : 0);
         // ((30.4) Map version 47: in step with the smaller maps - about half as many on maps half as wide as they were.)
-        return smaller47() && n2 > 0 ? Math.max(1, Math.round(n2 * shrinkScale())) : n2;
+        return false && n2 > 0 ? Math.max(1, Math.round(n2 * shrinkScale())) : n2;
     }
 
     /** Medics: the hospital's, and the paramedics at the fire stations, growing with the city. */
@@ -849,13 +813,13 @@ final class CityConfig implements OptionSet {
         return Math.max(4, Math.min(36, Math.round(residents / 110f)));
     }
     /** ((26.1) Every map has an army base since map version 39.) */
-    boolean militaryBase() { return map(7) == 1 || civic >= 39; }
+    boolean militaryBase() { return map(7) == 1 || true; }
 
     /**
      * ((26.1) Map version 39: Islands and Archipelago told apart - each of the Islands its own kind of town (the city,
      * the suburbs, the port, the old town), the Archipelago a tropical chain (palms and beaches, its outer islands villages).
      */
-    boolean distinctIslands() { return civic >= 39; }
+    boolean distinctIslands() { return true; }
 
     /** (13.0) Army bases in town besides the main one: one on the Default and Large maps, up to four on the Colossal. */
     int extraBases() {
@@ -863,7 +827,7 @@ final class CityConfig implements OptionSet {
         int s = v[OPT_SIZE];
         int n = s < LARGE ? 0 : s <= MASSIVE ? 1 : s == HUGE ? 2 : s == GIGANTIC ? 3 : 4;
         // ((30.4) Map version 47: fewer, for the smaller maps.)
-        return smaller47() ? Math.round(n * shrinkScale()) : n;
+        return n;
     }
 
     /** How many of a landmark (0 church, 1 school, 2 fire station, 3 supermarket, 4 gas station, 5 cemetery). */

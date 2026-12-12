@@ -159,7 +159,7 @@ final class CityGenerator extends CityPart {
                 continue;
             }
             // ((11.5) More of the names an American city's districts go by.)
-            if (city.cfg.civic >= 28 && !front) {
+            if (!front) {
                 String[] opts;
                 switch (d.type) {
                     case DT_DOWNTOWN: opts = usedUnique[DT_COUNT - 1] ? new String[]{wd + " Center", "Uptown", "The Financial District"} : new String[]{"Downtown"}; break;
@@ -479,7 +479,7 @@ final class CityGenerator extends CityPart {
      * fronts onto it there but the slip roads.
      */
     boolean byHighway(int x, int y, int margin) {
-        if (city.cfg.civic < 17 || city.oneWay == null || city.hwyAxis < 0) return false;
+        if (city.oneWay == null || city.hwyAxis < 0) return false;
         int a = (city.hwyAxis == 0 ? y : x) - city.hwyAt;
         return a >= -margin && a <= 6 + margin;
     }
@@ -560,7 +560,7 @@ final class CityGenerator extends CityPart {
         }
         // On the biggest maps a stretch of suburb is laid out as a neighbourhood of its own, not more grid.
         // ((11.5) From the Large size up, and the old town too: not everything on the one grid.)
-        boolean more = city.cfg.civic >= 28;
+        boolean more = true;
         // ((27.5) The city's great park, one big block of it with no streets across, where this city wants it.)
         if (look != null && look.bigPark && bigParkBlock == null && city.w >= 192 && depth >= 1 && bw >= 34 && bh >= 34 && bw <= 80 && bh <= 80
                 && city.waterKind != CityConfig.W_ISLANDS && !city.desert) {
@@ -607,12 +607,12 @@ final class CityGenerator extends CityPart {
         }
         boolean big = Math.max(bw, bh) > (city.w > 220 ? 84 : 68) && depth < 3 && !rural;
         // (Since 10.28 more of the bigger streets are avenues: two lanes each way.)
-        if (city.cfg.civic >= 12 && !rural && depth < 4 && Math.max(bw, bh) > (city.w > 220 ? 60 : 52)) big = true;
+        if (!rural && depth < 4 && Math.max(bw, bh) > (city.w > 220 ? 60 : 52)) big = true;
         // ((22.9) Desert City: wide roads, an avenue round nearly every few blocks.)
         if (city.desert && depth < 6 && Math.max(bw, bh) > 44) big = true;
         int roadW = big ? 5 : 3, minSide = 16;
         // ((11.1) The great cross-town routes, the first splits of a big town, are boulevards: three lanes each way.)
-        if (city.cfg.civic >= 27 && big && depth <= 1 && Math.max(bw, bh) > 150) roadW = 7;
+        if (big && depth <= 1 && Math.max(bw, bh) > 150) roadW = 7;
         // ((22.9) Desert City: the first street across town is the Strip, a boulevard whatever the size of the map.)
         if (city.desert && depth == 0 && stripSt == null) roadW = 7;
         // ((15.2) Downtown Towers: past the first cross-town routes, every street is a narrow one between the towers.)
@@ -624,7 +624,7 @@ final class CityGenerator extends CityPart {
         // and the main routes across it (the first few splits) three: with every officer and soldier out in a car or a
         // truck, the one-lane-each-way streets jammed solid at every call.)
         // (Not on Theme Park Island: its park takes every block it can get, and wider streets left none for the police.)
-        if (city.cfg.civic >= 51 && !rural && !city.themePark) roadW = big && depth <= 2 ? 7 : 5;
+        if (!rural && !city.themePark) roadW = big && depth <= 2 ? 7 : 5;
         boolean vertical;
         if (bw > bh * 1.3f) vertical = true;
         else if (bh > bw * 1.3f) vertical = false;
@@ -650,7 +650,7 @@ final class CityGenerator extends CityPart {
         // Big-map suburbs grew a bit at a time: more T-junctions, fewer streets running dead straight.
         if (city.w >= 400 && (dt == DT_SUBURB || dt == DT_PARKSIDE)) align = Math.min(align, 0.55f);
         // (Since 10.24 streets line up across the junctions nearly everywhere; only the old town still wanders.)
-        boolean lineUp = city.cfg.civic >= 9;
+        boolean lineUp = true;
         if (lineUp) align = dt == DT_OLDTOWN ? 0.8f : 1f;
         // ((27.5) Some cities grew a street at a time: more of their streets jog at the junctions.)
         if (look != null && dt != DT_DOWNTOWN) align -= look.jog;
@@ -722,7 +722,7 @@ final class CityGenerator extends CityPart {
 
     void generate() {
         special = WaterMap.of(city);
-        look = city.cfg.civic >= 40 && !city.cfg.themePark() && !city.cfg.spaceCenter() ? new CityCharacter(city.cfg.seed) : null;
+        look = !city.cfg.themePark() && !city.cfg.spaceCenter() ? new CityCharacter(city.cfg.seed) : null;
         placeTown();
         layStreets();
         layCountry();
@@ -764,7 +764,7 @@ final class CityGenerator extends CityPart {
         if (city.cfg.nature() && m > 0) {
             // The town sits off to one side, leaving wide open country on the other for the hills and the park.
             Random sr = new Random(city.cfg.seed * 31L + 11);
-            int side = sr.nextInt(4), shift = (int) (m * (city.cfg.civic >= 26 ? 0 : 0.55f));
+            int side = sr.nextInt(4), shift = (int) (m * (0));
             int dx = side == 0 ? -shift : side == 1 ? shift : 0, dy = side == 2 ? -shift : side == 3 ? shift : 0;
             bx0 += dx;
             bx1 += dx;
@@ -775,7 +775,7 @@ final class CityGenerator extends CityPart {
             wildSide = side == 0 ? 1 : side == 1 ? 0 : side == 2 ? 3 : 2;
             // (10.34) Every map its own shape: the town longer one way than the other, and off-centre the
             // other way too.
-            if (city.cfg.civic >= 18 && city.waterKind == CityConfig.W_NONE && city.cfg.civic < 26) {
+            if (city.waterKind == CityConfig.W_NONE && false) {
                 // (Only ever narrower than the square, so there's still room round it for the highway and the ring road.)
                 float squeeze = 0.78f + sr.nextFloat() * 0.22f;
                 boolean across = sr.nextBoolean();
@@ -899,7 +899,7 @@ final class CityGenerator extends CityPart {
             splitTop(bx0 + in, by0 + in, bx1 - in, by1 - in);
         }
         // ((11.1) Not since the thin band of country: whole corners of town left as fields undid it.)
-        if (organic && city.cfg.civic < 27) landGen.erodeTown(bx0, by0, bx1, by1);
+        if (organic && false) landGen.erodeTown(bx0, by0, bx1, by1);
         // ((27.5) Map version 40: most big towns lose a corner or two to the fields, each its own shape.)
         if (organic && look != null && city.waterKind == CityConfig.W_NONE && !city.desert && !city.spaceCenter && city.w >= 456
                 // ((28.0) Not the maps laid out their own way.)
@@ -919,18 +919,18 @@ final class CityGenerator extends CityPart {
         // Out in the country, a highway runs past the town.
         if (m >= 16) roadGen.highway(bx0, by0, bx1, by1);
         if (city.region != null) city.region.afterHighway(bx0, by0, bx1, by1);
-        if (m >= 16 && city.cfg.civic >= 12) roadGen.ringRoad(bx0, by0, bx1, by1);
+        if (m >= 16) roadGen.ringRoad(bx0, by0, bx1, by1);
         // (10.52) Map version 22: the beltway right round the map, before the country fills in round it (on the
         // water maps, the roads round the edge of town: see outerBelt).
-        if (city.cfg.civic >= 22 && m >= 16 && city.waterKind == CityConfig.W_NONE) roadGen.beltway();
+        if (m >= 16 && city.waterKind == CityConfig.W_NONE) roadGen.beltway();
         if (m > 0) {
             int n = city.w >= 400 ? 3 + city.rnd.nextInt(3) : city.w >= 300 ? 1 + city.rnd.nextInt(2) : city.rnd.nextInt(2);
             // (Since 10.20 the country is busier: more hamlets, the bigger ones small towns of their own.)
             if (city.cfg.servicePads()) n = city.w >= 600 ? 7 + city.rnd.nextInt(3) : city.w >= 400 ? 5 + city.rnd.nextInt(2) : city.w >= 300 ? 3 + city.rnd.nextInt(2) : 1 + city.rnd.nextInt(2);
             // (Since 10.30 the Massive and Huge maps' country is much fuller: twice the places, more of them towns.)
-            if (city.cfg.civic >= 14 && city.cfg.massive()) n = city.w >= 900 ? 22 + city.rnd.nextInt(4) : city.w >= 650 ? 15 + city.rnd.nextInt(3) : 11 + city.rnd.nextInt(3);
+            if (city.cfg.massive()) n = city.w >= 900 ? 22 + city.rnd.nextInt(4) : city.w >= 650 ? 15 + city.rnd.nextInt(3) : 11 + city.rnd.nextInt(3);
             // (10.33) Fuller still: half as many places again, closer together (as many as there's room for).
-            if (city.cfg.civic >= 17) n = n * 3 / 2 + 1;
+            n = n * 3 / 2 + 1;
             // (10.30) A big army base of its own out in the country, on the Massive maps (laid out first, so the
             // towns and farms go round it).
             if (city.cfg.outskirtsBase()) baseGen.outskirtsBase();
@@ -1127,8 +1127,8 @@ final class CityGenerator extends CityPart {
             // still nowhere, the stations may stand closer together. Theme Park Island and the Archipelago often had one.)
             // ((31.0) Map version 51: the wider streets leave smaller blocks - closer together, then on a smaller block,
             // rather than a town with no police station at all.)
-            boolean wide = city.cfg.civic >= 51;
-            for (int relax = 0; relax < (wide ? 4 : (city.cfg.civic >= 41 && city.islandRects != null) ? 3 : 1) && options.isEmpty(); relax++)
+            boolean wide = true;
+            for (int relax = 0; relax < (wide ? 4 : (city.islandRects != null) ? 3 : 1) && options.isEmpty(); relax++)
             for (int k = 0; k < city.blocks.size(); k++) {
                 int[] b = city.blocks.get(k);
                 int least = wide && relax >= 2 ? 5 : 6;
@@ -1150,7 +1150,7 @@ final class CityGenerator extends CityPart {
             if (options.isEmpty()) break;
             int k = options.get(city.rnd.nextInt(options.size()));
             // ((10.52) The first is the police headquarters: the biggest block on offer, up to twice a station's.)
-            if (city.cfg.civic >= 23 && n == 0) {
+            if (n == 0) {
                 int area = 0;
                 for (int o : options) {
                     int[] b = city.blocks.get(o);
@@ -1164,7 +1164,7 @@ final class CityGenerator extends CityPart {
             used[k] = true;
             int[] b = city.blocks.get(k);
             city.fill(b[0], b[1], b[2] - b[0], b[3] - b[1], SIDEWALK);
-            lotGen.serviceBuilding(b[0] + 1, b[1] + 1, b[2] - b[0] - 2, b[3] - b[1] - 2, STATION, city.cfg.civic >= 23 && n == 0 ? 0 : n + 1);
+            lotGen.serviceBuilding(b[0] + 1, b[1] + 1, b[2] - b[0] - 2, b[3] - b[1] - 2, STATION, n == 0 ? 0 : n + 1);
         }
 
         // One hospital, as far as it can be from the police stations. ((16.5) Not any more: nobody went there for
@@ -1218,7 +1218,7 @@ final class CityGenerator extends CityPart {
             fo.name = Dispatch.federal(city.country) + " Field Office";
         }
 
-        if (city.cfg.civic > 0) lotGen.government(used);
+        lotGen.government(used);
     }
 
     /**
@@ -1395,7 +1395,7 @@ final class CityGenerator extends CityPart {
             // (A massive map's town runs right out to the country band: only the odd farm inside it.)
             if (city.w >= 400) farmChance *= 0.25f;
             // ((11.1) The town's edge isn't worn away any more: the farms start a ring further in.)
-            if (fd > (city.cfg.civic >= 27 ? 0.68f : 0.8f) && iw >= 7 && ih >= 7 && city.rnd.nextFloat() < farmChance) {
+            if (fd > (0.68f) && iw >= 7 && ih >= 7 && city.rnd.nextFloat() < farmChance) {
                 landGen.farm(ix, iy, iw, ih);
                 // ((27.5) One block fewer the landmarks might have had, so they still come out at their number.)
                 if (look != null) lmOpen--;
@@ -1440,7 +1440,7 @@ final class CityGenerator extends CityPart {
                 if (dir == 0 || dir == 3 || city.hasNeighborDir(x, y)) continue;
                 if (city.railY0 >= 0 && y >= city.railY0 - 1 && y <= city.railY0 + city.railRows) continue;
                 // (Nobody parks on the highway, against the barrier, since 10.29.)
-                if (city.cfg.civic >= 13 && city.oneWay != null && city.oneWay[y * city.w + x] != 0) continue;
+                if (city.oneWay != null && city.oneWay[y * city.w + x] != 0) continue;
                 if (city.rnd.nextFloat() > carChance) continue;
                 if (city.hasNeighbor(x, y, CAR)) continue;
                 // Parked against the kerb, never in the middle lanes.
@@ -1477,7 +1477,7 @@ final class CityGenerator extends CityPart {
             else st.name = city.country.streetName(base, st.main || len > 40, city.rnd);
         }
         for (Street st : ringStreets) st.name = city.country.ringRoad;
-        if (city.cfg.civic >= 22 && city.waterKind != CityConfig.W_NONE) roadGen.outerBelt();
+        if (city.waterKind != CityConfig.W_NONE) roadGen.outerBelt();
         for (Street st : beltStreets) {
             st.name = BELTWAY;
             city.streets.add(st);
@@ -1756,7 +1756,6 @@ final class CityGenerator extends CityPart {
      * line, so the bridge carries the road on; failing that, the middle (fallback). Map version 27 on.
      */
     int mainLine(boolean vertical, int lo, int hi, int fallback, int[] a, int[] b) {
-        if (city.cfg.civic < 27) return fallback;
         int best = fallback;
         float bs = -Float.MAX_VALUE;
         for (Street st : city.streets) {
@@ -1995,7 +1994,7 @@ final class CityGenerator extends CityPart {
     /** (10.52) The whole of the wild side, not just its outer half (a Default map's country base keeps off it all). */
     boolean inWildBand(int x, int y, boolean whole) {
         // ((10.33) Only the outer half of it: towns and farms are allowed nearer town.)
-        boolean half = city.cfg.civic >= 17 && !whole;
+        boolean half = !whole;
         switch (wildSide) {
             case 0: return x < (half ? city.townX0 / 2 : city.townX0);
             case 1: return x >= (half ? (city.townX1 + city.w) / 2 : city.townX1);

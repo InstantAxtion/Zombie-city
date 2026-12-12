@@ -277,7 +277,7 @@ final class FleetPatrols {
         for (int i = 0, m = fleet.vehicles.size(); i < m && paired < 4; i++) {
             Vehicle v = fleet.vehicles.get(i);
             if (v.type != CRUISER || !v.patrol || v.state != PATROL || v.crew.size() != 1 || v.kind == K_BIKE || v.incident != null
-                    || v.player != null || v.pickupFor != null || v.broken || FleetMedevac.needsRepair(v) || v.ammoRun != null) continue;
+                    || v.player != null || v.pickupFor != null || v.broken || FleetRepairs.needsRepair(v) || v.ammoRun != null) continue;
             // (The rangers' trucks go out with the one ranger at the wheel: the others are on foot by design, one of
             // them minding the station, and that one was being picked up and driven off, leaving it empty.)
             if (v.agency == 3) continue;
@@ -452,7 +452,7 @@ final class FleetPatrols {
     Vehicle seatedCar(City.Facility f) {
         for (int i = 0, n = fleet.vehicles.size(); i < n; i++) {
             Vehicle o = fleet.vehicles.get(i);
-            if (o.standby && o.type == CRUISER && !o.broken && !FleetMedevac.needsRepair(o) && FleetMedevac.repairing(o) == null && o.crew.size() >= 2 && o.squad.isEmpty()
+            if (o.standby && o.type == CRUISER && !o.broken && !FleetRepairs.needsRepair(o) && FleetRepairs.repairing(o) == null && o.crew.size() >= 2 && o.squad.isEmpty()
                     && World.hypot(o.x - f.x, o.y - f.y) < f.r + 300) return o;
         }
         return null;
@@ -500,7 +500,7 @@ final class FleetPatrols {
                 if (e.role != Entity.ROLE_RIFLE || e.outsider || (e.agency == 4) != f.fed || World.footPatrol(e)) continue;
                 if (World.hypot(e.x - f.x, e.y - f.y) < 220) free.add(e);
             }
-            for (int k = 0; k < empty.size() && free.size() >= (city.cfg.civic >= 50 ? crewOf() : 4); k++) {
+            for (int k = 0; k < empty.size() && free.size() >= (crewOf()); k++) {
                 Vehicle v = empty.get(k);
                 for (int j = 0; j < crewOf(); j++) fleet.crews.board(v, free.remove(free.size() - 1));
                 v.passengerType = Entity.COP;
@@ -514,7 +514,7 @@ final class FleetPatrols {
         float bd = Float.MAX_VALUE;
         for (int i = 0, n = fleet.vehicles.size(); i < n; i++) {
             Vehicle v = fleet.vehicles.get(i);
-            if (!v.patrol || v.state != PATROL || v.broken || v.parked || v.crew.isEmpty() || FleetMedevac.needsRepair(v)) continue;
+            if (!v.patrol || v.state != PATROL || v.broken || v.parked || v.crew.isEmpty() || FleetRepairs.needsRepair(v)) continue;
             // Highway patrol and sheriffs keep to their own roads until the town is under attack; then they
             // come in as backup (when no town car is nearer). Rangers stay out in the country.
             boolean town = city.inTown(x, y) && !city.nearHighway(x, y, 300);
@@ -649,7 +649,7 @@ final class FleetPatrols {
      */
     /** ((30.8) Officers to a patrol car: four on map version 50 (see Population.roadCars), two before. */
     int crewOf() {
-        return city.cfg.civic >= 50 ? 4 : 2;
+        return 4;
     }
 
     boolean carsFull(Dispatch.Incident inc, Vehicle except) {
@@ -717,7 +717,7 @@ final class FleetPatrols {
                 if (!e.dead && e.type == Entity.COP && World.hypot(e.x - f.x, e.y - f.y) < f.r + 250) officers++;
             }
             // ((31.0) Map version 50: a car for every four of them, and a couple more - nobody walks a beat for want of one.)
-            int want = (city.cfg.civic >= 50 ? Math.max(2, Math.min(30, (officers + 3) / 4 + 2)) : Math.max(2, Math.min(8, (officers + 1) / 2))) - have;
+            int want = (Math.max(2, Math.min(30, (officers + 3) / 4 + 2))) - have;
             float[] g = city.nearestDrivable(f.gateX > 0 ? f.gateX : f.x, f.gateY > 0 ? f.gateY : f.y);
             for (int k = 0; k < want && g != null; k++) {
                 float[] p = fleet.armyUnits.bay(g, f);

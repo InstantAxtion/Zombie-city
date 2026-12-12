@@ -278,8 +278,8 @@ final class CityOutskirts extends CityPart {
                     : r < 0.25f ? NB_CLOSES : r < 0.45f ? NB_CRESCENT : r < 0.65f ? NB_GREEN : r < 0.8f ? NB_ESTATE : NB_GATED;
         }
         // (Since 10.25 roads needn't be straight: some suburbs are laid out with winding streets instead.)
-        if (city.cfg.civic >= 10 && (type == NB_CLOSES || type == NB_CRESCENT || (city.cfg.civic >= 28 && type == NB_GREEN))
-                && city.rnd.nextFloat() < (city.cfg.civic >= 28 ? 0.75f : 0.4f)) type = NB_WINDING;
+        if ((type == NB_CLOSES || type == NB_CRESCENT || (type == NB_GREEN))
+                && city.rnd.nextFloat() < (0.75f)) type = NB_WINDING;
         int[] green = null;
         switch (type) {
             case NB_WINDING:
@@ -538,23 +538,15 @@ final class CityOutskirts extends CityPart {
         int p1 = a0 + 9 + city.rnd.nextInt(3), p2 = a1 - 12 - city.rnd.nextInt(3);
         int depth = c1 - c0 - 10 - city.rnd.nextInt(4);
         int l0 = fromLow ? c0 : c1 - depth, l1 = fromLow ? c0 + depth : c1;
-        if (city.cfg.civic >= 10) {
-            // (Since 10.25) A real crescent: the two arms sweep round in one smooth curve at the back.
-            float e = fromLow ? c0 - 0.5f : c1 + 0.5f, back = fromLow ? c0 + depth - 1.5f : c1 - depth + 1.5f;
-            float pull = e + (back - e) / 0.75f;
-            float a = p1 + 1.5f, b2 = p2 + 1.5f;
-            float[] pts = legsVert ? CityGenerator.bezier(a, e, a, pull, b2, pull, b2, e, 48) : CityGenerator.bezier(e, a, pull, a, pull, b2, e, b2, 48);
-            curveRoad(pts, false);
-            int[] g = legsVert ? new int[]{p1 + 3, fromLow ? c0 : c1 - depth + 3, p2, fromLow ? c0 + depth - 3 : c1}
-                    : new int[]{fromLow ? c0 : c1 - depth + 3, p1 + 3, fromLow ? c0 + depth - 3 : c1, p2};
-            return clearOfRoad(g);
-        }
-        lane3(legsVert, l0, l1, p1);
-        lane3(legsVert, l0, l1, p2);
-        int cc = fromLow ? c0 + depth - 3 : c1 - depth;
-        lane3(!legsVert, p1, p2 + 3, cc);
-        int g0 = fromLow ? c0 : cc + 3, g1 = fromLow ? cc : c1;
-        return legsVert ? new int[]{p1 + 3, g0, p2, g1} : new int[]{g0, p1 + 3, g1, p2};
+        // (Since 10.25) A real crescent: the two arms sweep round in one smooth curve at the back.
+        float e = fromLow ? c0 - 0.5f : c1 + 0.5f, back = fromLow ? c0 + depth - 1.5f : c1 - depth + 1.5f;
+        float pull = e + (back - e) / 0.75f;
+        float a = p1 + 1.5f, b2 = p2 + 1.5f;
+        float[] pts = legsVert ? CityGenerator.bezier(a, e, a, pull, b2, pull, b2, e, 48) : CityGenerator.bezier(e, a, pull, a, pull, b2, e, b2, 48);
+        curveRoad(pts, false);
+        int[] g = legsVert ? new int[]{p1 + 3, fromLow ? c0 : c1 - depth + 3, p2, fromLow ? c0 + depth - 3 : c1}
+                : new int[]{fromLow ? c0 : c1 - depth + 3, p1 + 3, fromLow ? c0 + depth - 3 : c1, p2};
+        return clearOfRoad(g);
     }
 
     /** A village green with a road all round it and a road or two out to the streets. Returns the green. */
@@ -564,7 +556,7 @@ final class CityOutskirts extends CityPart {
         int gw = Math.min(18, bw - 32), gh = Math.min(18, bh - 32);
         int gx0 = x0 + (bw - gw) / 2 + city.rnd.nextInt(3) - 1, gy0 = y0 + (bh - gh) / 2 + city.rnd.nextInt(3) - 1;
         int rx0 = gx0 - 3, ry0 = gy0 - 3, rx1 = gx0 + gw + 3, ry1 = gy0 + gh + 3;
-        boolean oval = city.cfg.civic >= 10;
+        boolean oval = true;
         if (oval) {
             // (Since 10.25) An oval road round the green, not a square.
             float cx = (rx0 + rx1) / 2f, cy = (ry0 + ry1) / 2f, ax = (rx1 - rx0) / 2f - 1.5f, ay = (ry1 - ry0) / 2f - 1.5f;
@@ -959,7 +951,7 @@ final class CityOutskirts extends CityPart {
                     if (!city.paved(x + dx, y + dy)) continue;
                     int hw = min + city.rnd.nextInt(max - min + 1), hd = min + city.rnd.nextInt(max - min + 1);
                     // ((11.5) Not all in one ruler-straight line: each a little further back or nearer than the next.)
-                    int back = city.cfg.civic >= 28 && setback >= 2 ? Math.max(1, setback + city.rnd.nextInt(3) - 1) : setback;
+                    int back = setback >= 2 ? Math.max(1, setback + city.rnd.nextInt(3) - 1) : setback;
                     int fx = x - dx * (1 + back), fy = y - dy * (1 + back);
                     int lx, ly, lw, lh;
                     if (dx != 0) {
@@ -1009,13 +1001,13 @@ final class CityOutskirts extends CityPart {
      * of it, and the town bounds shrink to fit.
      */
     void erodeTown(int bx0, int by0, int bx1, int by1) {
-        float cx = (bx0 + bx1) / 2f, cy = (by0 + by1) / 2f, rad = (bx1 - bx0) / 2f, radY = city.cfg.civic >= 18 ? (by1 - by0) / 2f : rad;
+        float cx = (bx0 + bx1) / 2f, cy = (by0 + by1) / 2f, rad = (bx1 - bx0) / 2f, radY = (by1 - by0) / 2f;
         // (Since 10.10 every town but a small one fills its square out to a ragged edge: the country round it
         // is the extra room the bigger maps have.)
         boolean square = city.cfg.nature() ? city.cfg.preset() != 6 && city.cfg.preset() != 9 : city.w >= 400;
         float[] amp = new float[4], ph = new float[4];
         // (10.34) Livelier outlines: rounder or squarer from one map to the next, lopsided, with bays and bulges.
-        boolean lively = city.cfg.civic >= 18;
+        boolean lively = true;
         for (int k = 0; k < 4; k++) {
             amp[k] = square ? (lively ? 0.02f + city.rnd.nextFloat() * 0.06f : 0.01f + city.rnd.nextFloat() * 0.025f)
                     : 0.04f + city.rnd.nextFloat() * (k == 0 ? 0.14f : 0.08f);
@@ -1201,7 +1193,7 @@ final class CityOutskirts extends CityPart {
         city.settlements.add(new float[]{tcx * T, tcy * T});
         List<float[]> made = new ArrayList<float[]>();
         for (int k = 0; k < count; k++) {
-            for (int tries = 0; tries < (city.cfg.civic >= 14 && city.cfg.massive() ? 500 : 250); tries++) {
+            for (int tries = 0; tries < (city.cfg.massive() ? 500 : 250); tries++) {
                 int cx = 30 + city.rnd.nextInt(Math.max(1, city.w - 60)), cy = 30 + city.rnd.nextInt(Math.max(1, city.h - 60));
                 // Clear of the town's own (eroded, irregular) edge rather than its bounding box.
                 if (!gen.allOpen(cx - 28, cy - 28, 56, 56)) continue;
@@ -1211,14 +1203,14 @@ final class CityOutskirts extends CityPart {
                 if (gen.inWildBand(cx, cy) || gen.inWildBand(cx - 28, cy - 28) || gen.inWildBand(cx + 28, cy + 28)) continue;
                 if (city.railY0 >= 0 && Math.abs(cy - city.railY0) < 30) continue;
                 boolean far = true;
-                for (float[] o : made) if (World.hypot(o[0] - cx, o[1] - cy) < (city.cfg.civic >= 17 ? 64 : city.cfg.civic >= 14 && city.cfg.massive() ? 75 : 90)) far = false;
+                for (float[] o : made) if (World.hypot(o[0] - cx, o[1] - cy) < (64)) far = false;
                 if (!far) continue;
                 boolean vertical = city.rnd.nextBoolean();
                 // (The first two or three, on a big map since 10.20, are small towns: a longer main street with a
                 // cross street, their own police and fire stations, and houses all along.)
-                boolean town = city.cfg.servicePads() && k < (city.cfg.civic >= 14 && city.cfg.massive() ? (city.w >= 900 ? 10 : city.w >= 650 ? 7 : 5) : city.w >= 600 ? 3 : city.w >= 300 ? 2 : 1)
-                        + (city.cfg.civic >= 17 ? (city.w >= 650 ? 4 : 2) : 0);
-                boolean big = town && city.cfg.civic >= 14 && city.cfg.massive();
+                boolean town = city.cfg.servicePads() && k < (city.cfg.massive() ? (city.w >= 900 ? 10 : city.w >= 650 ? 7 : 5) : city.w >= 600 ? 3 : city.w >= 300 ? 2 : 1)
+                        + ((city.w >= 650 ? 4 : 2));
+                boolean big = town && city.cfg.massive();
                 int len = big ? 60 + city.rnd.nextInt(12) : town ? 46 + city.rnd.nextInt(10) : 30 + city.rnd.nextInt(20);
                 Street st = vertical ? new Street(cx - 1, cy - len / 2, cx + 2, cy + len / 2, true, false)
                         : new Street(cx - len / 2, cy - 1, cx + len / 2, cy + 2, false, false);
@@ -1234,7 +1226,7 @@ final class CityOutskirts extends CityPart {
                     // straight through them.)
                     Street cross2 = !big ? null : vertical ? new Street(cx - 14, cy - 12, cx + 15, cy - 9, false, false)
                             : new Street(cx - 12, cy - 14, cx - 9, cy + 15, true, false);
-                    boolean first = city.cfg.civic >= 20;
+                    boolean first = true;
                     if (cross2 != null && first) gen.carve(cross2);
                     // Police and fire stations facing the main street, on the side away from the cross street.
                     // ((10.43) Between the two cross streets, in a bigger town.)
@@ -1255,7 +1247,7 @@ final class CityOutskirts extends CityPart {
                     }
                     plotsAlong(cross, cx - 32, cy - 32, cx + 32, cy + 32, 2);
                     plotsAlong(st, cx - 32, cy - 32, cx + 32, cy + 32, 2);
-                } else if (city.cfg.civic >= 17) {
+                } else {
                     // (10.33) A hamlet is a proper little place too: a cross street with houses along it.
                     Street cross = vertical ? new Street(cx - 12, cy + 4, cx + 13, cy + 6, false, false)
                             : new Street(cx + 4, cy - 12, cx + 6, cy + 13, true, false);
@@ -1324,8 +1316,8 @@ final class CityOutskirts extends CityPart {
                 }
                 if (edge == Integer.MIN_VALUE) continue;
                 // ((10.33) Deeper rows of them since 10.33: less open field right up to town.)
-                for (int row = 0; row < (city.cfg.civic >= 17 ? 3 : 2); row++) {
-                    if (row >= 1 && city.rnd.nextFloat() > (city.cfg.civic >= 17 ? 0.8f : 0.45f)) break;
+                for (int row = 0; row < (3); row++) {
+                    if (row >= 1 && city.rnd.nextFloat() > (0.8f)) break;
                     int out = edge + 1 + row * 8;
                     // (The 6x6 garden, its near edge `out` tiles from the edge of town.)
                     int x = horiz ? p : side == 2 ? sx - out - 5 : sx + out;
@@ -1412,10 +1404,8 @@ final class CityOutskirts extends CityPart {
             if (wide) city.addDecor(D_CROPS, a0 * T + 3, fy * T + 3, a1 * T - 3, (fy + fh) * T - 3, city.rnd.nextInt(3));
             else city.addDecor(D_CROPS, fx * T + 3, a0 * T + 3, (fx + fw) * T - 3, a1 * T - 3, city.rnd.nextInt(3));
         }
-        if (city.cfg.civic >= 11) {
-            if (gen.fieldTile == null) gen.fieldTile = new boolean[city.w * city.h];
-            for (int j = fy; j < fy + fh; j++)
-                for (int i = fx; i < fx + fw; i++) if (i >= 0 && j >= 0 && i < city.w && j < city.h) gen.fieldTile[j * city.w + i] = true;
-        }
+        if (gen.fieldTile == null) gen.fieldTile = new boolean[city.w * city.h];
+        for (int j = fy; j < fy + fh; j++)
+            for (int i = fx; i < fx + fw; i++) if (i >= 0 && j >= 0 && i < city.w && j < city.h) gen.fieldTile[j * city.w + i] = true;
     }
 }

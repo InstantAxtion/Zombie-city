@@ -440,116 +440,12 @@ final class ArmedAI {
         w.stats.timeline("Field hospital set up at " + f.name, p[0], p[1]);
     }
 
-    /**
-     * (14.5) Badly hurt and out of the fight: back to the field hospital (if it's in reach), a few seconds there, and
-     * out good as new. True while busy with it. ((27.5) Wherever there's care: the command post's aid station, the
-     * field hospital, a hospital, or else their own station or base (FleetMedevac.careFor). Close by and clear of the
-     * dead, they walk there; a long way off or in the thick of it, they wait where they are for an ambulance (the army's
-     * armoured one for soldiers) to fetch them. Patched up there a little at a time - their card says how far - and
-     * back to duty with full magazines.)
-     */
+    /** (14.5) A unit sent to be patched up is back on duty: since 31.2 nobody drops out hurt. Always false. */
     boolean hospitalStep(Entity e, float dt) {
         if (e.medCd > 0) e.medCd -= dt;
-        // ((31.2) Map version 52: nobody drops out hurt - they fight on.)
-        if (w.noMedevac) {
-            if (e.task == Dispatch.T_HEAL && e.ride == null) endHeal(e);
-            return false;
-        }
-        if (e.infected || e == w.controlled || e.ride != null) {
-            if (e.task == Dispatch.T_HEAL && e.ride == null) endHeal(e);
-            return false;
-        }
-        if (e.task != Dispatch.T_HEAL) {
-            e.waitPickup = e.inCare = false;
-            if (e.hp >= e.maxHp * WOUNDED || e.medCd > 0 || (e.task != Dispatch.T_NONE && e.task != Dispatch.T_RESPOND && e.task != Dispatch.T_POST
-                    && e.task != Dispatch.T_CORDON && e.task != Dispatch.T_GUARD)) return false;
-            float[] care = w.fleet.medevac.careFor(e, e.x, e.y);
-            if (care == null) return false;
-            float d = (float) World.hypot(care[0] - e.x, care[1] - e.y);
-            // ((27.5) In the thick of it, they no longer just fight on till they drop: they call for a ride out and keep
-            // fighting where they are till it comes.)
-            boolean fight = w.spatial.nearest(e, 90, true, false) != null;
-            w.dispatch.releaseForResupply(e);
-            // (Off their car's crew: it goes on without them.)
-            if (e.rig != null) e.rig.squad.remove(e);
-            e.rig = null;
-            e.task = Dispatch.T_HEAL;
-            e.hospitalT = 0;
-            e.pickupT = 0;
-            e.waitPickup = fight || d > WALK_TO_CARE || w.countZombiesNear(e.x, e.y, 200) >= 3;
-            if (w.time - e.medSaid > 30) {
-                e.medSaid = w.time;
-                Ops.Post aid = w.ops.aidFor(e, w.hospitalX, w.hospitalY);
-                w.dispatch.chatter(e.type == Entity.SOLDIER ? Dispatch.WHO_MILITARY : Dispatch.WHO_POLICE, e,
-                        e.waitPickup ? "I'm hit bad. Need a medevac on " + w.city.placeName(e.x, e.y) + "."
-                                : aid != null ? "I'm hit bad. Falling back to the command post." : "I'm hit bad. Falling back to get patched up.", e.x, e.y);
-            }
-            if (fight) return false;
-        }
-        // (Patched up on the way by a medic: back to it.)
-        if (!e.inCare && e.hp >= e.maxHp * 0.95f) {
-            endHeal(e);
-            return false;
-        }
-        if (e.waitPickup) {
-            e.pickupT += dt;
-            Fleet.Vehicle v = e.casevac;
-            // (Nobody came: they make their own way, if it's within walking distance at all.)
-            if (v == null && e.pickupT > PICKUP_WAIT) {
-                e.waitPickup = false;
-                float[] care = w.fleet.medevac.careFor(e, e.x, e.y);
-                if (care == null || World.hypot(care[0] - e.x, care[1] - e.y) > World.HOSPITAL_REACH) {
-                    endHeal(e);
-                    e.medCd = 60;
-                    return false;
-                }
-            } else {
-                // (The ambulance is here: over to it and in.)
-                if (v != null && v.medPhase == FleetMedevac.MP_LOAD && World.hypot(v.x - e.x, v.y - e.y) < 220) {
-                    e.aiming = false;
-                    w.wilds.walkToSpot(e, v.x, v.y, e.runSpeed * 0.8f);
-                    return true;
-                }
-                if (w.spatial.nearest(e, 90, true, false) != null) return false;
-                w.movement.steer(e, 0, 0, 0);
-                e.aiming = false;
-                return true;
-            }
-        }
-        Ops.Post aid = w.ops.aidFor(e, w.hospitalX, w.hospitalY);
-        float[] care = w.fleet.medevac.careFor(e, e.x, e.y);
-        if (care == null) {
-            endHeal(e);
-            return false;
-        }
-        if (!e.inCare && w.spatial.nearest(e, 50, true, false) != null) return false;
-        float hospitalX = care[0], hospitalY = care[1];
-        float dx = hospitalX - e.x, dy = hospitalY - e.y, d = (float) Math.sqrt(dx * dx + dy * dy);
-        if (d > 40 && !(e.blocked && d < 60)) {
-            e.aiming = false;
-            e.inCare = false;
-            w.wilds.walkToSpot(e, hospitalX, hospitalY, e.runSpeed * 0.8f);
-            return true;
-        }
-        w.movement.steer(e, 0, 0, 0);
-        e.aiming = false;
-        e.inCare = true;
-        e.hospitalT += dt;
-        e.hp = Math.min(e.maxHp, e.hp + e.maxHp * dt / CARE_TIME);
-        if (e.hp >= e.maxHp) {
-            e.hp = e.maxHp;
-            // (Back to duty, magazines full.)
-            if (e.magSize > 0) {
-                e.reserve = Math.max(e.reserve, e.magSize * 5);
-                e.ammo = Math.max(e.ammo, e.magSize);
-                e.outOfAmmoSaid = false;
-            }
-            endHeal(e);
-            w.treated++;
-            w.returnedToDuty++;
-            if (aid != null) aid.treated++;
-        }
-        return true;
+        // ((31.2) Nobody drops out hurt - they fight on.)
+        if (e.task == Dispatch.T_HEAL && e.ride == null) endHeal(e);
+        return false;
     }
 
     /** ((27.5) How far they'd walk to care before waiting for a ride instead, and how long they wait for one. */
@@ -770,7 +666,7 @@ final class ArmedAI {
         // ((14.7) In the squad of the one you're playing: with them, and shooting at what they shoot at.)
         if (e.task == Dispatch.T_SQUAD && squadStep(e, dt)) return;
         // ((14.9) Put in to fly the station's helicopter: to the pad, and training there.)
-        if (e.task == Dispatch.T_TRAIN && w.recruiting.trainStep(e, dt)) return;
+        if (e.task == Dispatch.T_TRAIN && w.pilots.trainStep(e, dt)) return;
         // ((14.2) In over their heads: radio for backup - out of rounds, falling back or hurt included.)
         maybeCallBackup(e);
         // ((14.5) Badly hurt and out of the fight: to the field hospital.)
@@ -1697,7 +1593,7 @@ final class ArmedAI {
                 // came out on top of each other, outside the fence and on the buildings, and a little base's garrison
                 // shoved at each other for them all game.)
                 // ((31.0) Map version 50: always, while they wait for a truck - not a crowd in the yard.)
-                if ((w.alert >= 1 || w.city.cfg.civic >= 50) && bx * bx + by * by < base.r * base.r * 2.2f) {
+                if ((w.alert >= 1 || true) && bx * bx + by * by < base.r * base.r * 2.2f) {
                     float[] slots = parade(base);
                     if (slots.length > 0) {
                         // ((31.0) A place nobody else holds: handed out in turn, they came round again onto places still
@@ -1756,7 +1652,7 @@ final class ArmedAI {
                     // ((10.59) A veteran stands longer.)
                     nerve += World.rank(e) * 0.75f + (World.perk(e, World.P_NERVE) ? 2 : 0) + (w.ops.boosts(e) ? 2 : 0)
                             // ((31.0) Map version 51: officers trained to hold together - a little longer before falling back.)
-                            + (!soldier && w.city.cfg.civic >= 51 ? 1.5f : 0)
+                            + (!soldier ? 1.5f : 0)
                             // ((27.5) On a commander's line, with the others either side: they stand a little longer.)
                             + (e.lineT > w.time && e.cmdBy != null && !e.cmdBy.dead ? 1.5f : 0);
                     if (odds >= nerve - (e.goal == World.A_FALLBACK ? 1.5f : 0))

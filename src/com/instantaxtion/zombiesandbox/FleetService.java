@@ -206,7 +206,7 @@ final class FleetService {
     boolean updateCar(Vehicle v, float dt) {
         if (!v.parked) v.pullTried = false;
         // ((27.5) Or out for the wounded (see FleetMedevac).)
-        if (v.type == AMBULANCE) return v.medevac ? fleet.medevac.step(v, dt) : fleet.ambulances.ambulanceStep(v, dt);
+        if (v.type == AMBULANCE) return fleet.ambulances.ambulanceStep(v, dt);
         if (v.kind == K_DOZER && v.state == SCENE) return fleet.armyUnits.dozerPush(v, dt);
         // ((14.0) Close, and the traffic rules won't take it the last bit up to a stopped vehicle: it goes straight in.)
         if (v.kind == K_DOZER && v.state == DRIVE && v.clearing != null && !v.clearing.removedFromFleet
@@ -606,7 +606,7 @@ final class FleetService {
             v.speed = 0;
             return routeHomeOrPark(v);
         }
-        if (v.state == DRIVE && v.loop && city.cfg.civic >= 50 && ++v.loops < 6 && !crewLow(v)) {
+        if (v.state == DRIVE && v.loop && ++v.loops < 6 && !crewLow(v)) {
             // ((30.9) On to another sweep, not back through the gate after each: with every soldier out on patrol, the
             // Humvees going in and out of the base round each sweep heaped up in its yard by the dozen.)
             float[] to = null;
@@ -747,7 +747,7 @@ final class FleetService {
         float bd = Float.MAX_VALUE, rad = Math.max(260, f.r * 2.5f);
         for (int i = 0; i < fleet.vehicles.size(); i++) {
             Vehicle v = fleet.vehicles.get(i);
-            if (v.kind != K_RAPID_VAN || !v.standby || !v.parked || v.broken || FleetMedevac.needsRepair(v)) continue;
+            if (v.kind != K_RAPID_VAN || !v.standby || !v.parked || v.broken || FleetRepairs.needsRepair(v)) continue;
             float d = (float) World.hypot(v.x - f.x, v.y - f.y);
             if (d < rad && d < bd) {
                 bd = d;
@@ -819,7 +819,7 @@ final class FleetService {
         v.jamTries = 0;
         // Home: anyone aboard gets out (off duty), and it parks up ready for the next call. ((26.3) Two officers
         // who drove a police car back stay in it, waiting for the next call.)
-        boolean wait = v.type == CRUISER && (v.crew.size() == 2 || (city.cfg.civic >= 50 && v.crew.size() >= 2 && v.crew.size() <= 4)) && v.squad.isEmpty() && v.depot != null && v.depot.kind == City.FACILITY_POLICE;
+        boolean wait = v.type == CRUISER && (v.crew.size() == 2 || (v.crew.size() >= 2 && v.crew.size() <= 4)) && v.squad.isEmpty() && v.depot != null && v.depot.kind == City.FACILITY_POLICE;
         for (int i = 0; i < v.crew.size() && wait; i++) if (v.crew.get(i).type != Entity.COP || v.crew.get(i).role != Entity.ROLE_RIFLE) wait = false;
         if (!v.crew.isEmpty() && !wait) fleet.crews.crewOut(v, true);
         parkUp(v);
@@ -828,7 +828,7 @@ final class FleetService {
 
     /** ((30.9) Two vehicles already setting off from (or mustering in) the yard of f: the next waits its turn. */
     boolean gateBusy(City.Facility f) {
-        if (f == null || city.cfg.civic < 50) return false;
+        if (f == null) return false;
         int leaving = 0;
         for (int i = 0, m = fleet.vehicles.size(); i < m && leaving < 3; i++) {
             Vehicle o = fleet.vehicles.get(i);
@@ -1168,7 +1168,7 @@ final class FleetService {
             Vehicle v = fleet.vehicles.get(i);
             // ((28.7) Not the quick reaction force's vans: they're its own, and go out only on its calls.)
             // ((30.1) Nor one still being mended: with no cars kept back any more, half-repaired ones were taken out.)
-            if (!v.standby || v.type != type || v.broken || FleetMedevac.needsRepair(v) || v.kind == K_RAPID_VAN || FleetMedevac.repairing(v) != null) continue;
+            if (!v.standby || v.type != type || v.broken || FleetRepairs.needsRepair(v) || v.kind == K_RAPID_VAN || FleetRepairs.repairing(v) != null) continue;
             float d = (v.x - x) * (v.x - x) + (v.y - y) * (v.y - y);
             if (d < bd) {
                 bd = d;

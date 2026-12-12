@@ -696,13 +696,6 @@ final class Dispatch {
         caller.phoneTimer = 3f;
         w.emit(Sfx.PHONE, caller.x, caller.y);
         // With the call centre overrun, most calls just ring out.
-        if (false) {
-            if (w.time - unansweredSaid > 40) {
-                unansweredSaid = w.time;
-                say(WHO_911, null, "(The line rings and rings. Nobody at " + city.callCentre.name + " picks up.)", caller.x, caller.y);
-            }
-            return;
-        }
         int count = Math.max(1, w.countZombiesNear(zombie.x, zombie.y, 90));
         for (int i = 0; i < incidents.size(); i++) {
             Incident inc = incidents.get(i);
@@ -863,8 +856,8 @@ final class Dispatch {
                         && World.hypot(o.x - base.x, o.y - base.y) < Math.max(300, base.r * 3)) mustering = true;
             }
             // ((31.0) Map version 50: up to three a time round, the gate permitting (FleetService.gateBusy).)
-            if (city.cfg.civic >= 50) mustering = w.fleet.service.gateBusy(base);
-            for (int sent = 0; sent < (city.cfg.civic >= 50 ? 3 : 1) && !mustering && free.size() >= 3 && base.patrolCd <= 0; sent++) {
+            mustering = w.fleet.service.gateBusy(base);
+            for (int sent = 0; sent < (3) && !mustering && free.size() >= 3 && base.patrolCd <= 0; sent++) {
                 float[] to = null;
                 if (w.alert >= 1 && w.rnd.nextFloat() < 0.8f) {
                     // Into town: past a call, or anywhere in the streets.
@@ -879,7 +872,7 @@ final class Dispatch {
                 if (to == null) break;
                 ArrayList<Entity> sq = nearestOf(free, base.x, base.y, Math.min(Fleet.HUMVEE_SEATS, Math.max(3, free.size() / 2)));
                 // ((31.0) No foot patrols on map version 50: with no truck to take them, the next goes when one is back.)
-                if (!w.fleet.basePatrol(sq, base, to[0], to[1]) && (city.cfg.civic >= 50 || !footPatrol(sq, base))) {
+                if (!w.fleet.basePatrol(sq, base, to[0], to[1]) && (true || !footPatrol(sq, base))) {
                     base.patrolCd = 20;
                     break;
                 }
@@ -1517,7 +1510,7 @@ final class Dispatch {
             }
             // The police helicopter goes up over the bigger ones.
             // ((31.0) Up over any call with five of the dead or more, not eight.)
-            if (!inc.policeAirRequested && inc.zombiesNear >= (city.cfg.civic >= 51 ? 5 : 8)) {
+            if (!inc.policeAirRequested && inc.zombiesNear >= (5)) {
                 // (The police helicopter on its pad, when it's ready: the pilot and a marksman run out to it.)
                 Fleet.Vehicle heli = w.fleet.readyHeli(Fleet.K_POLICE_HELI, inc.x, inc.y);
                 if (heli != null && w.fleet.launchHeli(heli, inc.x, inc.y, inc.place, inc, 1)) {

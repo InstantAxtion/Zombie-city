@@ -3,7 +3,7 @@ package com.instantaxtion.zombiesandbox;
 import java.io.File;
 import java.lang.reflect.Field;
 
-/** Police and army: combat, tactics, backup, the army, commanders, medics, volunteers, survivor bases. */
+/** Police and army: combat, tactics, backup, the army, commanders, medics, survivor bases. */
 final class ForcesTests extends TestKit {
     static void register() {
         test("combat: rounds and guns, police rounds count, grenades, cover, shoves and loud guns", FAST, 30, ForcesTests.class,
@@ -19,9 +19,9 @@ final class ForcesTests extends TestKit {
         test("commanders, the MRAP and fire support; command posts, fire missions, overwatch, boats and special forces", FULL, 25, ForcesTests.class,
                 "commanders", "fireMissions", "boatsPostsSpecialForces");
         test("medics and repair: combat medics, the field hospital, ambulances to care and back, repairs", FULL, 20, ForcesTests.class,
-                "combatMedic", "fieldHospital", "ambulancesAndRepair");
+                "combatMedic", "fieldHospital", "carRepair");
         test("volunteers and experience: civilians sign up, are posted and capped; levels and perks", FULL, 25, ForcesTests.class,
-                "volunteers", "volunteersCapped", "experience");
+                "experience");
         test("survivor bases: founded, walled and manned, joined into settlements; raids and robbed convoys", FULL, 25, ForcesTests.class,
                 "survivorBase", "settlement", "raidsAndConvoys");
     }
@@ -402,8 +402,7 @@ final class ForcesTests extends TestKit {
             for (Entity e : line) if (e.goal == World.A_FALLBACK) fallBacks++;
         }
         check(fallBacks == 0, "six officers together hold against fourteen (" + fallBacks + ")");
-        // Badly hurt with one in sight: ((27.5) out of it - to care (FleetMedevac). With the dead right there, they call for
-        // a ride out and fight on where they are till it comes, rather than turning their back to pull away on foot.)
+        // Badly hurt with one in sight: ((31.2) nobody drops out hurt - they fight on where they are.)
         // (On their own, so nobody else shoots it first.)
         w.clearZombies();
         for (int k = 1; k < line.size(); k++) line.get(k).dead = line.get(k).removed = true;
@@ -412,11 +411,11 @@ final class ForcesTests extends TestKit {
         hurt.task = Dispatch.T_NONE;
         w.spawn(Entity.ZOMBIE, hurt.x + 60, hurt.y);
         boolean toCare = false;
-        for (int f = 0; f < 45 && !toCare; f++) {
+        for (int f = 0; f < 45; f++) {
             w.update(1 / 30f);
-            if (hurt.task == Dispatch.T_HEAL && hurt.waitPickup) toCare = true;
+            if (hurt.task == Dispatch.T_HEAL) toCare = true;
         }
-        check(hurt.dead || toCare, "a badly hurt officer calls for a ride out to care (" + hurt.task + ", " + hurt.waitPickup + ")");
+        check(!toCare, "a badly hurt officer fights on rather than dropping out (" + hurt.task + ")");
         // On the way to a vehicle with one of the dead right there: deals with it first.
         w.clearZombies();
         Fleet.Vehicle ride = null;
@@ -1129,13 +1128,7 @@ final class ForcesTests extends TestKit {
      * by in its yard and four fast vans; a call and a van goes, five aboard, the rest staying ready.
      */
     static void quickReactionForce() throws Exception {
-        CityConfig old = cfg(CityConfig.METROPOLIS, CityConfig.SMALL, 280);
-        City oc = new City(old, 0.05f);
-        boolean had = false;
-        for (City.Facility f : oc.facilities) had |= f.qrf;
-        check(!had, "no quick reaction force on a city built before map version 42");
         CityConfig c = cfg(CityConfig.METROPOLIS, CityConfig.SMALL, 280);
-        c.civic = 42;
         World w = new World(c);
         w.populate(c);
         City.Facility q = null;
@@ -2164,6 +2157,26 @@ final class ForcesTests extends TestKit {
         check(bitten.hp <= bitten.maxHp * 0.25f, "the bitten one left alone (" + (int) bitten.hp + ")");
     }
 
+    /** ((31.4) What was left of ambulancesAndRepair: a patrol car badly knocked about goes in and is mended. */
+    static void carRepair() throws Exception {
+        CityConfig c = cfg(CityConfig.MEDIUM, 275);
+        World w = new World(c);
+        w.populate(c);
+        for (int f = 0; f < 30 * 3; f++) w.update(1 / 30f);
+        Fleet.Vehicle car = null;
+        for (Fleet.Vehicle v : w.fleet.vehicles)
+            if (v.type == Fleet.CRUISER && v.patrol && v.state == Fleet.PATROL && !v.crew.isEmpty() && v.kind != Fleet.K_BIKE) car = v;
+        check(car != null, "a patrol car");
+        car.hp = car.maxHp * 0.3f;
+        check(w.fleet.patrolFor(car.x, car.y) != car, "a badly damaged car takes no calls");
+        boolean mending = false;
+        for (int f = 0; f < 30 * 360 && car.hp < car.maxHp; f++) {
+            w.update(1 / 30f);
+            mending |= w.fleet.status(car).contains("Repairing");
+        }
+        check(mending && car.hp >= car.maxHp && !car.broken && w.fleet.repairs.repaired > 0, "the car mended at the station");
+    }
+
     static void fieldHospital() throws Exception {
         CityConfig c = cfg(0, CityConfig.MEDIUM, 77);
         World w = new World(c);
@@ -2182,186 +2195,12 @@ final class ForcesTests extends TestKit {
         ob.setBoolean(w, true);
         fh.invoke(w);
         check(!Float.isNaN(w.hospitalX), "a field hospital set up");
-        float[] sp = w.city.findWalkable(w.hospitalX + 300, w.hospitalY);
-        Entity hurt = w.spawnSoldier(Entity.ROLE_RIFLE, sp[0], sp[1]);
-        hurt.hp = hurt.maxHp * 0.2f;
-        // (No medics about: it's the hospital being tried.)
-        for (Entity e : w.entities) if (e.role == Entity.ROLE_CORPSMAN) e.role = Entity.ROLE_RIFLE;
-        boolean healed = false;
-        // ((29.5) A minute and a half: one walking a long way round got there with a few seconds' patching left to go.)
-        for (int f = 0; f < 30 * 90 && !healed; f++) {
-            if (w.zombies < 1) w.spawn(Entity.ZOMBIE, far[0], far[1]);
-            w.update(1 / 30f);
-            w.evCount = 0;
-            // ((29.5) Or as good as: one nudged out of the hospital's reach at 95% goes back to duty (hospitalStep).)
-            healed = hurt.hp >= hurt.maxHp * 0.95f;
-        }
-        check(healed, "the wounded soldier patched up at the field hospital (" + (int) hurt.hp + " of " + (int) hurt.maxHp + ")");
         // Saved.
         java.io.File f = java.io.File.createTempFile("zcsh", ".dat");
         SaveGame.save(w, f);
         World l = SaveGame.load(f);
         f.delete();
         check(Math.abs(l.hospitalX - w.hospitalX) < 0.1f, "the field hospital saved");
-    }
-
-    static void ambulancesAndRepair() throws Exception {
-        CityConfig c = cfg(CityConfig.MEDIUM, 275);
-        World w = new World(c);
-        w.populate(c);
-        for (int f = 0; f < 30 * 3; f++) w.update(1 / 30f);
-        // An officer badly hurt a long walk from care (on a street), and a patrol car badly knocked about.
-        java.util.Random r = new java.util.Random(4);
-        float[] q0 = w.city.randomStreetSpot(r);
-        Entity cop = w.spawnCop(0, q0[0], q0[1]);
-        float far = 0, bx = q0[0], by = q0[1];
-        for (int k = 0; k < 300; k++) {
-            float[] s = w.city.randomStreetSpot(r);
-            if (s == null || !w.city.roadNear(s[0], s[1], 2)) continue;
-            cop.x = s[0];
-            cop.y = s[1];
-            float[] q = w.fleet.medevac.careFor(cop, s[0], s[1]);
-            float d = q == null ? 0 : (float) Math.hypot(q[0] - s[0], q[1] - s[1]);
-            if (d > far) {
-                far = d;
-                bx = s[0];
-                by = s[1];
-            }
-        }
-        cop.x = bx;
-        cop.y = by;
-        cop.task = Dispatch.T_NONE;
-        Fleet.Vehicle car = null;
-        for (Fleet.Vehicle v : w.fleet.vehicles)
-            if (v.type == Fleet.CRUISER && v.patrol && v.state == Fleet.PATROL && !v.crew.isEmpty() && v.kind != Fleet.K_BIKE) car = v;
-        check(cop != null && far > ArmedAI.WALK_TO_CARE && car != null, "a wounded officer far from care, and a patrol car");
-        cop.hp = cop.maxHp * 0.3f;
-        car.hp = car.maxHp * 0.3f;
-        check(w.fleet.patrolFor(car.x, car.y) != car, "a badly damaged car takes no calls");
-        boolean waited = false, inCare = false, mending = false;
-        // (Till this officer is back - another wounded one coming back on duty doesn't count - and the car mended.)
-        // ((28.8) Six minutes, not four: with 28.8's other dice the officer was still being patched up at four, 31 of 36.)
-        for (int f = 0; f < 30 * 360 && !(inCare && cop.hp >= cop.maxHp && cop.task != Dispatch.T_HEAL && !cop.inCare && w.returnedToDuty > 0 && car.hp >= car.maxHp); f++) {
-            w.update(1 / 30f);
-            waited |= cop.waitPickup;
-            inCare |= cop.inCare;
-            mending |= w.fleet.status(car).contains("Repairing");
-        }
-        check(waited && w.fleet.medevac.pickups > 0, "an ambulance fetched them (" + w.fleet.medevac.pickups + ")");
-        check(inCare && w.returnedToDuty >= 1 && cop.hp >= cop.maxHp && cop.task != Dispatch.T_HEAL && !cop.dead,
-                "patched up in care and back on duty (" + (int) cop.hp + "/" + (int) cop.maxHp + ")");
-        check(mending && car.hp >= car.maxHp && !car.broken && w.fleet.medevac.repaired > 0, "the car mended at the station");
-        int armoured = 0;
-        for (Fleet.Vehicle v : w.fleet.vehicles) if (v.kind == Fleet.K_ARMD_AMB) armoured++;
-        check(armoured >= 2, "armoured ambulances at the base (" + armoured + ")");
-    }
-
-    static void volunteers() throws Exception {
-        CityConfig c = cfg(CityConfig.TINY, 52);
-        World w = new World(c);
-        w.populate(c);
-        w.update(1 / 30f);
-        // Not before the emergency broadcast.
-        w.outbreak = true;
-        w.peakZombies = 10;
-        w.alert = 1;
-        w.recruiting.volunteers();
-        int going = 0;
-        for (Entity e : w.entities) if (e.volunteering) going++;
-        check(going == 0, "nobody volunteers before the broadcast");
-        // After it: a few at a time, to the nearest station or base with kit, and only so many.
-        w.alert = 2;
-        for (int k = 0; k < 40; k++) w.recruiting.volunteers();
-        java.util.List<Entity> vols = new java.util.ArrayList<Entity>();
-        for (Entity e : w.entities) if (!e.dead && e.volunteering && e.task == Dispatch.T_ENLIST) vols.add(e);
-        check(!vols.isEmpty() && vols.size() <= Recruitment.MAX_VOLUNTEERS, "some sign up, no more than the cap (" + vols.size() + ")");
-        boolean police = false, army = false;
-        for (Entity e : vols) {
-            check(e.type == Entity.CIVILIAN && !e.infected && !e.inmate && e.base == null && e.enlistAt != null, "able adults only");
-            if (e.enlistAt.kind == City.FACILITY_POLICE) police = true;
-            else army = true;
-        }
-        // Each at the station or base: they come out in uniform, the same person.
-        java.util.Map<Entity, Integer> seeds = new java.util.HashMap<Entity, Integer>();
-        for (Entity e : vols) {
-            seeds.put(e, e.nameSeed);
-            e.x = e.enlistAt.x;
-            e.y = e.enlistAt.y;
-        }
-        for (int f = 0; f < 30 * 10; f++) {
-            for (Entity e : vols) if (!e.removed) {
-                e.x = e.enlistAt != null ? e.enlistAt.x : e.x;
-                e.y = e.enlistAt != null ? e.enlistAt.y : e.y;
-            }
-            w.update(1 / 30f);
-        }
-        int aux = 0, sol = 0;
-        for (Entity e : w.entities) {
-            if (e.dead || e.role != Entity.ROLE_VOLUNTEER) continue;
-            check(seeds.containsValue(e.nameSeed) && e.signedUpAt != null, "the same person, signed up at a station or base");
-            if (e.type == Entity.COP) {
-                aux++;
-                check("Auxiliary".equals(Names.copRank(e)) && e.maxHp < 60 && e.isArmed(), "a police auxiliary: a pistol, less to them than an officer");
-            } else {
-                sol++;
-                check("Volunteer".equals(Names.soldierRank(e)) && e.maxHp < 100 && e.grenades == 0, "an army volunteer: a rifle, no grenades");
-            }
-        }
-        check(aux + sol >= 1 && (aux > 0 || !police) && (sol > 0 || !army), "they come out as auxiliaries and volunteers (" + aux + ", " + sol + ")");
-        check(w.volunteersPolice + w.volunteersArmy == aux + sol, "counted (" + w.volunteersPolice + " + " + w.volunteersArmy + ")");
-        // A fallen station or base takes nobody more. ((28.9) Anyone already on their way before they fell isn't new.)
-        java.util.HashSet<Entity> onTheirWay = new java.util.HashSet<Entity>();
-        for (Entity e : w.entities) if (!e.dead && e.volunteering && e.task == Dispatch.T_ENLIST) onTheirWay.add(e);
-        for (City.Facility f : w.city.facilities) if (f.kind == City.FACILITY_POLICE || f.kind == City.FACILITY_BASE) f.fallen = true;
-        for (Entity e : w.entities) if (!e.dead && e.type == Entity.CIVILIAN) e.asked = false;
-        for (int k = 0; k < 10; k++) w.recruiting.volunteers();
-        int more = 0;
-        for (Entity e : w.entities) if (!e.dead && e.volunteering && e.task == Dispatch.T_ENLIST && !vols.contains(e) && !onTheirWay.contains(e)) more++;
-        check(more == 0, "none once the stations and bases have fallen");
-    }
-
-    static void volunteersCapped() throws Exception {
-        CityConfig c = cfg(CityConfig.MASSIVE, 280);
-        World w = new World(c);
-        w.populate(c);
-        w.update(1 / 30f);
-        // After the broadcast: volunteers sign up, are posted at the station or base they signed up at, and no
-        // more than the cap ever do, however many are lost. Nor is each one lost made up with another recruit.
-        w.outbreak = true;
-        w.peakZombies = 10;
-        int total = policeNow(w), most = total;
-        for (int round = 0; round < 6; round++) {
-            for (int k = 0; k < 10; k++) {
-                w.alert = 2;
-                w.recruiting.volunteers();
-            }
-            for (int f = 0; f < 30 * 20; f++) {
-                w.alert = 2;
-                w.warResult = 0;
-                for (Entity e : w.entities)
-                    if (!e.dead && e.volunteering && e.task == Dispatch.T_ENLIST && e.enlistAt != null) {
-                        e.x = e.enlistAt.x;
-                        e.y = e.enlistAt.y;
-                    }
-                w.update(1 / 30f);
-                if (f % 30 == 0) most = Math.max(most, policeNow(w));
-            }
-            int vols = 0, posted = 0;
-            for (Entity e : w.entities) {
-                if (e.dead || e.role != Entity.ROLE_VOLUNTEER || e.signedUpAt == null) continue;
-                vols++;
-                if (e.task == Dispatch.T_POST && World.hypot(e.postX - e.signedUpAt.x, e.postY - e.signedUpAt.y) < e.signedUpAt.r + 20
-                        && World.hypot(e.x - e.signedUpAt.x, e.y - e.signedUpAt.y) < e.signedUpAt.r + 60) posted++;
-            }
-            check(posted == vols, "volunteers posted at their station or base (" + posted + " of " + vols + ")");
-            // Every one of them lost.
-            for (Entity e : w.entities) if (e.role == Entity.ROLE_VOLUNTEER) e.dead = e.removed = true;
-        }
-        int ever = w.volunteersPolice + w.volunteersArmy;
-        check(ever > 0 && ever <= Recruitment.MAX_VOLUNTEERS, "volunteers capped for the game (" + ever + ")");
-        // ((30.6) Recruits only make up for officers lost in this fight, which goes a little differently with each change
-        // of timing: up to eight, not four.)
-        check(most <= total + Recruitment.MAX_VOLUNTEERS && w.recruits <= 8, "the police stay bounded (" + total + " -> most " + most + ", recruits " + w.recruits + ")");
     }
 
     static void experience() throws Exception {

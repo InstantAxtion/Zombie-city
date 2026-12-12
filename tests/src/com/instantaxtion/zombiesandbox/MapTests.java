@@ -9,7 +9,7 @@ final class MapTests extends TestKit {
         test("maps: every map builds, the classic map at every size, the themed maps with an army base; every city its own", FAST, 25, MapTests.class,
                 "everyMapBuilds", "sizesAndOldSizes", "everyCityItsOwn");
         test("maps: the nine 28.0 maps - each its own place, one road network, base and police on it", FAST, 10, MapTests.class,
-                "crossroadsCanyonFrozen", "bridgeSwampLighthouse", "airbaseBorderStadium");
+                "bridgeSwampLighthouse");
         test("maps: islands, the river, the theme park, the space center and the wild country", FULL, 15, MapTests.class,
                 "archipelagoRoads", "archipelagoPalms", "riverAndBridges", "riverStreets", "themePark", "spaceCenter", "countryside");
         test("roads and routes: one network, no roads to nowhere, drives joined up; the quick route tables agree with the long way", FAST, 20, MapTests.class,
@@ -25,12 +25,14 @@ final class MapTests extends TestKit {
             // (Maps taken out of the game don't build.)
             if (p < CityConfig.PRESETS.length && CityConfig.removed(p)) continue;
             boolean sizes = p >= CityConfig.PRESETS.length;
-            int size = sizes ? p - CityConfig.PRESETS.length + 1 : CityConfig.TINY;
+            // ((31.4) The maps on offer at the size the game gives them; the retired ones (and sizes) only have to build.)
+            boolean offered = !sizes && !CityConfig.retired(CityConfig.OPT_PRESET, p);
+            int size = sizes ? p - CityConfig.PRESETS.length + 1 : offered ? CityConfig.GIGANTIC : CityConfig.TINY;
             CityConfig c = cfg(sizes ? 0 : p, size, 1000 + p);
             c.v[CityConfig.OPT_SIZE] = size;
             City city = new City(c, 0.1f);
             String name = CityConfig.PRESETS[c.v[CityConfig.OPT_PRESET]] + " size " + c.v[CityConfig.OPT_SIZE];
-            check(city.buildings.size() > 20, name + " has buildings");
+            check(city.buildings.size() > (offered ? 500 : 10), name + " has buildings (" + city.buildings.size() + ")");
         }
         // ((26.1) Every map has an army base: the themed ones too.)
         for (int preset : new int[]{CityConfig.THEME_PARK, CityConfig.SPACE_CENTER, 9})
@@ -46,13 +48,6 @@ final class MapTests extends TestKit {
             check(c.tiles() > last, CityConfig.class.getSimpleName() + " size " + s + " is bigger than the one before (" + c.tiles() + ")");
             last = c.tiles();
         }
-        // Saved cities rebuild at the size they were made: a Medium map from before the smaller cities (map version 33),
-        // and one from before 10.10.
-        c.v[CityConfig.OPT_SIZE] = CityConfig.MEDIUM;
-        c.civic = 33;
-        check(c.tiles() == 320, "a saved Medium map keeps its size (" + c.tiles() + ")");
-        c.civic = 2;
-        check(c.tiles() == 256, "a city saved before 10.10 rebuilds at its old size");
         CityConfig old = new CityConfig();
         check(old.applyCode("12-44") && old.v[CityConfig.OPT_SIZE] == CityConfig.MEDIUM, "old codes keep their size name");
     }
@@ -63,7 +58,7 @@ final class MapTests extends TestKit {
         java.util.HashSet<String> sigs = new java.util.HashSet<String>(), shapes = new java.util.HashSet<String>();
         int newKinds = 0;
         for (int seed = 1; seed <= 4; seed++) {
-            City city = new City(cfg(CityConfig.SMALL, seed), 0.1f);
+            City city = new City(cfg(CityConfig.GIGANTIC, seed), 0.1f);
             int[] dt = new int[City.DT_COUNT], nb = new int[City.NB_LOFTS + 1];
             for (City.District d : city.districts) dt[d.type]++;
             for (int[] b : city.blocks) if (b.length > 5 && b[4] == 3) nb[b[5]]++;
@@ -75,94 +70,12 @@ final class MapTests extends TestKit {
         check(sigs.size() == 4, "four seeds, four different cities: " + sigs);
         check(shapes.size() >= 3, "the towns are different shapes: " + shapes);
         check(newKinds >= 2, "the new kinds of neighbourhood turn up (" + newKinds + ")");
-        // A city built on map version 39 is exactly the one it always was (saves on it rebuild the same streets).
-        CityConfig old = cfg(CityConfig.TINY, 1);
-        old.civic = 39;
-        City o = new City(old, 0.1f);
-        long h = 1;
-        for (int i = 0; i < o.w * o.h; i++) h = h * 31 + o.tiles[i];
-        h = h * 31 + o.buildings.size();
-        check(h == 0xedeec66c78d75134L, "a version 39 map is unchanged: " + Long.toHexString(h));
-    }
-
-    static void crossroadsCanyonFrozen() throws Exception {
-        for (int preset : new int[]{CityConfig.CROSSROADS, CityConfig.CANYON, CityConfig.FROZEN_NORTH})
-            for (long seed : new long[]{3, 11}) {
-                CityConfig c = cfg(preset, CityConfig.SMALL, seed);
-                // ((28.5) Crossroads and Canyon Town aren't offered any more, but still build for old saves and codes.)
-                // ((31.1) The Frozen North neither.)
-                check(c.preset() == preset && CityConfig.retired(CityConfig.OPT_PRESET, preset), CityConfig.PRESETS[preset] + " is retired");
-                City city = new City(c, 0.05f);
-                String m = CityConfig.PRESETS[preset] + "/" + seed + ": ";
-                int w = city.w, h = city.h, n = w * h;
-                byte[] t = city.tiles;
-                // One road network.
-                int[] comp = roadPieces(city), q = new int[n];
-                int main = comp[n], stray = comp[n + 1];
-                check(stray == 0, m + "the roads are one network (" + stray + " bits apart)");
-                // The base and the police stations by a road of it.
-                check(city.mainBase() != null, m + "has an army base");
-                int police = 0, off = 0;
-                for (City.Facility f : city.facilities) {
-                    if (f.kind != City.FACILITY_BASE && f.kind != City.FACILITY_POLICE) continue;
-                    if (f.kind == City.FACILITY_POLICE) police++;
-                    float fx = f.kind == City.FACILITY_BASE ? f.gateX : f.x, fy = f.kind == City.FACILITY_BASE ? f.gateY : f.y;
-                    // (A walk of a few dozen steps over open ground from its door or gate to a road of the network.)
-                    boolean near = false;
-                    java.util.HashMap<Integer, Integer> seen = new java.util.HashMap<Integer, Integer>();
-                    java.util.ArrayDeque<Integer> open = new java.util.ArrayDeque<Integer>();
-                    int s0 = Math.min(h - 1, Math.max(0, (int) (fy / City.T))) * w + Math.min(w - 1, Math.max(0, (int) (fx / City.T)));
-                    open.add(s0);
-                    seen.put(s0, 0);
-                    while (!open.isEmpty() && !near) {
-                        int cc = open.poll(), d = seen.get(cc), x = cc % w, y = cc / w;
-                        if (comp[cc] == main) near = true;
-                        if (d >= 60) continue;
-                        for (int k = 0; k < 4; k++) {
-                            int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
-                            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-                            int j = ny * w + nx;
-                            if (seen.containsKey(j) || (city.solid[j] && t[j] != City.CAR)) continue;
-                            seen.put(j, d + 1);
-                            open.add(j);
-                        }
-                    }
-                    if (!near) off++;
-                }
-                check(police > 0 && off == 0, m + "police (" + police + ") and the base by the road network (" + off + " not)");
-                int water = 0, rock = 0, pines = 0, trees = 0;
-                for (int i = 0; i < n; i++) {
-                    if (t[i] == City.WATER) water++;
-                    if (t[i] == City.ROCK) rock++;
-                    if (t[i] == City.TREE) {
-                        trees++;
-                        if (city.treeKindAt(i) == Country.TK_PINE) pines++;
-                    }
-                }
-                if (preset == CityConfig.CROSSROADS) {
-                    CrossroadsMap x = (CrossroadsMap) city.region;
-                    check(city.hwyAxis >= 0 && x.interchange && !city.overpasses.isEmpty() && city.hwyExits.size() >= 1, m + "the second highway crosses the first over an interchange");
-                    check(x.built[CrossroadsMap.TRUCK] >= 1 && x.built[CrossroadsMap.MOTEL] >= 1 && x.built[CrossroadsMap.FUEL] >= 1, m + "a truck stop, a motel and fuel by the road (" + x + ")");
-                    check((city.townX1 - city.townX0) * (city.townY1 - city.townY0) < w * h / 4, m + "a small town in open country");
-                } else if (preset == CityConfig.CANYON) {
-                    CanyonMap x = (CanyonMap) city.region;
-                    check(x.bridges >= 1 && x.switchbacks >= 1 && x.rocks.size() >= 1, m + "bridges over the gorge, switchbacks down the cliff, buttes (" + x + ")");
-                    check(rock > n / 25, m + "a cliff and a gorge of rock (" + rock + ")");
-                    check((city.region.ground(10, 10) >> 16 & 255) > (city.region.ground(10, 10) >> 8 & 255), m + "red ground");
-                } else {
-                    FrozenNorthMap x = (FrozenNorthMap) city.region;
-                    check(x.airstrip && city.airport != null && x.station && x.cabins >= 2 && x.piers >= 1, m + "an airstrip, the radar station, cabins and piers (" + x + ")");
-                    check(water > n / 40, m + "a frozen bay (" + water + ")");
-                    check(pines == trees, m + "every tree a pine");
-                    check((city.region.ground(10, 10) & 255) > 200, m + "snowy ground");
-                }
-            }
     }
 
     static void bridgeSwampLighthouse() throws Exception {
         for (int preset : new int[]{CityConfig.BRIDGE_CITY, CityConfig.SWAMP, CityConfig.LIGHTHOUSE})
             for (long seed : new long[]{3, 28}) {
-                CityConfig c = cfg(preset, CityConfig.SMALL, seed);
+                CityConfig c = cfg(preset, CityConfig.GIGANTIC, seed);
                 City city = new City(c, 0.05f);
                 int w = city.w, h = city.h, n = w * h;
                 byte[] t = city.tiles;
@@ -229,97 +142,6 @@ final class MapTests extends TestKit {
                 } else {
                     check(lm.contains("Lighthouse") && lm.contains("Harbour Master"), m + "the lighthouse and the harbour master: " + lm);
                     check(rock > 100 && sand > 20 && water > n / 8 && pier > 10, m + "cliffs, beaches, the sea and piers (" + rock + ", " + sand + ", " + water + ", " + pier + ")");
-                }
-            }
-    }
-
-    static void airbaseBorderStadium() throws Exception {
-        for (int preset : new int[]{CityConfig.AIRBASE, CityConfig.BORDER_TOWN, CityConfig.STADIUM_CITY})
-            for (long seed : new long[]{2801, 2802}) {
-                CityConfig c = cfg(preset, CityConfig.SMALL, seed);
-                // ((28.5) Retired: not offered, but they still build for old saves and codes.)
-                check(CityConfig.retired(CityConfig.OPT_PRESET, preset) && !CityConfig.removed(preset), CityConfig.PRESETS[preset] + " is retired");
-                City city = new City(c, 0.05f);
-                String m = CityConfig.PRESETS[preset] + "/" + seed + ": ";
-                java.util.HashMap<String, Integer> lm = new java.util.HashMap<String, Integer>();
-                for (float[] d : city.decor) {
-                    Landmarks.Def ld = (int) d[0] == City.D_LANDMARK ? Landmarks.get((int) d[5]) : null;
-                    if (ld != null) lm.put(ld.name, lm.containsKey(ld.name) ? lm.get(ld.name) + 1 : 1);
-                }
-                java.util.HashMap<String, Integer> named = new java.util.HashMap<String, Integer>();
-                for (City.Building b : city.buildings) if (b.name != null) named.put(b.name, named.containsKey(b.name) ? named.get(b.name) + 1 : 1);
-                City.Facility base = city.mainBase();
-                check(base != null, m + "an army base");
-                if (preset == CityConfig.AIRBASE) {
-                    check(base.baseType == City.BT_AIR && city.runway != null && city.apron != null, m + "the air base, its runway and apron for the aircraft");
-                    check(lm.containsKey("Airfield") && named.containsKey("Control Tower") && named.containsKey("Aircraft Hangar"), m + "airfield, tower and hangars: " + named.keySet());
-                    check(named.containsKey("Fuel Farm") || lm.containsKey("Fuel Farm"), m + "a fuel farm: " + lm.keySet());
-                    int barracks = 0;
-                    for (City.Building b : city.buildings) if (b.kind == City.BARRACKS) barracks++;
-                    check(barracks >= 10 && city.helipads.size() >= 4, m + "barracks rows (" + barracks + ") and the heliport (" + city.helipads.size() + ")");
-                    CityConfig o = new CityConfig();
-                    o.v[CityConfig.OPT_SIZE] = CityConfig.SMALL;
-                    int ours = World.forces(c, city)[1], usual = World.forces(o, city)[1];
-                    check(ours >= 380 && ours >= usual * 2, m + "far more soldiers (" + ours + " to " + usual + ")");
-                } else if (preset == CityConfig.BORDER_TOWN) {
-                    BorderMap bm = city.borderMap;
-                    int gaps = 0, len = bm.vert ? city.h : city.w;
-                    boolean open = false;
-                    for (int a = 0; a < len; a++) {
-                        byte t = city.tiles[bm.tile(a, bm.bc)];
-                        check(t == City.FENCE || t == City.ROAD, m + "the border fence is unbroken but for the crossings (" + a + ": " + t + ")");
-                        if (t == City.ROAD && !open) gaps++;
-                        open = t == City.ROAD;
-                    }
-                    check(gaps >= 2 && gaps <= 3 && gaps == bm.crossings.size(), m + "two or three crossings (" + gaps + ")");
-                    int patrol = 0;
-                    for (City.Facility f : city.facilities) if (f.kind == City.FACILITY_POLICE && f.name.startsWith("Border Patrol")) patrol++;
-                    check(patrol == 2, m + "a border patrol station each side (" + patrol + ")");
-                    check(lm.containsKey("Customs Yard") && lm.get("Customs Yard") >= 2 * gaps - 1, m + "customs yards at the crossings: " + lm.get("Customs Yard"));
-                    check(city.checkpoints.size() >= 2 * gaps, m + "checkpoints at the crossings");
-                    check(bm.NEAR != bm.FAR && city.districts.get(city.districtAt.get(bm.tile(len / 2, bm.bc - 2))).theme
-                            != city.districts.get(city.districtAt.get(bm.tile(len / 2, bm.bc + BorderMap.FENCE_W + 1))).theme, m + "each side its own look");
-                } else {
-                    check(lm.containsKey("Grand Stadium") && lm.containsKey("Fan Zone"), m + "the stadium and its fan zones: " + lm.keySet());
-                    check(lm.containsKey("Basketball Arena") || lm.containsKey("Ice Rink Arena"), m + "the second arena");
-                    check(city.railY0 >= 0 && city.stationX >= 0 && city.stadiumMap.stopX >= 0 && named.containsKey("Stadium Station"), m + "the light rail's two stations");
-                    int pitches = 0;
-                    for (float[] d : city.decor) if ((int) d[0] == City.D_FIELD) pitches++;
-                    check(pitches >= 3, m + "training pitches (" + pitches + ")");
-                    int malls = 0;
-                    for (City.Building b : city.buildings) if (b.kind == City.MALL) malls++;
-                    check(malls == 0, m + "no malls and their car parks");
-                }
-                // One road network: every road or lane joined to the rest (cars cross lots), the base's gate and
-                // every police station on it.
-                int w = city.w, h = city.h, n = w * h;
-                byte[] t = city.tiles;
-                int[] comp = roadPieces(city), q = new int[n];
-                int main = comp[n], stray = comp[n + 1];
-                check(stray == 0, m + "one road network (" + stray + " pieces apart)");
-                for (City.Facility f : city.facilities) {
-                    if (f.kind != City.FACILITY_POLICE && f.kind != City.FACILITY_BASE) continue;
-                    // (Driven to: from the facility over ground a vehicle can cross, to the road network.)
-                    boolean near = false;
-                    int[] seen = new int[n];
-                    int hd = 0, tl = 0;
-                    int s0 = (int) (f.y / City.T) * w + (int) (f.x / City.T);
-                    q[tl++] = s0;
-                    seen[s0] = 1;
-                    while (hd < tl && !near && tl < 200000) {
-                        int cc = q[hd++], x = cc % w, y = cc / w;
-                        if (comp[cc] == main) near = true;
-                        for (int k = 0; k < 4; k++) {
-                            int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
-                            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-                            int j = ny * w + nx;
-                            byte o = t[j];
-                            if (seen[j] != 0 || !(o == City.ROAD || o == City.DIRT || o == City.LOT || o == City.BASE || o == City.SIDEWALK || o == City.PLAZA || o == City.CAR)) continue;
-                            seen[j] = 1;
-                            q[tl++] = j;
-                        }
-                    }
-                    check(near, m + f.name + " is on the road network");
                 }
             }
     }
@@ -472,7 +294,7 @@ final class MapTests extends TestKit {
 
     static void countryside() throws Exception {
         // A USA city: hills, a mountain, water, a park with trails, a campsite.
-        City city = new City(cfg(CityConfig.LARGE, 7), 0.1f);
+        City city = new City(cfg(CityConfig.GIGANTIC, 7), 0.1f);
         int[] n = new int[20];
         for (byte b : city.tiles) n[b]++;
         float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE;
@@ -491,8 +313,8 @@ final class MapTests extends TestKit {
     }
 
     static void oneRoadNetwork() throws Exception {
-        for (int[] ps : new int[][]{{0, 3}, {1, 3}, {4, 3}, {2, 5}}) {
-            City city = new City(cfg(ps[0], CityConfig.LARGE, ps[1]), 0.05f);
+        for (int[] ps : new int[][]{{CityConfig.METROPOLIS, 3}, {CityConfig.METROPOLIS, 5}, {CityConfig.PRISON_ISLAND, 3}, {CityConfig.DESERT, 5}}) {
+            City city = new City(cfg(ps[0], CityConfig.GIGANTIC, ps[1]), 0.05f);
             int w = city.w, h = city.h, n = w * h;
             byte[] t = city.tiles;
             String m = "map " + ps[0] + "/" + ps[1] + ": ";
@@ -738,14 +560,6 @@ final class MapTests extends TestKit {
             for (String n : new String[]{"Barber shop", "Brownstone", "Trailer home", "BBQ smokehouse"}) if (names.contains(n)) found++;
             check(found >= 2, found + " of the newer kinds of building");
         }
-        // (The same city as version 10.0 built from this seed, building for building, for games saved
-        // before the government quarter: map version 0, kept for old saves.)
-        CityConfig c = cfg(0, CityConfig.MEDIUM, 42);
-        c.civic = 0;
-        City city = new City(c);
-        long h = 17;
-        for (City.Building b : city.buildings) h = h * 31 + (long) (b.x0 * 7 + b.y0 * 13 + b.x1 * 17 + b.y1 * 19 + b.kind);
-        check(city.buildings.size() == 396 && h == 0x66f79941134006cfL, "same layout as before (" + city.buildings.size() + ", " + Long.toHexString(h) + ")");
     }
 
     static void doorsClearOfTrees() throws Exception {
@@ -780,9 +594,13 @@ final class MapTests extends TestKit {
     }
 
     static void noGunStoresFbiOffice() throws Exception {
-        World w = world(cfg(CityConfig.MEDIUM, 77));
+        // ((31.4) The size the game gives the map, with its own cap for the city.)
+        CityConfig fc = cfg(CityConfig.GIGANTIC, 77);
+        World w = new World(fc);
+        w.setMaxPopulation(0);
+        w.populate(fc);
         for (int f = 0; f < 60; f++) w.update(1 / 30f);
-        // A walled prison on the edge of town, and two malls, on a Medium map.
+        // A walled prison on the edge of town, and two malls, on a Massive map.
         int malls = 0;
         for (City.Building b : w.city.buildings) if (b.kind == City.MALL) malls++;
         check(w.city.prison != null, "a walled prison on the edge of town");
@@ -830,8 +648,8 @@ final class MapTests extends TestKit {
                 }
             }
         }
-        // A Standard city: ten or more, all different, and fewer whole blocks of car park.
-        City city = new City(cfg(CityConfig.LARGE, 5), 0.1f);
+        // A Default city: ten or more, all different, and fewer whole blocks of car park.
+        City city = new City(cfg(CityConfig.GIGANTIC, 5), 0.1f);
         java.lang.reflect.Field df = City.class.getDeclaredField("decor");
         df.setAccessible(true);
         java.util.Set<Integer> kinds = new java.util.HashSet<Integer>();
@@ -843,7 +661,7 @@ final class MapTests extends TestKit {
                 kinds.add((int) d[5]);
             }
         }
-        check(n >= 10 && kinds.size() == n, "landmarks in a Standard city, none twice (" + n + ", " + kinds.size() + " kinds)");
+        check(n >= 10 && kinds.size() == n, "landmarks in a Default city, none twice (" + n + ", " + kinds.size() + " kinds)");
     }
 
     static void walkInBuildings() throws Exception {

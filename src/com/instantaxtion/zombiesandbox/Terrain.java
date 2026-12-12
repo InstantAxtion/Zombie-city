@@ -101,7 +101,7 @@ final class Terrain {
                 e[y * w + x] = amp * (hills * 0.8f + rough * 0.2f);
                 // (Since 10.24 the town has its own hills: whole neighbourhoods up on a rise, streets climbing
                 // between them, rather than flat ground with all the hills out in the country.)
-                if (c.cfg.civic >= 9) e[y * w + x] += 34 * Math.max(0.35f, land.hills) * smooth(1 - out / 24f) * fbm(x / 70f + 300, y / 70f + 300, 20);
+                e[y * w + x] += 34 * Math.max(0.35f, land.hills) * smooth(1 - out / 24f) * fbm(x / 70f + 300, y / 70f + 300, 20);
             }
         // (Little nature: no mountains, far fewer trees.)
         if (country && !c.cfg.littleNature()) mountains();
@@ -123,7 +123,7 @@ final class Terrain {
                 // (Since 10.14: trails that wind and cross the lanes, a ranger station and fire lookouts.)
                 if (parkR > 0 && trailhead >= 0) rangerStation();
                 // (10.34) And a ranger outpost by each of the other mountains, on the big maps.
-                if (c.cfg.civic >= 18) outposts();
+                outposts();
                 fireTowers();
                 wildTrails();
             } else if (parkR > 0) trails();
@@ -192,7 +192,7 @@ final class Terrain {
         // (Some countries have more and bigger mountains, flat ones none at all.)
         want = land.mountains <= 0 ? 0 : Math.max(want > 0 ? 1 : 0, Math.round(want * Math.min(1.4f, land.mountains)));
         // (10.34) Livelier: a different number each map, spread about the country rather than side by side.
-        boolean lively = c.cfg.civic >= 18;
+        boolean lively = true;
         if (lively && want > 0) want = Math.max(1, want - 1 + rnd.nextInt(3));
         for (int k = 0; k < want; k++) {
             int best = -1;

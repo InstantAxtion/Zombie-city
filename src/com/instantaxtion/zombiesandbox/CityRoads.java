@@ -167,7 +167,6 @@ final class CityRoads extends CityPart {
      * field) is carried on, the shortest way across open ground or pavement, to the rest of the roads.
      */
     void joinRoads() {
-        if (city.cfg.civic < 18) return;
         int n = city.w * city.h;
         int[] comp = new int[n];
         Arrays.fill(comp, -1);
@@ -271,16 +270,14 @@ final class CityRoads extends CityPart {
         lanesFromDrives();
         // (And any bit of lane still on its own joined up, with no bits of paved street left in the lanes.)
         joinRoads();
-        if (city.cfg.civic >= 20) closeGaps();
+        closeGaps();
         unpaveLaneStubs();
         clearOrphans();
-        if (city.cfg.civic >= 20) {
-            pruneDeadLanes();
-            closeGaps();
-        }
+        pruneDeadLanes();
+        closeGaps();
         // ((11.0) With the town right up to the highway now, a drive the gaps were closed with can end up beside
         // a ramp: it stays a yard, not a way onto the ramp.)
-        if (city.cfg.civic >= 26 && city.drive != null && city.slipWay != null)
+        if (city.drive != null && city.slipWay != null)
             for (int i = 0; i < city.w * city.h; i++) if (city.drive[i] && city.tiles[i] == LOT && nearRamp(i)) city.drive[i] = false;
     }
 
@@ -569,7 +566,7 @@ final class CityRoads extends CityPart {
      * else may run there, so no street, lane or drive joins a ramp halfway along it.
      */
     boolean nearRamp(int i) {
-        if (city.slipWay == null || city.cfg.civic < 19) return false;
+        if (city.slipWay == null) return false;
         int x = i % city.w, y = i / city.w;
         if (city.slipWay[i] != 0 || onExitRoad(x, y)) return false;
         for (int dy = -1; dy <= 1; dy++)
@@ -940,7 +937,7 @@ final class CityRoads extends CityPart {
 
     /** (10.33) Homes, shops and barns right beside the highway go: nothing fronts onto it. */
     void clearHighwaySides() {
-        if (city.cfg.civic < 17 || city.oneWay == null) return;
+        if (city.oneWay == null) return;
         for (int i = city.buildingLots.size() - 1; i >= 0; i--) {
             int[] l = city.buildingLots.get(i);
             int k = l[6];
@@ -1038,7 +1035,6 @@ final class CityRoads extends CityPart {
             if (groups < 2) {
                 // A bit of town street a dirt lane runs into (10.23): it carries on as dirt rather than turning to
                 // tarmac for a stretch, since it doesn't join the paved roads anyway.
-                if (city.cfg.civic < 8) continue;
                 boolean rail = false;
                 for (int c : part) if (city.railY0 >= 0 && c / city.w >= city.railY0 - 1 && c / city.w <= city.railY0 + city.railRows) rail = true;
                 if (rail) continue;
@@ -1182,9 +1178,9 @@ final class CityRoads extends CityPart {
         if (gen.wildSide >= 0 && (gen.wildSide >= 2) == ew) before = gen.wildSide == 1 || gen.wildSide == 3;
         int at = before ? lo / 2 - 3 : hi + (len - hi) / 2 - 3;
         // (Since 10.29 well clear of town, with room for the slip roads in between.)
-        if (city.cfg.civic >= 13) at = before ? Math.min(at, lo - 18) : Math.max(at, hi + 11);
+        at = before ? Math.min(at, lo - 18) : Math.max(at, hi + 11);
         // (Since 10.32 with room the far side for the slip roads off the bridges, where there's room to spare.)
-        if (city.cfg.civic >= 16) at = before ? Math.max(at, Math.min(8, lo - 12)) : Math.min(at, Math.max(len - 15, hi + 12));
+        at = before ? Math.max(at, Math.min(8, lo - 12)) : Math.min(at, Math.max(len - 15, hi + 12));
         at = Math.max(3, Math.min(len - 10, at));
         city.hwyAt = at;
         String[] hn = city.country.highways[city.rnd.nextInt(city.country.highways.length)];
@@ -1251,33 +1247,21 @@ final class CityRoads extends CityPart {
         List<int[]> picked = new ArrayList<int[]>();
         for (int[] cnd : cands) {
             // ((11.0) More ways on and off: the town comes right up to it now.)
-            if (made >= (city.cfg.civic >= 26 ? (len2 > 600 ? 5 : len2 > 300 ? 4 : 3) : len2 > 300 ? 3 : 2)) break;
+            if (made >= ((len2 > 600 ? 5 : len2 > 300 ? 4 : 3))) break;
             boolean near = false;
             for (int u : used) if (Math.abs(u - cnd[0]) < 40) near = true;
             if (near || cnd[1] > 6) continue;
             used.add(cnd[0]);
             made++;
             // (Since 10.29: an interchange, laid once the frontage road is in. See interchange.)
-            if (city.cfg.civic >= 13) {
-                picked.add(cnd);
-                continue;
-            }
-            // The connecting road across the fields (a street of its own, with a name), and a gap in the
-            // barrier so traffic can turn across.
-            int r0 = Math.min(edge, edge - side * (cnd[2] - 1)), r1 = Math.max(edge, edge - side * (cnd[2] - 1)) + 1;
-            gen.carve(ew ? new Street(cnd[0], r0, cnd[0] + cnd[1], r1, true, cnd[1] >= 5) : new Street(r0, cnd[0], r1, cnd[0] + cnd[1], false, cnd[1] >= 5));
-            for (int q = 0; q < cnd[1]; q++) {
-                int k = cnd[0] + q;
-                int x = ew ? k : at + 3, y = ew ? at + 3 : k;
-                city.tiles[y * city.w + x] = ROAD;
-            }
-            city.hwyExits.add(new int[]{cnd[0], cnd[1], side});
+            picked.add(cnd);
+            continue;
         }
         // Where town comes right up to the highway, a frontage road runs along beside it, and the streets that
         // stop just short of it carry on to meet it (instead of ending in the verge).
         int f0 = before ? at + 8 : at - 4;
         // (Not since 10.29: the slip roads join the streets from town instead.)
-        boolean room = city.cfg.civic < 13 && f0 >= 0 && f0 + 3 <= len && (before ? lo - (f0 + 3) : f0 - hi) <= 6;
+        boolean room = false && f0 >= 0 && f0 + 3 <= len && (before ? lo - (f0 + 3) : f0 - hi) <= 6;
         for (int k = 0; k < len2 && room; k++)
             for (int a = 0; a < 3; a++) {
                 int x = ew ? k : f0 + a, y = ew ? f0 + a : k;
@@ -1341,7 +1325,7 @@ final class CityRoads extends CityPart {
         // (10.32) Where there's room the other side: a diamond interchange, the road crossing over the highway on a
         // bridge, with slip roads on and off both carriageways. Nothing crosses the highway on the level.
         int farRoom = side < 0 ? at : (ew ? city.h : city.w) - (at + 7);
-        if (city.cfg.civic >= 16 && farRoom >= 7) {
+        if (farRoom >= 7) {
             // The road on up to the highway, and over it.
             int nearEdge = side < 0 ? at + 7 : at - 1;
             for (int r = nearEdge; (r - nearEdge) * -side <= 6 && r >= 0 && r < (ew ? city.h : city.w); r -= side) {
@@ -1394,41 +1378,11 @@ final class CityRoads extends CityPart {
             return;
         }
         // (10.31) One-way slip roads that run in alongside the highway before they join it.
-        if (city.cfg.civic >= 15) {
-            for (int r = 0; r < 2; r++) {
-                int dir = r == 0 ? -flow : flow;
-                float k1 = kc + dir * (width / 2f - 1.5f);
-                if (!slipRoad(ew, k1, startA, dir, dir == flow, side, at)) continue;
-                int kx = Math.round(k1 + dir * (SLIP_LEN + 14));
-                for (int q = -1; q <= 1; q++) {
-                    int k = kx + q;
-                    if (k < 3 || k > len2 - 4) continue;
-                    int x = ew ? k : at + 3, y = ew ? at + 3 : k;
-                    if (city.tiles[y * city.w + x] == FENCE) {
-                        city.tiles[y * city.w + x] = ROAD;
-                        city.roadDir[y * city.w + x] = (byte) (ew ? 2 : 1);
-                    }
-                }
-            }
-            city.hwyExits.add(new int[]{k0, width, side, Math.round(kc - flow * SLIP_LEN), flow});
-            return;
-        }
         for (int r = 0; r < 2; r++) {
             int dir = r == 0 ? -flow : flow;
-            float k3 = kc + dir * reach;
-            if (k3 < 6 || k3 > len2 - 7) continue;
             float k1 = kc + dir * (width / 2f - 1.5f);
-            float[] pts = ew ? CityGenerator.bezier(k1, startA, k1, (startA + lane) / 2, k1 + dir * reach * 0.45f, lane, k3, lane, 30)
-                    : CityGenerator.bezier(startA, k1, (startA + lane) / 2, k1, lane, k1 + dir * reach * 0.45f, lane, k3, 30);
-            landGen.curveRoad(pts, false);
-            // (The highway's own lanes keep running along it under the slip road.)
-            for (int k = Math.max(0, (int) Math.min(k1, k3) - 2); k < Math.min(len2, (int) Math.max(k1, k3) + 3); k++)
-                for (int a = 0; a < 7; a++) {
-                    int x = ew ? k : at + a, y = ew ? at + a : k;
-                    if (city.tiles[y * city.w + x] == ROAD) city.roadDir[y * city.w + x] = (byte) (ew ? 2 : 1);
-                }
-            // The gap in the median, a little way on from where the slip road joins.
-            int kx = Math.round(kc + dir * (reach + 12));
+            if (!slipRoad(ew, k1, startA, dir, dir == flow, side, at)) continue;
+            int kx = Math.round(k1 + dir * (SLIP_LEN + 14));
             for (int q = -1; q <= 1; q++) {
                 int k = kx + q;
                 if (k < 3 || k > len2 - 4) continue;
@@ -1439,8 +1393,8 @@ final class CityRoads extends CityPart {
                 }
             }
         }
-        city.hwyExits.add(new int[]{k0, width, side, Math.round(kc - flow * reach), flow});
-        slipZone(ew, kc - reach - 2, kc + reach + 2, side < 0 ? at + 7 : startA - 1, side < 0 ? startA + 1 : at - 1);
+        city.hwyExits.add(new int[]{k0, width, side, Math.round(kc - flow * SLIP_LEN), flow});
+        return;
     }
 
     /**
@@ -1795,7 +1749,7 @@ final class CityRoads extends CityPart {
             for (int yy = st.y0; yy < st.y1; yy++)
                 for (int xx = st.x0; xx < st.x1; xx++) gen.ringTile[yy * city.w + xx] = true;
             // Where it meets the highway (a side that runs up to it): a gap in the barrier to turn either way.
-            if (city.hwyAxis == (horiz ? 1 : 0) && city.cfg.civic < 13)
+            if (city.hwyAxis == (horiz ? 1 : 0) && false)
                 for (int k = 0; k < rw; k++) {
                     int c = horiz ? at[s] + k : at[s] + k;
                     int bx = horiz ? city.hwyAt + 3 : c, by = horiz ? c : city.hwyAt + 3;
@@ -1840,58 +1794,25 @@ final class CityRoads extends CityPart {
         float lane = city.hwyAt + (nearIsHigh ? 5.5f : 1.5f);
         float span = to[face] - from[face];
         // (10.31) One way, running in alongside the highway (see slipRoad).
-        if (city.cfg.civic >= 15) {
-            int la = nearIsHigh ? city.hwyAt + 5 : city.hwyAt + 1;
-            int ow = city.oneWay[horiz ? la * city.w : la];
-            int flow = ow == 1 || ow == 3 ? 1 : -1;
-            for (int r = 0; r < 2; r++) {
-                float k = from[face] + span * (r == 0 ? 0.3f : 0.7f);
-                int dir = r == 0 ? -1 : 1;
-                if (!slipRoad(horiz, k, ringEdge, dir, dir == flow, nearIsHigh ? -1 : 1, city.hwyAt)) continue;
-                // ((10.33) No gap in the median to turn round where there's a bridge to cross on instead.)
-                if (city.cfg.civic >= 17 && !city.overpasses.isEmpty()) continue;
-                int kg = Math.round(k + dir * (SLIP_LEN + 14));
-                for (int q = -1; q <= 1; q++) {
-                    int bx = horiz ? kg + q : city.hwyAt + 3, by = horiz ? city.hwyAt + 3 : kg + q;
-                    if (bx >= 3 && by >= 3 && bx < city.w - 3 && by < city.h - 3 && city.tiles[by * city.w + bx] == FENCE) {
-                        city.tiles[by * city.w + bx] = ROAD;
-                        city.roadDir[by * city.w + bx] = (byte) (horiz ? 2 : 1);
-                    }
-                }
-            }
-            return;
-        }
+        int la = nearIsHigh ? city.hwyAt + 5 : city.hwyAt + 1;
+        int ow = city.oneWay[horiz ? la * city.w : la];
+        int flow = ow == 1 || ow == 3 ? 1 : -1;
         for (int r = 0; r < 2; r++) {
-            float k = from[face] + span * (r == 0 ? 0.3f : 0.7f), dir = r == 0 ? -1 : 1;
-            float k2 = k + dir * 16;
-            float mid = (ringEdge + lane) / 2;
-            float[] pts = horiz ? CityGenerator.bezier(k, ringEdge, k, mid, k2, mid, k2, lane, 30) : CityGenerator.bezier(ringEdge, k, mid, k, mid, k2, lane, k2, 30);
-            // (Since 10.29 it runs into the highway alongside it, merging, rather than straight at it.)
-            if (city.cfg.civic >= 13) {
-                float ln = nearIsHigh ? city.hwyAt + 6f : city.hwyAt + 1f;
-                k2 = k + dir * 20;
-                pts = horiz ? CityGenerator.bezier(k, ringEdge, k, (ringEdge + ln) / 2, k + dir * 9, ln, k2, ln, 30)
-                        : CityGenerator.bezier(ringEdge, k, (ringEdge + ln) / 2, k, ln, k + dir * 9, ln, k2, 30);
-            }
-            landGen.curveRoad(pts, false);
-            if (city.cfg.civic >= 13) slipZone(horiz, Math.min(k, k2) - 2, Math.max(k, k2) + 2, ringEdge, nearIsHigh ? city.hwyAt + 7 : city.hwyAt - 1);
-            // And a gap in the barrier there, to reach the far carriageway. (Since 10.29 a little way on from the
-            // slip road, to turn round in, rather than straight across where it joins.)
-            int kg = Math.round(k2 + (city.cfg.civic >= 13 ? dir * 12 : 0));
-            if (city.cfg.civic >= 13)
-                for (int kk = Math.round(Math.min(k, k2)) - 2; kk <= Math.round(Math.max(k, k2)) + 2; kk++)
-                    for (int a = 0; a < 7; a++) {
-                        int x = horiz ? kk : city.hwyAt + a, y = horiz ? city.hwyAt + a : kk;
-                        if (x >= 0 && y >= 0 && x < city.w && y < city.h && city.tiles[y * city.w + x] == ROAD) city.roadDir[y * city.w + x] = (byte) (horiz ? 2 : 1);
-                    }
+            float k = from[face] + span * (r == 0 ? 0.3f : 0.7f);
+            int dir = r == 0 ? -1 : 1;
+            if (!slipRoad(horiz, k, ringEdge, dir, dir == flow, nearIsHigh ? -1 : 1, city.hwyAt)) continue;
+            // ((10.33) No gap in the median to turn round where there's a bridge to cross on instead.)
+            if (!city.overpasses.isEmpty()) continue;
+            int kg = Math.round(k + dir * (SLIP_LEN + 14));
             for (int q = -1; q <= 1; q++) {
                 int bx = horiz ? kg + q : city.hwyAt + 3, by = horiz ? city.hwyAt + 3 : kg + q;
-                if (bx >= 0 && by >= 0 && bx < city.w && by < city.h && city.tiles[by * city.w + bx] == FENCE) {
+                if (bx >= 3 && by >= 3 && bx < city.w - 3 && by < city.h - 3 && city.tiles[by * city.w + bx] == FENCE) {
                     city.tiles[by * city.w + bx] = ROAD;
-                    city.roadDir[by * city.w + bx] = 3;
+                    city.roadDir[by * city.w + bx] = (byte) (horiz ? 2 : 1);
                 }
             }
         }
+        return;
     }
 
     /**

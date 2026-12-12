@@ -486,7 +486,7 @@ final class City {
         roadGen.joinRoads();
         progress(0.4f, "Putting up the buildings");
         // (10.52) Map version 24: buildings of more shapes than a box.
-        if (cfg.civic >= 24) gen.shapeLots();
+        gen.shapeLots();
         if (cfg.driveways()) {
             // The city as generated, its driveways, and only then the Build tool's edits on top (as they were
             // made on it), so a city rebuilt from its code comes out the same as the one that was edited.
@@ -496,11 +496,11 @@ final class City {
             roadGen.driveways();
             if (cfg.servicePads()) lotGen.servicePads();
             // Again now the drives are in: a lane they made into a bit of paved street carries on as dirt.
-            if (cfg.civic >= 8) roadGen.unpaveLaneStubs();
-            if (cfg.civic >= 12) roadGen.connectStations();
-            if (cfg.civic >= 19) roadGen.tidyRoads();
-            if (cfg.civic >= 22) roadGen.mendLanePinches();
-            if (cfg.civic >= 49) roadGen.tidyBends();
+            roadGen.unpaveLaneStubs();
+            roadGen.connectStations();
+            roadGen.tidyRoads();
+            roadGen.mendLanePinches();
+            roadGen.tidyBends();
             for (int[] e : cfg.edits) applyEdit(e[0], e[1], e[2], false);
             gen.computeSolid();
             for (int i = generated; i < buildingLots.size(); i++) gen.createBuilding(buildingLots.get(i));
@@ -545,7 +545,7 @@ final class City {
             padsOnly = false;
         }
         // ((10.63) Map version 25: every map about as populous as the next, whatever its size or kind.)
-        if (cfg.civic >= 25) gen.balancePopulation(cfg.residentsTarget());
+        gen.balancePopulation(cfg.residentsTarget());
         gen.clearDoorways();
         Arrays.fill(humanDist, FAR);
         Arrays.fill(zombieDist, FAR);
@@ -576,6 +576,7 @@ final class City {
      * building, or null.
      */
     Building applyEdit(int tx, int ty, int kind, boolean live) {
+        edgeRoads = null;
         // ((11.5) An edit made while the city is built: the tables made from the tiles are worked out afresh after.
         // One made during a game puts them right tile by tile, as it goes - see solidChanged.)
         if (!live) {
@@ -2726,14 +2727,26 @@ final class City {
     /** A drivable spot on the edge of the map (where convoys come in), or null. */
     float[] edgeRoad(Random r) {
         if (causewayEnd != null) return new float[]{causewayEnd[0], causewayEnd[1]};
-        for (int k = 0; k < 400; k++) {
-            int side = r.nextInt(4), pos = r.nextInt(w);
-            int tx = side == 0 ? pos : side == 1 ? pos : side == 2 ? 1 : w - 2, ty = side == 0 ? 1 : side == 1 ? h - 2 : pos;
-            int i = ty * w + tx;
-            if (driveCost(i) > 0 && driveCost(i) <= 4) return new float[]{tx * T + T / 2f, ty * T + T / 2f};
+        // ((31.4) One of all the roads in at the edge, not one of 400 random spots along it: on the big maps, with only
+        // the highway and a lane or two reaching the edge, those often found none, and nothing came in from outside.)
+        if (edgeRoads == null) {
+            int[] found = new int[2 * (w + h)];
+            int n = 0;
+            for (int side = 0; side < 4; side++)
+                for (int pos = 1; pos < (side < 2 ? w : h) - 1; pos++) {
+                    int tx = side == 0 ? pos : side == 1 ? pos : side == 2 ? 1 : w - 2, ty = side == 0 ? 1 : side == 1 ? h - 2 : pos;
+                    int i = ty * w + tx;
+                    if (driveCost(i) > 0 && driveCost(i) <= 4) found[n++] = i;
+                }
+            edgeRoads = Arrays.copyOf(found, n);
         }
-        return null;
+        if (edgeRoads.length == 0) return null;
+        int i = edgeRoads[r.nextInt(edgeRoads.length)];
+        return new float[]{(i % w) * T + T / 2f, (i / w) * T + T / 2f};
     }
+
+    /** ((31.4) The road tiles at the map's edge, for edgeRoad (worked out once: the edge doesn't change). */
+    private transient int[] edgeRoads;
 
     float[] randomWalkable(Random r) {
         for (int k = 0; k < 500; k++) {
@@ -3452,7 +3465,7 @@ final class City {
         }
         // (10.29) Nothing on the highway is a junction: slip roads merge into it, and the gaps in the median
         // are for turning round, not crossroads with lights.
-        if (cfg.civic >= 13 && hwyAxis >= 0)
+        if (hwyAxis >= 0)
             for (int k = 0, len = hwyAxis == 0 ? w : h; k < len; k++)
                 for (int a = -1; a <= 7; a++) {
                     int x = hwyAxis == 0 ? k : hwyAt + a, y = hwyAxis == 0 ? hwyAt + a : k;
@@ -3584,21 +3597,20 @@ final class City {
         // ((30.5) Map version 48: a junction needs three ways out of it (each at least two tiles long). A street turning a
         // corner - however wide, with a tile of road poking out past it - is a bend: no lights, crossings or turn arrows.
         // Where the town's last street met the road along the bottom of the map beside the highway, it had all three.)
-        if (cfg.civic >= 48)
-            for (int[] jb : junctions) {
-                if (jb[4] == J_ROUNDABOUT || jb[4] == J_BEND) continue;
-                int legs = 0;
-                boolean nLeg = false, sLeg = false, eLeg = false, wLeg = false;
-                for (int x = jb[0]; x <= jb[2]; x++) {
-                    if (legAt(x, jb[1] - 1, x, jb[1] - 2)) nLeg = true;
-                    if (legAt(x, jb[3] + 1, x, jb[3] + 2)) sLeg = true;
-                }
-                for (int y = jb[1]; y <= jb[3]; y++) {
-                    if (legAt(jb[0] - 1, y, jb[0] - 2, y)) wLeg = true;
-                    if (legAt(jb[2] + 1, y, jb[2] + 2, y)) eLeg = true;
-                }
-                legs = (nLeg ? 1 : 0) + (sLeg ? 1 : 0) + (eLeg ? 1 : 0) + (wLeg ? 1 : 0);
-                if (legs <= 2) jb[4] = J_BEND;
+        for (int[] jb : junctions) {
+            if (jb[4] == J_ROUNDABOUT || jb[4] == J_BEND) continue;
+            int legs = 0;
+            boolean nLeg = false, sLeg = false, eLeg = false, wLeg = false;
+            for (int x = jb[0]; x <= jb[2]; x++) {
+                if (legAt(x, jb[1] - 1, x, jb[1] - 2)) nLeg = true;
+                if (legAt(x, jb[3] + 1, x, jb[3] + 2)) sLeg = true;
+            }
+            for (int y = jb[1]; y <= jb[3]; y++) {
+                if (legAt(jb[0] - 1, y, jb[0] - 2, y)) wLeg = true;
+                if (legAt(jb[2] + 1, y, jb[2] + 2, y)) eLeg = true;
+            }
+            legs = (nLeg ? 1 : 0) + (sLeg ? 1 : 0) + (eLeg ? 1 : 0) + (wLeg ? 1 : 0);
+            if (legs <= 2) jb[4] = J_BEND;
             }
         // The road inside a junction's box (the short links between merged parts) belongs to it too.
         for (int id = 0; id < junctions.size(); id++) {

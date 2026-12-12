@@ -57,7 +57,7 @@ final class FleetHelis {
                 int kind = City.padKind(p);
                 if (kind == City.PAD_POLICE) fleet.setKind(v, K_POLICE_HELI);
                 // ((31.0) Map version 51: two army pads in three have a gunship on them (the first a transport).)
-                else if (kind == City.PAD_ARMY && city.cfg.civic >= 51 && armyPads++ % 3 != 0) {
+                else if (kind == City.PAD_ARMY && armyPads++ % 3 != 0) {
                     fleet.setKind(v, K_GUNSHIP);
                     v.number = ++fleet.airNumber;
                 }

@@ -30,7 +30,7 @@ final class World {
     final Experience experience = new Experience(this);
     final Stats stats = new Stats(this);
     final War war = new War(this);
-    final Recruitment recruiting = new Recruitment(this);
+    final Pilots pilots = new Pilots(this);
     final Containment containment = new Containment(this);
     final Rescue rescue = new Rescue(this);
     final Exodus exodus = new Exodus(this);
@@ -309,7 +309,6 @@ final class World {
     static int civiliansFor(CityConfig cfg, City city, int[] force) {
         int n = cfg.civilians(city.totalResidents, city.w);
         // ((30.3) Map version 46: the figure is the civilians themselves, the police and soldiers on top.)
-        if (cfg.smaller46()) return n;
         return cfg.popLadder() ? Math.max(n / 2, n - force[0] - force[1]) : n;
     }
 
@@ -475,8 +474,7 @@ final class World {
         war.rollStrain();
         // ((17.0) No virus in a gang war or an invasion.)
         dispatch = new Dispatch(this, cfg.reinforcements());
-        noFootPatrols = cfg.civic >= 50;
-        noRecruits = noMedevac = cfg.civic >= 52;
+        noFootPatrols = true;
         fleet = new Fleet(this);
         ops = new Ops(this);
         burned = new boolean[city.w * city.h];
@@ -494,10 +492,6 @@ final class World {
         director = new Director(difficulty, (testSeed >= 0 ? testSeed + 7 : new Random().nextLong()) * 31 + 5);
         applyRules();
         // ((11.5) No courthouse armoury: the government buildings are just buildings now.)
-        if (false) {
-            City.Building b = city.courthouse;
-            courtArmoury = new City.Facility(City.FACILITY_POLICE, b.doorX, b.doorY, 40, b.doorX, b.doorY, b.name);
-        }
     }
 
     boolean build(float x, float y, int kind) {
@@ -1119,7 +1113,7 @@ final class World {
         if (lodFrame % 30 == 15) noise.coolBattle((float) Math.pow(0.97, dt * 30));
     }
 
-    /** What happens every second or few: the city's life, recruitment, and recruits joining. */
+    /** What happens every second or few: the city's life, the peak head counts, and new pilots joining. */
     private void slowClocks(final float dt) {
         lifeTimer -= dt;
         if (lifeTimer <= 0) {
@@ -1129,7 +1123,9 @@ final class World {
         recruitTimer -= dt;
         if (recruitTimer <= 0) {
             recruitTimer = 4;
-            recruiting.recruitment();
+            // (The most police and soldiers the city has had: for the end-of-game panels.)
+            peakCops = Math.max(peakCops, counts[Entity.COP]);
+            peakSoldiers = Math.max(peakSoldiers, counts[Entity.SOLDIER]);
         }
         if (!newRecruits.isEmpty()) {
             for (int i = 0; i < newRecruits.size(); i++) addEntity(newRecruits.get(i));
@@ -2342,7 +2338,7 @@ final class World {
     static final float PILOT_TRAINING = 40;
 
     Entity callReservePilot(Fleet.Vehicle v) {
-        return recruiting.callReservePilot(v);
+        return pilots.callReservePilot(v);
     }
 
     /** An armed civilian with no bullets left walks to the nearest supermarket that still has some. */
@@ -2586,7 +2582,6 @@ final class World {
      * ((31.2) Map version 52: nobody is recruited (no civilians signing up, no reserve pilots), and nobody drops out
      * hurt to wait for an ambulance - the wounded fight on, patched up by the medics round them.
      */
-    boolean noRecruits, noMedevac;
 
     // ------------------------------------------------------------------ (11.5) posts kept manned
 

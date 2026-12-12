@@ -71,7 +71,7 @@ final class MilitaryBases extends CityPart {
         Random bt = new Random(city.cfg.seed * 977L + salt);
         // ((10.52) Never the same kind twice on one map.)
         int type = great ? BT_AIR : forceBaseType >= 0 ? forceBaseType : bt.nextInt(RANDOM_BASE_TYPES);
-        for (int k = 0; k < 8 && city.cfg.civic >= 23 && !great && type != BT_RAPID; k++) {
+        for (int k = 0; k < 8 && !great && type != BT_RAPID; k++) {
             boolean dup = false;
             for (Facility f : city.facilities) if (f.kind == FACILITY_BASE && f.baseType == type) dup = true;
             if (!dup) break;
@@ -100,7 +100,7 @@ final class MilitaryBases extends CityPart {
         Random nr = type == BT_RAPID ? bt : city.rnd;
         String bn = city.country.bases[nr.nextInt(city.country.bases.length)];
         // (Two bases on a map since 10.30: never the same name.)
-        for (int k = 0; k < 12 && city.cfg.civic >= 14; k++) {
+        for (int k = 0; k < 12; k++) {
             boolean taken = false;
             for (Facility f : city.facilities) if (f.kind == FACILITY_BASE && f.name.startsWith(bn)) taken = true;
             if (!taken) break;
@@ -137,10 +137,8 @@ final class MilitaryBases extends CityPart {
         int bw = city.w >= 650 ? 70 : 58, bh = city.w >= 650 ? 48 : 40;
         // ((10.52) Bigger on the Massive maps, and a smaller one on the Default ones, closer in.)
         boolean small = !city.cfg.massive();
-        if (city.cfg.civic >= 23) {
-            bw = small ? 46 : city.w >= 650 ? 86 : 72;
-            bh = small ? 32 : city.w >= 650 ? 58 : 48;
-        }
+        bw = small ? 46 : city.w >= 650 ? 86 : 72;
+        bh = small ? 32 : city.w >= 650 ? 58 : 48;
         int clear = small ? 10 : 40;
         // ((22.9) Desert City: a base of its own size, nearer the edge of town, with its test range behind it.)
         int rh = 0;

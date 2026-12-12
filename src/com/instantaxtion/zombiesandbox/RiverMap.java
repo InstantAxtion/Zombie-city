@@ -42,7 +42,7 @@ final class RiverMap extends CityPart {
         float f1 = (float) (Math.PI * 2 / (L * (0.55f + rr.nextFloat() * 0.6f))), f2 = f1 * (2.6f + rr.nextFloat() * 2.2f);
         float p1 = rr.nextFloat() * 6.28f, p2 = rr.nextFloat() * 6.28f, p3 = rr.nextFloat() * 6.28f;
         // ((22.3) Narrower on the smallest maps, now they are smaller: it was taking half the town.)
-        float w0 = Math.max(city.cfg.civic >= 34 ? 5 : 8, Math.min(18, span / 18f)), wv = w0 * (0.25f + rr.nextFloat() * 0.2f), f3 = f1 * (1.3f + rr.nextFloat());
+        float w0 = Math.max(5, Math.min(18, span / 18f)), wv = w0 * (0.25f + rr.nextFloat() * 0.2f), f3 = f1 * (1.3f + rr.nextFloat());
         boolean[] mask = new boolean[city.w * city.h];
         int[] edge0 = new int[L], edge1 = new int[L];
         city.riverC = new float[L];
@@ -122,22 +122,20 @@ final class RiverMap extends CityPart {
             // ((22.3) On the new, smaller maps, only the part of the block by the water: the rest, on either side, is
             // still built on. The smallest River City was nearly all park.)
             int q0 = -1, q1 = -1;
-            if (city.cfg.civic >= 34) {
-                int lo0 = across ? bk[1] : bk[0], hi0 = across ? bk[3] : bk[2], wl = hi0, wh = lo0 - 1;
-                for (int y = bk[1]; y < bk[3]; y++)
-                    for (int x = bk[0]; x < bk[2]; x++)
-                        if (mask[y * city.w + x]) {
-                            int b = across ? y : x;
-                            wl = Math.min(wl, b);
-                            wh = Math.max(wh, b);
-                        }
-                q0 = wl - 3;
-                q1 = wh + 3;
-                if (q0 - lo0 >= 6) city.blocks.add(across ? new int[]{bk[0], bk[1], bk[2], q0} : new int[]{bk[0], bk[1], q0, bk[3]});
-                else q0 = lo0;
-                if (hi0 - q1 - 1 >= 6) city.blocks.add(across ? new int[]{bk[0], q1 + 1, bk[2], bk[3]} : new int[]{q1 + 1, bk[1], bk[2], bk[3]});
-                else q1 = hi0 - 1;
-            }
+            int lo0 = across ? bk[1] : bk[0], hi0 = across ? bk[3] : bk[2], wl = hi0, wh = lo0 - 1;
+            for (int y = bk[1]; y < bk[3]; y++)
+                for (int x = bk[0]; x < bk[2]; x++)
+                    if (mask[y * city.w + x]) {
+                        int b = across ? y : x;
+                        wl = Math.min(wl, b);
+                        wh = Math.max(wh, b);
+                    }
+            q0 = wl - 3;
+            q1 = wh + 3;
+            if (q0 - lo0 >= 6) city.blocks.add(across ? new int[]{bk[0], bk[1], bk[2], q0} : new int[]{bk[0], bk[1], q0, bk[3]});
+            else q0 = lo0;
+            if (hi0 - q1 - 1 >= 6) city.blocks.add(across ? new int[]{bk[0], q1 + 1, bk[2], bk[3]} : new int[]{q1 + 1, bk[1], bk[2], bk[3]});
+            else q1 = hi0 - 1;
             for (int y = bk[1]; y < bk[3]; y++)
                 for (int x = bk[0]; x < bk[2]; x++) {
                     int t = y * city.w + x;

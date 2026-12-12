@@ -1798,7 +1798,7 @@ final class FleetDriving {
         // in their own yards, shoving them aside.)
         // ((31.0) Not in a base's yard, though: soldiers there step out of a truck's way, and a truck crawling behind every
         // one of them on the parade ground held up the next patrol out, and the next.)
-        boolean yard = city.cfg.civic >= 50 && city.tiles[city.tileIndex(v.x, v.y)] == City.BASE;
+        boolean yard = city.tiles[city.tileIndex(v.x, v.y)] == City.BASE;
         if (yard) {
         } else if (v.player == null && Math.abs(v.speed) > 12 && w.personAhead(v.x, v.y, v.angle)) max = Math.min(max, 12);
         // ((30.1) And slowing in good time: someone further up the road at speed, down to 25 first. With every officer and

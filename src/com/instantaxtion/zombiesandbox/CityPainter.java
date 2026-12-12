@@ -29,11 +29,10 @@ final class CityPainter extends CityPart {
      * main road and bridge).
      */
     int roadSurface(int x, int y) {
-        if (city.cfg.civic < 9) return SURF_ASPHALT;
         int i = y * city.w + x;
         if (city.mainRoad[i] || (city.bridge != null && city.bridge[i])) return SURF_ASPHALT;
         // (10.29) The frontage road and the slip roads by the highway are tarmac, not country chip-seal.
-        if (city.cfg.civic >= 13 && city.hwyAxis >= 0) {
+        if (city.hwyAxis >= 0) {
             int a = (city.hwyAxis == 0 ? y : x) - city.hwyAt;
             if (a >= -8 && a <= 14) return SURF_ASPHALT;
         }
@@ -703,7 +702,7 @@ final class CityPainter extends CityPart {
         if (city.riverC != null) smoothRiver(c, p, X0, Y0, X1, Y1);
         drawTerrain(c, p, X0, Y0, X1, Y1);
         roundCorners(c, p);
-        if (city.cfg.civic >= 49) bendCorners(c, p);
+        bendCorners(c, p);
         drawBaseDetails(c, p);
     }
 
@@ -1528,7 +1527,6 @@ final class CityPainter extends CityPart {
         }
         // ((11.1) And every other corner of land that juts into a junction - a lot, a park, a quay, a compound, a
         // block changed after the streets were laid - not just the street blocks' own: rounded off the same way.)
-        if (city.cfg.civic < 27) return;
         for (int iy = Math.max(1, city.gy0()); iy < Math.min(city.h - 1, gy1()); iy++)
             for (int ix = Math.max(1, gx0()); ix < Math.min(city.w - 1, gx1()); ix++) {
                 byte t = city.tiles[iy * city.w + ix];
@@ -2848,7 +2846,7 @@ final class CityPainter extends CityPart {
                 float gx = (city.elev.get(y * city.w + Math.min(city.w - 1, x + 1)) - city.elev.get(y * city.w + Math.max(0, x - 1))) / 2;
                 float gy = (city.elev.get(Math.min(city.h - 1, y + 1) * city.w + x) - city.elev.get(Math.max(0, y - 1) * city.w + x)) / 2;
                 // Lit from the north-west, like the buildings' shadows.
-                float lit = (gx + gy) * 0.707f * (city.cfg.civic >= 9 ? 0.11f : 0.075f);
+                float lit = (gx + gy) * 0.707f * (0.11f);
                 float white = Math.min(0.32f, Math.max(0, lit)), black = Math.min(0.5f, Math.max(0, -lit));
                 if (city.elev.get(i) > snow) white = Math.max(white, Math.min(1, (city.elev.get(i) - snow) / (top - snow) * 2.5f) * 0.7f);
                 float a = Math.min(0.75f, white + black);
@@ -3430,20 +3428,18 @@ final class CityPainter extends CityPart {
             float k = end == 0 ? 3 : len - 5, a = end == 0 ? 7.6f : -1.8f;
             // ((30.5) On the verge, not over a road beside the highway: the nearest spot along it, either side, with no road
             // under the sign.)
-            if (city.cfg.civic >= 48) {
-                float[] as = end == 0 ? new float[]{7.6f, -1.8f, 9.6f, -3.8f} : new float[]{-1.8f, 7.6f, -3.8f, 9.6f};
-                boolean found = false;
-                for (int dk = 0; dk < 20 && !found; dk++)
-                    for (float aa : as) {
-                        float kk = end == 0 ? 3 + dk : len - 5 - dk;
-                        if (signClear(kk, aa)) {
-                            k = kk;
-                            a = aa;
-                            found = true;
-                            break;
-                        }
+            float[] as = end == 0 ? new float[]{7.6f, -1.8f, 9.6f, -3.8f} : new float[]{-1.8f, 7.6f, -3.8f, 9.6f};
+            boolean found = false;
+            for (int dk = 0; dk < 20 && !found; dk++)
+                for (float aa : as) {
+                    float kk = end == 0 ? 3 + dk : len - 5 - dk;
+                    if (signClear(kk, aa)) {
+                        k = kk;
+                        a = aa;
+                        found = true;
+                        break;
                     }
-            }
+                }
             float sx = city.hwyAxis == 0 ? k * T : (city.hwyAt + a) * T, sy = city.hwyAxis == 0 ? (city.hwyAt + a) * T : k * T;
             p.setColor(city.country.shieldColor);
             c.drawRect(sx, sy, sx + 26, sy + 14, p);
@@ -3523,7 +3519,7 @@ final class CityPainter extends CityPart {
     /** A slip road beside the highway at k, a (across it): its edge is open there. */
     boolean hwySlip(int k, int a) {
         int x = city.hwyAxis == 0 ? k : city.hwyAt + a, y = city.hwyAxis == 0 ? city.hwyAt + a : k;
-        return city.cfg.civic >= 13 && city.curveTile != null && x >= 0 && y >= 0 && x < city.w && y < city.h && city.curveTile[y * city.w + x];
+        return city.curveTile != null && x >= 0 && y >= 0 && x < city.w && y < city.h && city.curveTile[y * city.w + x];
     }
 
     /** (12.4) A well-mixed number from a few others: the same every time for the same ones. */
@@ -3607,7 +3603,7 @@ final class CityPainter extends CityPart {
                 int mx = st.vertical ? st.x0 + st.width / 2 : x, my = st.vertical ? y : st.y0 + st.width / 2;
                 if (mx < 0 || my < 0 || mx >= city.w || my >= city.h || city.roadDir[my * city.w + mx] != dir || !city.paved(mx, my)) continue;
                 // ((30.5) Not across the corner where the street ends turning into another: its lines stop at the bend.)
-                if (city.cfg.civic >= 48 && (k < 3 || k >= n - 3) && bendAt(mx, my)) continue;
+                if ((k < 3 || k >= n - 3) && bendAt(mx, my)) continue;
                 // (10.28) Only where the street is still road all the way across: a stretch that went back to
                 // grass, or was cut short, gets no lines painted on the grass.
                 boolean whole = true;

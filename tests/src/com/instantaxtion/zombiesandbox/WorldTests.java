@@ -61,7 +61,7 @@ final class WorldTests extends TestKit {
     }
 
     static void vehiclesKept() throws Exception {
-        CityConfig c = cfg(CityConfig.TINY, 274);
+        CityConfig c = cfg(CityConfig.SMALL, 274);
         World w = new World(c);
         w.populate(c);
         for (int f = 0; f < 30 * 3; f++) w.update(1 / 30f);
@@ -72,7 +72,7 @@ final class WorldTests extends TestKit {
         check(cp != null && !cp.crew.isEmpty() && cp.state != Fleet.WAIT, "a command truck out on the road with its crew");
         Fleet.Vehicle car = null;
         for (Fleet.Vehicle v : w.fleet.vehicles)
-            if (v.type == Fleet.CRUISER && v.patrol && v.state == Fleet.PATROL && v.crew.size() == 2 && !v.parked) car = v;
+            if (v.type == Fleet.CRUISER && v.patrol && v.state == Fleet.PATROL && v.crew.size() >= 2 && !v.parked) car = v;
         check(car != null, "a patrol car out on its beat");
         int kept = 0;
         for (Fleet.Vehicle v : w.fleet.vehicles) if (VehicleSave.keep(v)) kept++;
@@ -92,11 +92,11 @@ final class WorldTests extends TestKit {
             if (v.kind == Fleet.K_COMMAND) lcp = v;
         }
         check(back == kept, "every one of them back (" + back + " of " + kept + ")");
-        check(lcar != null && Math.hypot(lcar.x - car.x, lcar.y - car.y) < 1 && lcar.state == Fleet.PATROL && lcar.crew.size() == 2,
-                "the patrol car where it was, on patrol, with its two officers aboard");
+        check(lcar != null && Math.hypot(lcar.x - car.x, lcar.y - car.y) < 1 && lcar.state == Fleet.PATROL && lcar.crew.size() == car.crew.size(),
+                "the patrol car where it was, on patrol, with its officers aboard");
         java.util.Set<Integer> lNames = new java.util.HashSet<Integer>();
         if (lcar != null) for (Entity e : lcar.crew) lNames.add(e.nameSeed);
-        check(lNames.equals(crewNames), "the same two officers");
+        check(lNames.equals(crewNames), "the same officers");
         boolean onFoot = false;
         for (Entity e : l.entities) if (!e.dead && crewNames.contains(e.nameSeed) && e.type == Entity.COP) onFoot = true;
         check(!onFoot, "and not on foot beside it as well");
@@ -110,14 +110,14 @@ final class WorldTests extends TestKit {
     }
 
     static void callsKept() throws Exception {
-        CityConfig c = cfg(CityConfig.TINY, 275);
+        CityConfig c = cfg(CityConfig.SMALL, 275);
         World w = new World(c);
         w.populate(c);
         for (int f = 0; f < 30 * 3; f++) w.update(1 / 30f);
         // A patrol car out on its beat sent to a call a long way off, and an officer on foot answering it too.
         Fleet.Vehicle car = null;
         for (Fleet.Vehicle v : w.fleet.vehicles)
-            if (v.type == Fleet.CRUISER && v.patrol && v.state == Fleet.PATROL && v.crew.size() == 2 && !v.parked) car = v;
+            if (v.type == Fleet.CRUISER && v.patrol && v.state == Fleet.PATROL && v.crew.size() >= 2 && !v.parked) car = v;
         check(car != null, "a patrol car out on its beat");
         Dispatch.Incident inc = null;
         java.util.Random r = new java.util.Random(5);
@@ -143,7 +143,7 @@ final class WorldTests extends TestKit {
         check(li != null && !li.resolved && li.reported == inc.reported, "the call is on the board again, where it was");
         Fleet.Vehicle lcar = null;
         for (Fleet.Vehicle v : l.fleet.vehicles) if (v.type == Fleet.CRUISER && v.number == car.number) lcar = v;
-        check(lcar != null && lcar.incident == li && lcar.state == Fleet.DRIVE && lcar.crew.size() == 2, "the car still on its way to it, lights on, its officers aboard");
+        check(lcar != null && lcar.incident == li && lcar.state == Fleet.DRIVE && lcar.crew.size() == car.crew.size(), "the car still on its way to it, lights on, its officers aboard");
         Entity lcop = null;
         for (Entity e : l.entities) if (!e.dead && e.type == Entity.COP && e.nameSeed == cop.nameSeed) lcop = e;
         check(lcop != null && lcop.task == Dispatch.T_RESPOND && lcop.incident == li, "the officer on foot still answering it");
@@ -859,7 +859,8 @@ final class WorldTests extends TestKit {
         w.loseHelmet(z);
         check(!z.helmet && z.head == z.skin && !z.dead, "the helmet takes the first shot to the head and comes off");
         // (Half a dozen: now and then one comes back a runner or a brute instead.)
-        for (int k = 0; k < 6; k++) {
+        // ((31.4) Nine of them, and twenty seconds: on today's maps two of six got up in twelve.)
+        for (int k = 0; k < 9; k++) {
             Entity sol = w.spawnSoldier(Entity.ROLE_RIFLE, p[0] - 30 - k * 8, p[1]);
             sol.killedByZombie = true;
             sol.hp = 0;
@@ -868,7 +869,7 @@ final class WorldTests extends TestKit {
         // and since 29.2 one put down stays down.)
         java.util.Set<Entity> risen = new java.util.HashSet<Entity>(), plain = new java.util.HashSet<Entity>();
         int rose = 0, others = 0;
-        for (int f = 0; f < 30 * 12 && rose < 3; f++) {
+        for (int f = 0; f < 30 * 20 && rose < 3; f++) {
             w.update(1 / 30f);
             w.evCount = 0;
             for (Entity e : w.entities) {

@@ -128,13 +128,7 @@ abstract class TestKit {
 
     // ------------------------------------------------------------------ the cities the tests are built on
 
-    /**
-     * The map version every test city is built on, whatever new cities are: a test's streets don't move when the map
-     * version goes up (CityConfig.civic: 39, 40, 41...). A test about a newer map version sets civic itself.
-     */
-    static final int TEST_CIVIC = 41;
-
-    /** A test city: this map, size and seed, on TEST_CIVIC, the game starting quiet (none of the dead). */
+    /** A test city: this map, size and seed, on the current map version, the game starting quiet (none of the dead). */
     static CityConfig cfg(int preset, int size, long seed) {
         CityConfig c = new CityConfig();
         c.v[CityConfig.OPT_PRESET] = preset;
@@ -143,7 +137,6 @@ abstract class TestKit {
         c.seed = seed;
         c.normalize();
         c.seed = seed;
-        c.civic = TEST_CIVIC;
         return c;
     }
 
@@ -202,7 +195,8 @@ abstract class TestKit {
         java.util.Arrays.fill(comp, -1);
         java.util.List<Integer> sizes = new java.util.ArrayList<Integer>();
         for (int i = 0; i < n; i++) {
-            if (comp[i] >= 0 || !(t[i] == City.ROAD || t[i] == City.DIRT)) continue;
+            // ((31.4) Pieces are counted from the paved streets: a dirt lane in a pocket behind a block is let be.)
+            if (comp[i] >= 0 || t[i] != City.ROAD) continue;
             int id = sizes.size(), hd = 0, tl = 0;
             q[tl++] = i;
             comp[i] = id;
@@ -212,7 +206,9 @@ abstract class TestKit {
                     int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
                     if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
                     int j = ny * w + nx;
-                    if (comp[j] >= 0 || !(t[j] == City.ROAD || t[j] == City.DIRT || t[j] == City.CAR || t[j] == City.LOT)) continue;
+                    // ((31.4) And pavement and plazas, which vehicles drive over too (City.driveCost).)
+                    if (comp[j] >= 0 || !(t[j] == City.ROAD || t[j] == City.DIRT || t[j] == City.CAR || t[j] == City.LOT
+                            || t[j] == City.SIDEWALK || t[j] == City.PLAZA)) continue;
                     comp[j] = id;
                     q[tl++] = j;
                 }

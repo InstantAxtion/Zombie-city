@@ -2,11 +2,18 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "31.3";
-    static final int VERSION_CODE = 313;
+    static final String VERSION = "31.4";
+    static final int VERSION_CODE = 314;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "31.4  -  Cleanup",
+                    "Old saves no longer load (saves from 31.4 on only).",
+                    "Removed the unused recruitment and medevac systems.",
+                    "Fix: convoys and backup could fail to find a road into big maps.",
+                    "Fix: crews no longer get lost when someone is dropped off dead.",
+            },
             {
                     "31.3  -  Big cities, smoother game",
                     "Maps and population back to full size: about 27,000 people on the Default map, up to 33,000 on Large.",

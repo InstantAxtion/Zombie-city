@@ -64,7 +64,7 @@ final class CrossroadsMap extends RegionMap {
         // The far side (before the highway) and the near side (after it), the way across the map.
         if (at - 1 > 2) addRoute(0, at - 1, ew);
         if (at + 7 + G < len - 2) addRoute(at + 7 + G, len, ew);
-        if (city.cfg.civic >= 16 && at >= 7) {
+        if (at >= 7) {
             roadGen.interchange(new int[]{k2, W, G, 0}, ew, at, -1, at + 7, -1);
             interchange = true;
         }

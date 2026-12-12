@@ -338,7 +338,7 @@ final class Combat {
         // head (at 1 to 3 in 100 a hit, a pair of officers could empty everything they carried into a dozen of them).)
         if (e.type == Entity.COP) base = (e.role == Entity.ROLE_SWAT ? 0.42f : 0.3f) * (d < 70 ? POLICE_HEAD_CLOSE : POLICE_HEAD_FAR)
                 // ((31.0) Map version 51: better trained - a quarter more of their shots to the head.)
-                * (w.city.cfg.civic >= 51 ? 1.25f : 1f);
+                * (1.25f);
         else if (e.type == Entity.SOLDIER)
             base = e.role == Entity.ROLE_GUNNER ? 0.2f : e.role == Entity.ROLE_GUARD ? 0.3f : e.role == Entity.ROLE_COMMANDER ? 0.3f : 0.36f;
         else return World.HEADSHOT * ranked;
