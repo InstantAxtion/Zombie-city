@@ -9,29 +9,26 @@ away from the middle of the screen as you pan, and the game plays in both portra
 
 ## Main menu
 
-- **New Game** opens the city setup, with a live preview of the city and these options: the map (Suburbs,
-  Metropolis, Islands or Archipelago), map size (Default, Gigantic or Colossal: about 20,000, 27,500 and
-  30,000 people) and how many reinforcements can
-  be called in (Off, Low, Medium or High, each spelled out: waves of police backup, army squads, tanks
-  and helicopter sorties). Police and soldiers on duty are set by the size of the city (about one officer
-  per 80 residents plus two per station; a garrison at the base if the map has one). Each map decides its
-  own buildings, layout, parks, police stations and military base. **Randomize** rolls a random setup.
-  **City code** replays a city: every city has a code like `12-483920` (or `12-483920@2` for a city
-  outside the USA; shown in the pause menu and stats), so you can play the same streets again or share
-  them with a friend.
-- **Countries**: each has its own building colours, pavements, grass, street names (Oak St, Acacia
-  Crescent, Sakura-dori, Rue de la Paix, Calle Hidalgo), town and people's names, churches or temples,
-  shops, road lines and police car livery. In Australia, Japan and Malaysia traffic drives on the left.
-  Buildings are built the local way (Australian hip roofs, verandahs and rainwater tanks; Japanese tiled
-  roofs, temples, shrines, pagodas and balconied blocks; French mansards with dormers, chimney pots and
-  wrought-iron balconies; Mexican flat roofs with black water tanks, roof terraces and tiled church
-  domes), signs are in the local language, and the traffic fits: pickups, SUVs, yellow cabs and school
-  buses in the USA, utes and 4WDs in Australia, kei cars and minivans in Japan, hatchbacks and vans in
-  France, Beetles and pink taxis in Mexico. Avenues have turn-lane arrows before each junction.
-- **Load Game**: three save slots plus the autosave (save from the pause menu).
+- **New Game** opens the city setup, with a live preview of the city:
+  - **Map**: Metropolis (a huge, dense city of towers with an airport), Islands (two to four island towns joined
+    by bridges), Prison Island (a coastal town with a walled prison on an island in the bay), Desert City (a casino
+    strip, oases and an army test range), Archipelago (a tropical island city ringed by village islands), Bridge City
+    (many small islands joined by long bridges), Swamp Bayou (stilt houses and boardwalks, cut off by the swamp) and
+    Lighthouse Coast (fishing villages along a cliff road, a harbour town and a lighthouse).
+  - **Map size**: Default, Big or Large (about 27,000, 30,600 and 32,900 people). Islands and Archipelago always
+    come at the Big size.
+  - **Fleeing citizens**: whether people leave town once the news breaks (Off, On foot, Bus & train, All ways).
+  - Police and soldiers on duty are set by the city: about one officer for every sixteen residents plus more per
+    station, and a garrison at each base. The setup screen shows how many people, police and soldiers there will be.
+  - **Randomize** rolls a random setup and **New map** a new city. **City code** replays a city: every city has
+    a code like `96-483920` (shown in the pause menu and stats), so you can play the same streets again or
+    share them with a friend.
+- **Load Game**: three save slots plus the autosave (save from the pause menu). Saves are for the version they
+  were made in.
 - **Records**: best results across games.
-- **Settings**: music and sound volume, view (3D or bird's-eye), minimap, text and button size, battery saver, blood, health bars, screen shake, FPS counter
-  max population (Auto, the default, makes room for everyone who lives in the city), name tags and graphics (Realistic: textured ground, soft shadows and shading; or Classic). Saved between sessions.
+- **Settings**: music and sound volume, view (3D or bird's-eye), blood, health bars, screen shake, max population
+  (Auto, the default, makes room for everyone who lives in the city), minimap, text and button size, battery
+  saver, graphics (Realistic or Classic), effects, vibration and event cards. Saved between sessions.
 - **Patch Notes**: what changed in each version.
 - In game, the **Menu** button (or the phone's back button) pauses and opens the pause menu: save/load,
   screenshot, the **Radio Log** (every message this game; tap one to go there), **Hide Buttons** for
@@ -266,21 +263,104 @@ Courts and pitches are marked at their real proportions (basketball keys and thr
 tennis service boxes, football penalty areas).
 Traffic drives the streets, pigeons flock in the parks, and explosions leave wrecks.
 
-**Water:** the dead can't swim. (Older saves can still be on these two maps.)
-- **Lakeside**: a big lake in the middle of town, with avenues along its shores, trees round the water,
-  an island, a jetty and rowing boats.
-- **Harbour**: a working port along the sea: a concrete quay, docks reaching out into the harbour with
-  gantry cranes and stacked containers, cargo ships moored alongside, tugs and launches, and the docks
-  district full of warehouses.
+**Water:** the dead can't swim. On the island maps (Islands, Archipelago, Bridge City) bridges and causeways
+are the only ways across; Prison Island has its prison out in the bay, Swamp Bayou its causeways and boardwalks
+and Lighthouse Coast the sea along its cliffs. On Islands the towns have natural outlines (lobes, bays and
+headlands) with beaches and wooded, rocky coast, each with its own name, streets and police station, and a long
+causeway runs to the mainland at the edge of the map: the way convoys, the Guard from out of town, raiders and
+traffic come and go.
 
-**Islands:** three island towns in the sea, each with its own name (shown over it when you zoom
-right out), its own streets, police station and fire station. The islands have natural outlines -
-lobes, bays and headlands - with grassland and woods running down to the shore, sandy beaches along
-some stretches and wooded, rocky coast along others, and channels of open water between them. There are
-two, three or four islands depending on the city, and no land the bridges don't reach. Bridges join
-them, and a long causeway runs from the southern island to the mainland at the edge of the map: that's
-the way convoys, the Guard from out of town, raiders and traffic come and go. It's always one size,
-640 tiles across (bigger than Massive); the size option is locked for it.
+## 911, radio and safe zones
+
+- Civilians who see zombies call **911**. Dispatch opens an incident at the nearest street corner
+  (shown on the map as a red 911 marker) and sends the closest free cops, who report en route, on
+  scene and all clear.
+- **Police and military talk on the radio.** Big incidents, downed officers or a police safe zone
+  under attack make police request military support. The military sends a free squad, or one of its
+  limited reserve squads. Police get backup officers from the precinct when every unit is busy.
+  Reserves never refill; the stats panel shows how many are left.
+- **Safe zones**: police and military pick a city block with no zombies within about 250 units (the
+  precinct's or the base's block, a school, a church, a market, a park) and wall it in: concrete barriers
+  with fencing round the block's edge, its buildings closing the gaps, and gates onto the streets. The
+  wall goes up a section at a time as the guards arrive; nobody is let in until it's finished, and if
+  the dead get there first the setup is abandoned. People queue at the gates, are checked for bites
+  (the army misses fewer) and let through; the gates shut whenever the dead come near. Inside are rows
+  of tents (capacity follows how many fit), a medical tent and a food tent; rations run down and supply
+  trucks bring food with the ammo. Guards stand two to a gate and along the wall; the dead claw at the
+  wall until sections give, and guards cover and mend breaches. A zone with no guards left, or with
+  more zombies inside the wall than the guards can hold, is overrun; police then fall back to a
+  military zone. When a zone has been quiet for a while (or empty of people for 90 seconds), it packs
+  up; once the outbreak is over, zones close within half a minute of the last zombie.
+- **Roadblocks**: when a zone opens, police cars from the nearest precinct drive to the roads
+  leading into it (up to three), park across the road with cones out and an officer on guard. They
+  pack up and drive back when the zone closes.
+- **National Guard**: every city has its own Guard armory, a fenced compound with a drill hall, a
+  parade ground and rows of trucks, named for the country's own force (National Guard Armory,
+  Army Reserve Depot, Caserne de la Garde Nationale, Cuartel de la Guardia Nacional, Zeughaus, Quartel
+  da GNR, Rosgvardiya Base...). When the army's reserves are spent and the war is going badly, the
+  Governor (or Premier, Préfet, Wali...) calls them out once: the reservists muster at the armory and
+  three trucks drive out to reinforce the safe zones. If the dead have taken the armory, the Guard has
+  to come from out of town instead, later and with two trucks. Four guardsmen are always on duty at
+  the armory (two on the gate), and it's labelled on the map like the base.
+- **Army trucks**: trucks leaving the base or the armory are the ones parked there (the lot empties
+  as the army goes out), and they park in their bays again when they get back.
+- Recent radio messages appear on screen. Tap one to jump the camera to where it happened.
+
+## How to play
+
+- **Pick a tool** in the bottom bar, then **tap or drag on the city**:
+  - Buttons with a dot open a **picker** with a short description of each choice: tap one, then tap
+    the city. Tap the button again (or anywhere else) to close it.
+  - **People**: civilians (wander and run from zombies).
+  - **Police**: cops (15-round pistol and three spare magazines), riot cops, K9 units and SWAT.
+  - **Military**: soldiers (3-round bursts, grenades), commanders, snipers, gunners and the National
+    Guard.
+  - **Zombies**: zombie (slow shambler), runner (fast, fragile), and brute (big and tough).
+  - **Bomb**: explosion at the tap point.
+  - **Erase**: removes people, zombies and corpses under your finger. Tap a safe zone's centre to
+    close it.
+  - **Move**: drag to pan. Tap someone to follow them with the camera.
+- **Pinch** to zoom and **drag with two fingers** to pan, whichever tool is selected.
+- Top buttons: **Pause/Play**, **Speed** (1x/2x/4x/8x), **Brush** (spawn 1/10/25/50 at a time),
+  **View** (3D or bird's-eye), **Clear** (choose what to clear), **Menu**.
+- **Take control**: tap anyone with **Move**, then **Take control** on their card to play them yourself: a
+  civilian, cop, soldier or zombie. Put your left thumb down anywhere
+  on the left to move (push further to run; the living get out of breath), and hold the red button to
+  act: armed people auto-aim at the zombie most in line with where they're facing, zombies bite, and
+  anyone else shoves. **Stop controlling** (or picking another tool) hands them back to the AI.
+  While you're in control, buttons above the red one offer what you can do there:
+  - **Get in / Get out**: drive any car, cruiser, truck, bus or tank. The stick
+    steers (pull back to reverse), the red button sounds the horn (or the siren, or fires the tank's
+    cannon). Run zombies over; crashes damage the vehicle. Your group rides with you.
+  - **Weapons**: walk over a gun, bat or axe to pick it up (a gun you already have gives you its ammo;
+    a different one is swapped). Shotguns are deadly up close, rifles fire in bursts, bats stun and axes
+    kill. Bats lie about near houses and axes wait at the fire stations; fallen cops and soldiers drop
+    their guns; gun stores sell shotguns. Soldiers get a **Grenade** button.
+  - **Go inside / Go out**: hide in a building, **Barricade** the door, and **Search** it once for food
+    (heals you), medicine, shotgun shells or something in a drawer (or something waiting in the dark).
+  - **Rally**: up to eight nearby civilians follow you, into cars and buildings too.
+- **Pins**: the star on someone's card pins them. Pinned people off screen get a marker at the edge of
+  the screen (tap it to jump to them); if they turn, the pin follows the zombie they became.
+- **Outbreak replay**: the **Replay** button on the Stats screen plays the whole game back on the city
+  map: people in blue, the dead in green, and a red mark wherever someone turned. Drag the timeline to
+  scrub. Saved games keep their replay.
+- Tap anyone with **Move** to follow them and see who they are. The **minimap** (the part of the city round you, on the
+  bigger maps) jumps the camera. The blue **Info** button on its corner (or the Info chip with the minimap
+  closed) opens everything there is to look at: the **tactical map** of the whole city, **Hot spots** (the busiest
+  fights right now, the worst first), the **Timeline** (the outbreak's key moments, newest first), the **Radio log**
+  and **Stats**. Tap a hot spot, a moment or a message to go there. Take a **screenshot** from the pause menu.
+- **Event cards**: when something big happens somewhere (survivors organise, a militia takes a street, a riot, a
+  prison break, a safe zone opens, the power goes), a card shows above the tool bar for a few seconds. Tap **Go** to
+  see it; leave it and it fades. The camera never moves by itself. (Settings: Event cards.)
+- Zoom right in and roofs turn see-through, so you can see who is hiding inside.
+
+A person killed by a zombie gets up again as a zombie a few seconds later. Bites can also infect: an
+infected person glows green and turns within about 12–26 seconds, even if they escape.
+
+## Version history
+
+Notes from past versions, kept for the record (not in order). Some describe maps, sizes, countries and options
+that have since been removed: the game now has the eight maps and three sizes above, set in the USA.
 
 **The lie of the land (10.10):** maps are a quarter bigger than before, and the extra room is countryside.
 The town sits off to one side, leaving wide wild country on the other. Every tile has a height: gentle rises
@@ -1053,87 +1133,6 @@ an Air Base (runway, hangars, more air strikes), an Armoured Base (tank parks, a
 Training Camp (obstacle course, a spare squad), a Special Forces Base (kill house, better-armed
 soldiers), a Supply Depot (fuel tanks, twice the ammunition), a Radar Station (more air strikes) or
 a Guard Headquarters (the National Guard comes sooner).
-
-## 911, radio and safe zones
-
-- Civilians who see zombies call **911**. Dispatch opens an incident at the nearest street corner
-  (shown on the map as a red 911 marker) and sends the closest free cops, who report en route, on
-  scene and all clear.
-- **Police and military talk on the radio.** Big incidents, downed officers or a police safe zone
-  under attack make police request military support. The military sends a free squad, or one of its
-  limited reserve squads. Police get backup officers from the precinct when every unit is busy.
-  Reserves never refill; the stats panel shows how many are left.
-- **Safe zones**: police and military pick a city block with no zombies within about 250 units (the
-  precinct's or the base's block, a school, a church, a market, a park) and wall it in: concrete barriers
-  with fencing round the block's edge, its buildings closing the gaps, and gates onto the streets. The
-  wall goes up a section at a time as the guards arrive; nobody is let in until it's finished, and if
-  the dead get there first the setup is abandoned. People queue at the gates, are checked for bites
-  (the army misses fewer) and let through; the gates shut whenever the dead come near. Inside are rows
-  of tents (capacity follows how many fit), a medical tent and a food tent; rations run down and supply
-  trucks bring food with the ammo. Guards stand two to a gate and along the wall; the dead claw at the
-  wall until sections give, and guards cover and mend breaches. A zone with no guards left, or with
-  more zombies inside the wall than the guards can hold, is overrun; police then fall back to a
-  military zone. When a zone has been quiet for a while (or empty of people for 90 seconds), it packs
-  up; once the outbreak is over, zones close within half a minute of the last zombie.
-- **Roadblocks**: when a zone opens, police cars from the nearest precinct drive to the roads
-  leading into it (up to three), park across the road with cones out and an officer on guard. They
-  pack up and drive back when the zone closes.
-- **National Guard**: every city has its own Guard armory, a fenced compound with a drill hall, a
-  parade ground and rows of trucks, named for the country's own force (National Guard Armory,
-  Army Reserve Depot, Caserne de la Garde Nationale, Cuartel de la Guardia Nacional, Zeughaus, Quartel
-  da GNR, Rosgvardiya Base...). When the army's reserves are spent and the war is going badly, the
-  Governor (or Premier, Préfet, Wali...) calls them out once: the reservists muster at the armory and
-  three trucks drive out to reinforce the safe zones. If the dead have taken the armory, the Guard has
-  to come from out of town instead, later and with two trucks. Four guardsmen are always on duty at
-  the armory (two on the gate), and it's labelled on the map like the base.
-- **Army trucks**: trucks leaving the base or the armory are the ones parked there (the lot empties
-  as the army goes out), and they park in their bays again when they get back.
-- Recent radio messages appear on screen. Tap one to jump the camera to where it happened.
-
-## How to play
-
-- **Pick a tool** in the bottom bar, then **tap or drag on the city**:
-  - Buttons with a dot open a **picker** with a short description of each choice: tap one, then tap
-    the city. Tap the button again (or anywhere else) to close it.
-  - **People**: civilians (wander and run from zombies).
-  - **Police**: cops (15-round pistol and three spare magazines), riot cops, K9 units and SWAT.
-  - **Military**: soldiers (3-round bursts, grenades), commanders, snipers, gunners and the National
-    Guard.
-  - **Zombies**: zombie (slow shambler), runner (fast, fragile), and brute (big and tough).
-  - **Bomb**: explosion at the tap point.
-  - **Erase**: removes people, zombies and corpses under your finger. Tap a safe zone's centre to
-    close it.
-  - **Move**: drag to pan. Tap someone to follow them with the camera.
-- **Pinch** to zoom and **drag with two fingers** to pan, whichever tool is selected.
-- Top buttons: **Pause/Play**, **Speed** (1x/2x/4x/8x), **Brush** (spawn 1/10/25/50 at a time),
-  **View** (3D or bird's-eye), **Clear** (choose what to clear), **Menu**.
-- **Take control**: tap anyone with **Move**, then **Take control** on their card to play them yourself: a
-  civilian, cop, soldier or zombie. Put your left thumb down anywhere
-  on the left to move (push further to run; the living get out of breath), and hold the red button to
-  act: armed people auto-aim at the zombie most in line with where they're facing, zombies bite, and
-  anyone else shoves. **Stop controlling** (or picking another tool) hands them back to the AI.
-  While you're in control, buttons above the red one offer what you can do there:
-  - **Get in / Get out**: drive any car, cruiser, truck, bus or tank. The stick
-    steers (pull back to reverse), the red button sounds the horn (or the siren, or fires the tank's
-    cannon). Run zombies over; crashes damage the vehicle. Your group rides with you.
-  - **Weapons**: walk over a gun, bat or axe to pick it up (a gun you already have gives you its ammo;
-    a different one is swapped). Shotguns are deadly up close, rifles fire in bursts, bats stun and axes
-    kill. Bats lie about near houses and axes wait at the fire stations; fallen cops and soldiers drop
-    their guns; gun stores sell shotguns. Soldiers get a **Grenade** button.
-  - **Go inside / Go out**: hide in a building, **Barricade** the door, and **Search** it once for food
-    (heals you), medicine, shotgun shells or something in a drawer (or something waiting in the dark).
-  - **Rally**: up to eight nearby civilians follow you, into cars and buildings too.
-- **Pins**: the star on someone's card pins them. Pinned people off screen get a marker at the edge of
-  the screen (tap it to jump to them); if they turn, the pin follows the zombie they became.
-- **Outbreak replay**: the **Replay** button on the Stats screen plays the whole game back on the city
-  map: people in blue, the dead in green, and a red mark wherever someone turned. Drag the timeline to
-  scrub. Saved games keep their replay.
-- Tap anyone with **Move** to follow them and see who they are. The **minimap** (the part of the city round you, on the
-  bigger maps) jumps the camera; the button in its corner opens the **tactical map**. The red button on its other corner opens **Hot spots**: the busiest fights right now, the worst first (tap one to go there). The clock on the last corner opens the **Timeline**: the outbreak's key moments, newest first (tap one to go where it happened). Take a **screenshot** from the pause menu.
-- Zoom right in and roofs turn see-through, so you can see who is hiding inside.
-
-A person killed by a zombie gets up again as a zombie a few seconds later. Bites can also infect: an
-infected person glows green and turns within about 12–26 seconds, even if they escape.
 
 ## Testing
 
