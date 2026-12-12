@@ -34,16 +34,16 @@ final class Exodus {
             }
             return;
         }
-        int n = c.waterKind == CityConfig.W_LAKE ? 3 : Math.max(2, c.w / 50);
+        int n = Math.max(2, c.w / 50);
         for (int k = 0, tries = 0; k < n && tries < 400; tries++) {
             int tx = 2 + r.nextInt(c.w - 4), ty;
             if (c.seaY > 0) ty = c.seaY + 14 + r.nextInt(Math.max(1, c.h - c.seaY - 17));
             else ty = r.nextInt(c.h);
             if (ty < 0 || ty >= c.h || c.tiles[ty * c.w + tx] != City.WATER) continue;
-            int kind = c.waterKind == CityConfig.W_LAKE ? 0 : c.waterKind == CityConfig.W_HARBOUR ? (r.nextBoolean() ? 3 : 1)
+            int kind = c.waterKind == CityConfig.W_HARBOUR ? (r.nextBoolean() ? 3 : 1)
                     : 1 + r.nextInt(2);
             float dir = r.nextBoolean() ? 1 : -1;
-            float dy = c.waterKind == CityConfig.W_LAKE ? (r.nextFloat() - 0.5f) : 0;
+            float dy = 0;
             float speed = kind == 0 ? 7 + r.nextFloat() * 4 : kind == 2 ? 10 + r.nextFloat() * 8 : 16 + r.nextFloat() * 14;
             w.boats.add(new float[]{(tx + 0.5f) * City.T, (ty + 0.5f) * City.T, dir, dy, speed, kind});
             k++;
@@ -64,7 +64,7 @@ final class Exodus {
             if (!navigable(nx + b[2] * len, ny + b[3] * len) || !navigable(nx, ny)) {
                 // Turn about (and, on a lake, off on a new heading).
                 b[2] = -b[2];
-                b[3] = w.city.waterKind == CityConfig.W_LAKE || w.city.waterKind == CityConfig.W_NONE ? -b[3] + (w.rnd.nextFloat() - 0.5f) * 0.6f : 0;
+                b[3] = w.city.waterKind == CityConfig.W_NONE ? -b[3] + (w.rnd.nextFloat() - 0.5f) * 0.6f : 0;
                 continue;
             }
             b[0] = nx;
@@ -226,7 +226,7 @@ final class Exodus {
 
     /** (15.9) How many docks for evacuation boats on a map on the water (more on the bigger maps). */
     int addDocks() {
-        if (w.city.waterKind == CityConfig.W_NONE || w.city.waterKind == CityConfig.W_LAKE) return 0;
+        if (w.city.waterKind == CityConfig.W_NONE) return 0;
         int want = Math.max(2, Math.min(5, (int) (w.city.worldW() / 2500)));
         java.util.Random r = new java.util.Random(w.city.cfg.seed * 17L + 3);
         int made = 0;

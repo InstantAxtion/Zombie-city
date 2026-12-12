@@ -405,8 +405,8 @@ final class FleetArmy {
         float[] p = fleet.service.takeStandby(TRUCK, sx, sy, 600);
         if (p == null) p = city.takeParkedTruck(sx, sy, 600);
         if (p == null) return false;
-        int kind = city.cfg.nature() ? (inc.zombiesNear >= 18 ? K_IFV : inc.zombiesNear >= 12 && fleet.routing.onRoad(inc.x, inc.y) ? K_GUNTRUCK
-                : inc.zombiesNear >= 8 && mrapFree(null) ? K_MRAP : inc.zombiesNear >= 10 ? K_APC : squad.size() <= HUMVEE_SEATS ? K_HUMVEE : 0) : 0;
+        int kind = (inc.zombiesNear >= 18 ? K_IFV : inc.zombiesNear >= 12 && fleet.routing.onRoad(inc.x, inc.y) ? K_GUNTRUCK
+                : inc.zombiesNear >= 8 && mrapFree(null) ? K_MRAP : inc.zombiesNear >= 10 ? K_APC : squad.size() <= HUMVEE_SEATS ? K_HUMVEE : 0);
         musterTruck(squad, p, inc, kind);
         return true;
     }

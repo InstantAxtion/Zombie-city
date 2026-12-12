@@ -368,7 +368,7 @@ final class War {
         // own gets the Guard as soon as it's at war, and a big outbreak anywhere brings them out. If the first
         // call-up is wiped out and it's still going badly, a second follows.)
         boolean natural = false, second = false;
-        if (w.city.cfg.nature() && w.outbreak) {
+        if (w.outbreak) {
             boolean noArmy = hq == null;
             boolean big = w.zombieCount() >= Math.max(40, w.humanCount() / 8);
             natural = big || (noArmy && w.alert >= 2);
@@ -414,7 +414,7 @@ final class War {
             else v.timer = 0.5f + (i - before) * 5;
             v.reinforcement = true;
             // (A Humvee leads the convoy.)
-            if (w.city.cfg.nature() && i == before) {
+            if (i == before) {
                 w.fleet.setKind(v, Fleet.K_HUMVEE);
                 v.passengers = Fleet.HUMVEE_SEATS;
             }

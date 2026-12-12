@@ -30,12 +30,6 @@ final class Defences {
         return !wires.isEmpty();
     }
 
-    boolean wireAt(World w, float x, float y) {
-        if (wired == null) return false;
-        int t = w.city.tileIndex(x, y);
-        return t >= 0 && wired[t];
-    }
-
     /** A coil of wire on the tile at (x, y), or null if there's no laying one there. */
     float[] layWire(World w, float x, float y) {
         City city = w.city;

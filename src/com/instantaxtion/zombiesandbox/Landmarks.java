@@ -79,12 +79,6 @@ final class Landmarks {
             LandmarkArt10.register(l);
             LandmarkArt11.register(l);
             LandmarkArt12.register(l);
-            // ((25.0) Theme Park Island's own, after all the rest so their ids stay as they were.)
-            LandmarkArt13.register(l);
-            // ((26.0) The Space Center's own, after those.)
-            LandmarkArt14.register(l);
-            // ((28.0) Border Town's and Stadium City's own, after those.)
-            LandmarkArt28.register(l);
             // ((28.0) Bridge City's, Swamp Bayou's and Lighthouse Coast's own, after those.)
             WaterLandmarks.register(l);
             for (int i = 0; i < l.size(); i++) l.get(i).id = i;

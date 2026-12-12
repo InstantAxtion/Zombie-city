@@ -234,14 +234,6 @@ final class Neighbourhoods {
             assignDesert(city, r);
             return;
         }
-        if (city.cfg.themePark()) {
-            assignResort(city, r);
-            return;
-        }
-        if (city.cfg.spaceCenter()) {
-            assignSpace(city, r);
-            return;
-        }
         boolean[] used = new boolean[THEMES.length];
         for (City.District d : city.districts) {
             int bit = 1 << d.type;
@@ -287,32 +279,6 @@ final class Neighbourhoods {
     }
 
     /**
-     * ((25.0) Theme Park Island: the middle of the island the park, the first district on the mainland the staff town,
-     * every other one a resort theme that suits it (Palm Gardens for the rest).
-     */
-    private static void assignResort(City city, Random r) {
-        int last = RESORT_THEMES.length - 1;
-        boolean[] used = new boolean[RESORT_THEMES.length];
-        for (int k = 0; k < city.districts.size(); k++) {
-            City.District d = city.districts.get(k);
-            int bit = 1 << d.type, n = 0, pick = -1;
-            for (int t = 1; t < last; t++) {
-                Theme th = RESORT_THEMES[t];
-                if ((th.types & bit) == 0 || (th.named && used[t]) || (th.named && !d.labelled())) continue;
-                if (r.nextInt(++n) == 0) pick = t;
-            }
-            if (k == 0) pick = 0;
-            else if (k == 1) pick = last;
-            if (pick < 0) pick = last - 1;
-            d.theme = RESORT_THEMES[pick];
-            if (d.theme.named) {
-                used[pick] = true;
-                d.name = d.theme.name;
-            }
-        }
-    }
-
-    /**
      * ((26.0) The Space Center's own: the space center itself, and round it the staff town - the homes of the rocket
      * engineers along Astronaut Row, the main street of Rocket Town, the contractors' offices and works, and the plain
      * pastel homes of the space coast everywhere else. Only that map uses them (and every district gets one).
@@ -341,31 +307,6 @@ final class Neighbourhoods {
                     c(0xFF5A6A7A, 0xFF8A7A6A), c(0xFFF6F2E8, 0xFFE4EEF0),
                     c(0xFFF6F2E8, 0xFFE4EEF0, 0xFFE8F0E0), 0, 0),
     };
-
-    /**
-     * ((26.0) The Space Center: the first district the space center itself, every other one a theme of the staff town
-     * that suits it (the space coast's homes for the rest).
-     */
-    private static void assignSpace(City city, Random r) {
-        int last = SPACE_THEMES.length - 1;
-        boolean[] used = new boolean[SPACE_THEMES.length];
-        for (int k = 0; k < city.districts.size(); k++) {
-            City.District d = city.districts.get(k);
-            int bit = 1 << d.type, n = 0, pick = -1;
-            for (int t = 1; t < last; t++) {
-                Theme th = SPACE_THEMES[t];
-                if ((th.types & bit) == 0 || used[t] || !d.labelled()) continue;
-                if (r.nextInt(++n) == 0) pick = t;
-            }
-            if (k == 0) pick = 0;
-            if (pick < 0) pick = last;
-            d.theme = SPACE_THEMES[pick];
-            if (d.theme.named) {
-                used[pick] = true;
-                d.name = d.theme.name;
-            }
-        }
-    }
 
     // ((27.5) Map version 40: every city its own colours, and the new kinds of neighbourhood their own look.)
     private static final int ALL = b(City.DT_DOWNTOWN, City.DT_MIDTOWN, City.DT_OLDTOWN, City.DT_SUBURB, City.DT_INDUSTRIAL,
@@ -423,7 +364,7 @@ final class Neighbourhoods {
 
     /** ((27.5) The city's own look for every district without one of its own (on map version 40). */
     static void paint(City city, int palette) {
-        if (city.cfg.desert() || city.cfg.themePark() || city.cfg.spaceCenter()) return;
+        if (city.cfg.desert()) return;
         Theme p = PALETTES[palette];
         for (City.District d : city.districts)
             if (d.theme == null && d.type != City.DT_DOWNTOWN && d.type != City.DT_INDUSTRIAL) d.theme = p;

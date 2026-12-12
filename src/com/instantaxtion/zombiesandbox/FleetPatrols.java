@@ -168,7 +168,7 @@ final class FleetPatrols {
         v.number = ++fleet.unitCount;
         if (!fleet.routing.newDestination(v)) return null;
         // (Every fifth unit is a motorcycle officer, riding alone.)
-        boolean bike = city.cfg.nature() && v.number % 5 == 0;
+        boolean bike = v.number % 5 == 0;
         if (bike) fleet.setKind(v, K_BIKE);
         for (int k = 0; k < (bike ? 1 : crewOf()); k++) {
             Entity e = w.create(Entity.COP, v.x, v.y);
@@ -346,7 +346,7 @@ final class FleetPatrols {
                 launched++;
                 continue;
             }
-            boolean bike = city.cfg.nature() && (fleet.unitCount + 1) % 5 == 0;
+            boolean bike = (fleet.unitCount + 1) % 5 == 0;
             int want = bike ? 1 : crewOf();
             ArrayList<Entity> two = new ArrayList<Entity>();
             for (int i = 0, n = w.entities.size(); i < n && two.size() < want; i++) {
@@ -650,32 +650,6 @@ final class FleetPatrols {
     /** ((30.8) Officers to a patrol car: four on map version 50 (see Population.roadCars), two before. */
     int crewOf() {
         return 4;
-    }
-
-    boolean carsFull(Dispatch.Incident inc, Vehicle except) {
-        if (inc == null) return false;
-        int cap = Math.min(6, 2 + inc.zombiesNear / 8), n = 0;
-        for (int i = 0, m = fleet.vehicles.size(); i < m && n < cap; i++) {
-            Vehicle o = fleet.vehicles.get(i);
-            if (o == except || o.removedFromFleet || o.type != CRUISER) continue;
-            // (Calls close together count together: three calls on one street each had their six.)
-            Dispatch.Incident oi = o.incident != null && (o.state == DRIVE || o.state == SCENE || o.state == RECALL || o.state == MUSTER) ? o.incident : o.pickupFor;
-            if (oi != null && (oi == inc || (Math.abs(oi.x - inc.x) < 250 && Math.abs(oi.y - inc.y) < 250))) n++;
-        }
-        return n >= cap;
-    }
-
-    /** ((30.8) The same for the army's trucks at a call (and those close to it): three, one more for every ten of the dead, five at most. */
-    boolean trucksFull(Dispatch.Incident inc) {
-        if (inc == null) return false;
-        int cap = Math.min(5, 3 + inc.zombiesNear / 10), n = 0;
-        for (int i = 0, m = fleet.vehicles.size(); i < m && n < cap; i++) {
-            Vehicle o = fleet.vehicles.get(i);
-            if (o.removedFromFleet || o.type != TRUCK || o.ammoTruck || o.kind == K_FIRE_SUPPORT) continue;
-            Dispatch.Incident oi = o.incident != null && (o.state == DRIVE || o.state == SCENE || o.state == MUSTER) ? o.incident : o.pickupFor;
-            if (oi != null && (oi == inc || (Math.abs(oi.x - inc.x) < 250 && Math.abs(oi.y - inc.y) < 250))) n++;
-        }
-        return n >= cap;
     }
 
     /** ((30.8) Police cars already stopped (at a scene, or waiting for their officers) close round this one. */

@@ -62,7 +62,7 @@ final class SwampMap extends WaterMap {
         wB = Math.max(6, Math.round(N / 26f));
         base = N * (0.5f + (r.nextFloat() - 0.5f) * 0.12f);
         // ((29.0) Map version 43: a bigger town, and more and bigger hamlets.)
-        boolean more = city.cfg.moreTown();
+        boolean more = true;
         int TA = Math.max(52, Math.round(N * (more ? 0.56f : 0.4f))), TC = Math.max(36, Math.round(N * (more ? 0.34f : 0.24f)));
         int quay = 4;
         int a0 = Math.round(N * (0.06f + r.nextFloat() * 0.48f));

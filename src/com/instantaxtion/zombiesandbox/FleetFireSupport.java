@@ -36,7 +36,7 @@ final class FleetFireSupport {
     float[] garage(City.Facility f) {
         float[] g = garage.get(f);
         if (g == null) {
-            g = new float[]{!city.cfg.nature() ? 0 : f.r >= 120 ? 2 : 1, 0};
+            g = new float[]{false ? 0 : f.r >= 120 ? 2 : 1, 0};
             garage.put(f, g);
         }
         return g;

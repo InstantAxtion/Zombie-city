@@ -333,12 +333,6 @@ final class LandmarkArt8 {
         f.curve(0xFFB8BCC0, 0.8f, u0, v0 + g, cu, cv + g, u1, v1 + g);
     }
 
-    /** A metal sheet roof with ribs along u. */
-    static void ribbed(F f, int col, float u0, float v0, float u1, float v1, float step) {
-        f.rect(col, u0, v0, u1, v1);
-        for (float v = v0 + step; v < v1; v += step) f.line(City.darken(col, 0.85f), 0.5f, u0, v, u1, v);
-    }
-
     /** A roof plant box with a fan. */
     static void fanUnit(F f, float u, float v, float s) {
         f.rect(0x40000000, u - s + 1, v - s + 1.2f, u + s + 1, v + s + 1.2f);

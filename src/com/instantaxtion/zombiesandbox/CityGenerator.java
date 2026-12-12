@@ -70,28 +70,13 @@ final class CityGenerator extends CityPart {
             if (front) {
                 bestX = city.w * (0.35f + r.nextFloat() * 0.3f);
                 bestY = city.seaY - Math.max(14, city.w / 14f);
-            } else if (city.themePark && k == 1) {
-                // ((25.0) The staff town on the mainland.)
-                int[] ir = city.islandRects[1];
-                bestX = (ir[0] + ir[2]) / 2f;
-                bestY = (ir[1] + ir[3]) / 2f;
-            } else if (city.spaceCenter && k == 0) {
-                // ((26.0) The first district the space center itself.)
-                bestX = (scRect[0] + scRect[2]) / 2f;
-                bestY = (scRect[1] + scRect[3]) / 2f;
             } else if (k > 0) {
                 float bestScore = -1;
                 for (int tries = 0; tries < 30; tries++) {
                     float x = m + ox + 6 + r.nextFloat() * (city.w - 2 * m - 12), y = m + oy + 6 + r.nextFloat() * (landH - 2 * m - 12);
-                    if (city.spaceCenter) {
-                        // ((26.0) The rest in the staff town.)
-                        int[] st = scTown;
-                        x = st[0] + 4 + r.nextFloat() * Math.max(1, st[2] - st[0] - 8);
-                        y = st[1] + 4 + r.nextFloat() * Math.max(1, st[3] - st[1] - 8);
-                    }
                     if (city.islandRects != null) {
                         // ((25.0) Theme Park Island: the rest on the island.)
-                        int[] ir = city.islandRects[city.themePark ? 0 : (k + tries) % city.islandRects.length];
+                        int[] ir = city.islandRects[false ? 0 : (k + tries) % city.islandRects.length];
                         x = ir[0] + 6 + r.nextFloat() * (ir[2] - ir[0] - 12);
                         y = ir[1] + 6 + r.nextFloat() * (ir[3] - ir[1] - 12);
                     }
@@ -105,7 +90,7 @@ final class CityGenerator extends CityPart {
                 }
             }
             // ((27.5) Downtown off-centre, a different way in every city.)
-            if (look != null && k == 0 && city.islandRects == null && !city.spaceCenter) {
+            if (look != null && k == 0 && city.islandRects == null) {
                 bestX = Math.max(m + 12, Math.min(city.w - m - 12, bestX + look.dtX * (city.w - 2 * m)));
                 bestY = Math.max(m + 12, Math.min(landH - m - 12, bestY + look.dtY * (landH - 2 * m)));
             }
@@ -146,18 +131,12 @@ final class CityGenerator extends CityPart {
                 while (t < DT_COUNT - 1 && pick >= wts[t]) pick -= wts[t++];
                 d.type = t;
                 // ((25.0) The staff town: homes.)
-                if (city.themePark && k == 1) d.type = DT_SUBURB;
                 // ((26.1) Each island its own kind of place.)
-                if (city.islandRects != null && !city.themePark && city.cfg.distinctIslands()) d.type = islandsMap.islandDistrict(city.island((int) d.x, (int) d.y), d.type);
+                if (city.islandRects != null) d.type = islandsMap.islandDistrict(city.island((int) d.x, (int) d.y), d.type);
                 if (special != null) d.type = special.districtType(k, d.x, d.y, d.type);
             }
             usedUnique[d.type] = true;
             String wd = words.get(word++ % words.size());
-            if (city.spaceCenter && k == 0) {
-                d.name = "Space Center";
-                city.districts.add(d);
-                continue;
-            }
             // ((11.5) More of the names an American city's districts go by.)
             if (!front) {
                 String[] opts;
@@ -283,7 +262,7 @@ final class CityGenerator extends CityPart {
             // (Nobody shelters in the cells.)
             if (k == JAIL) b.capacity = 0;
             // ((22.0) A mall takes in far more of those sheltering: its shops, its halls, its stores.)
-            if (k == MALL) b.capacity = city.cfg.v22() ? 150 : 40;
+            if (k == MALL) b.capacity = 150;
             if (k == APARTMENT) b.capacity = Math.max(8, Math.min(40, l[2] * l[3] / 3));
             Random rr = new Random(l[5] * 31L + 7);
             if (b.capacity > 0) {
@@ -300,8 +279,8 @@ final class CityGenerator extends CityPart {
             // Bigger and taller buildings take more to bring down.
             b.maxHp = b.hp = 150 + l[2] * l[3] * 22 + l[7] * 60;
             Random nr = new Random(l[5]);
-            if (k == CHURCH) { String[] ch = city.cfg.variety() ? city.country.churches37 : city.country.churches; b.name = ch[nr.nextInt(ch.length)]; }
-            else if (k == SCHOOL) { String[] sc = city.cfg.variety() ? city.country.schools37 : city.country.schools; b.name = sc[nr.nextInt(sc.length)]; }
+            if (k == CHURCH) { String[] ch = city.country.churches37; b.name = ch[nr.nextInt(ch.length)]; }
+            else if (k == SCHOOL) { String[] sc = city.country.schools37; b.name = sc[nr.nextInt(sc.length)]; }
             else if (k == TRAIN_STATION) b.name = "Central Station";
             else if (k == MALL) b.name = city.name + " Mall";
             else if (k == ARMORY) {
@@ -321,11 +300,11 @@ final class CityGenerator extends CityPart {
                 stadiumNamed = true;
             }
             else if (k == MARKET) {
-                String[] mk = city.cfg.variety() ? city.country.markets37 : city.country.markets;
+                String[] mk = city.country.markets37;
                 b.name = mk[nr.nextInt(mk.length)];
                 b.stock = 240;
             } else if (k == PHARMACY) {
-                String[] ph = city.cfg.variety() ? city.country.pharmacies37 : city.country.pharmacies;
+                String[] ph = city.country.pharmacies37;
                 b.name = ph[nr.nextInt(ph.length)];
                 b.stock = 60;
             } else if (k == SHOP) {
@@ -381,7 +360,6 @@ final class CityGenerator extends CityPart {
             if (k != OFFICE && k != APARTMENT && k != HOUSE && k != WAREHOUSE) continue;
             if (city.lotNames.containsKey(l)) continue;
             // ((26.0) The Space Center's landmarks keep their shapes.)
-            if (city.spaceCenter && l.length > 10 && l[10] >= 0) continue;
             int x0 = l[0], y0 = l[1], lw = l[2], lh = l[3];
             int min = k == HOUSE ? 4 : 6;
             if (lw < min || lh < min) continue;
@@ -597,7 +575,6 @@ final class CityGenerator extends CityPart {
         if (rural) maxLeaf += 6;
         if (city.cfg.density() == 2) maxLeaf -= 2;
         // ((15.2) Downtown Towers: smaller blocks still, so more and narrower streets between the towers.)
-        if (city.cfg.towers()) maxLeaf -= 3;
         // Blocks are twice the size they used to be (in tiles): real buildings need room.
         maxLeaf *= 2;
         if (look != null) maxLeaf = Math.max(14, Math.round(maxLeaf * look.grain));
@@ -616,15 +593,11 @@ final class CityGenerator extends CityPart {
         // ((22.9) Desert City: the first street across town is the Strip, a boulevard whatever the size of the map.)
         if (city.desert && depth == 0 && stripSt == null) roadW = 7;
         // ((15.2) Downtown Towers: past the first cross-town routes, every street is a narrow one between the towers.)
-        if (city.cfg.towers() && depth >= 2) {
-            roadW = 3;
-            minSide = 13;
-        }
         // ((31.0) Map version 51: wider streets for the traffic - every street in town two lanes each way at the least,
         // and the main routes across it (the first few splits) three: with every officer and soldier out in a car or a
         // truck, the one-lane-each-way streets jammed solid at every call.)
         // (Not on Theme Park Island: its park takes every block it can get, and wider streets left none for the police.)
-        if (!rural && !city.themePark) roadW = big && depth <= 2 ? 7 : 5;
+        if (!rural) roadW = big && depth <= 2 ? 7 : 5;
         boolean vertical;
         if (bw > bh * 1.3f) vertical = true;
         else if (bh > bw * 1.3f) vertical = false;
@@ -722,7 +695,7 @@ final class CityGenerator extends CityPart {
 
     void generate() {
         special = WaterMap.of(city);
-        look = !city.cfg.themePark() && !city.cfg.spaceCenter() ? new CityCharacter(city.cfg.seed) : null;
+        look = new CityCharacter(city.cfg.seed);
         placeTown();
         layStreets();
         layCountry();
@@ -733,7 +706,6 @@ final class CityGenerator extends CityPart {
         placeBigSites();
         fillBlocks();
         parkCars();
-        city.borderMap.finish();
         nameStreets();
         finishGround();
     }
@@ -761,7 +733,7 @@ final class CityGenerator extends CityPart {
         by0 = m;
         bx1 = city.w - m;
         by1 = city.seaY > 0 ? city.seaY : city.h - m;
-        if (city.cfg.nature() && m > 0) {
+        if (m > 0) {
             // The town sits off to one side, leaving wide open country on the other for the hills and the park.
             Random sr = new Random(city.cfg.seed * 31L + 11);
             int side = sr.nextInt(4), shift = (int) (m * (0));
@@ -775,22 +747,6 @@ final class CityGenerator extends CityPart {
             wildSide = side == 0 ? 1 : side == 1 ? 0 : side == 2 ? 3 : 2;
             // (10.34) Every map its own shape: the town longer one way than the other, and off-centre the
             // other way too.
-            if (city.waterKind == CityConfig.W_NONE && false) {
-                // (Only ever narrower than the square, so there's still room round it for the highway and the ring road.)
-                float squeeze = 0.78f + sr.nextFloat() * 0.22f;
-                boolean across = sr.nextBoolean();
-                int cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2;
-                int hx = Math.round((bx1 - bx0) / 2f * (across ? squeeze : 1)), hy = Math.round((by1 - by0) / 2f * (across ? 1 : squeeze));
-                int jitter = (int) ((sr.nextFloat() * 2 - 1) * m * 0.35f);
-                if (side < 2) cy += jitter;
-                else cx += jitter;
-                bx0 = Math.max(6, cx - hx);
-                bx1 = Math.min(city.w - 6, cx + hx);
-                by0 = Math.max(6, cy - hy);
-                by1 = Math.min(city.h - 6, cy + hy);
-                shiftX = (bx0 + bx1) / 2 - city.w / 2;
-                shiftY = (by0 + by1) / 2 - city.h / 2;
-            }
             // ((27.5) Map version 40: the town wider than it's tall, or taller than it's wide, and off to one side,
             // a different way in every city (only ever smaller than the square, so the roads round it still fit).
             if (look != null && city.waterKind == CityConfig.W_NONE) {
@@ -808,19 +764,11 @@ final class CityGenerator extends CityPart {
             }
         }
         // ((28.0) A map laid out by a class of its own may put the town elsewhere.)
-        if (city.region != null) {
-            int[] r = city.region.townRect(bx0, by0, bx1, by1);
-            bx0 = r[0];
-            by0 = r[1];
-            bx1 = r[2];
-            by1 = r[3];
-        }
         city.townX0 = bx0;
         city.townY0 = by0;
         city.townX1 = bx1;
         city.townY1 = by1;
         // ((26.0) The Space Center: which side of town the space center takes, before the districts are laid out.)
-        if (city.spaceCenter) spaceMap.spaceCenterSplit(bx0, by0, bx1, by1);
     }
 
     /**
@@ -830,8 +778,8 @@ final class CityGenerator extends CityPart {
      */
     private void layStreets() {
         makeDistricts();
-        if (city.cfg.neighbourhoods()) Neighbourhoods.assign(city, city.cfg.seed);
-        if (look != null && city.cfg.neighbourhoods()) Neighbourhoods.paint(city, look.palette);
+        Neighbourhoods.assign(city, city.cfg.seed);
+        if (look != null) Neighbourhoods.paint(city, look.palette);
         // ((28.0) Laid out the map's own way.)
         if (special != null) {
             special.streets();
@@ -853,8 +801,7 @@ final class CityGenerator extends CityPart {
         if (m > 0) city.fill(bx0 + in, by0 + in, bx1 - bx0 - in * 2, by1 - by0 - in * 2, village ? GRASS : SIDEWALK);
         // The railway cuts straight across the middle third of the town; the streets are laid out on each side.
         // ((28.0) Stadium City: its light rail, the stadium complex and the streets round them.)
-        if (city.cfg.stadiumCity()) city.stadiumMap.layout(bx0, by0, bx1, by1, in);
-        else if (city.cfg.hasRail()) {
+        if (city.cfg.hasRail()) {
             int th = by1 - by0;
             city.railY0 = by0 + th / 3 + city.rnd.nextInt(Math.max(1, th / 3));
             city.railRows = 3;
@@ -876,34 +823,14 @@ final class CityGenerator extends CityPart {
             roadGen.ensureCrossings(bx0, bx1, city.railY0, city.railRows);
         } else if (city.waterKind == CityConfig.W_ISLANDS) {
             // ((25.0) Theme Park Island: the one island, the park in the middle, the mainland across the strait.)
-            if (city.themePark) parkMap.themeParkIsland();
-            else islandsMap.islands();
-        } else if (city.waterKind == CityConfig.W_LAKE) {
-            coastMap.lakeTown(bx0, by0, bx1, by1, in);
-        } else if (city.waterKind == CityConfig.W_RIVER) {
-            riverMap.riverTown(bx0, by0, bx1, by1, in);
+            islandsMap.islands();
         } else if (village && m > 0) {
             landGen.villageCore(bx0, by0, bx1, by1);
-        } else if (city.cfg.militaryTown()) {
-            baseGen.militaryTown(bx0, by0, bx1, by1, in);
-        } else if (city.spaceCenter) {
-            // ((26.0) The space center's roads along one side, the staff town's streets on the rest.)
-            spaceMap.spaceCenterTown();
-        } else if (city.region != null && city.region.layStreets(bx0, by0, bx1, by1, in)) {
-            // ((28.0) Laid out by the map's own class.)
-        } else if (city.cfg.airbase()) {
-            city.airbaseMap.layout(bx0, by0, bx1, by1, in);
-        } else if (city.cfg.borderTown()) {
-            city.borderMap.layout(bx0, by0, bx1, by1, in);
         } else {
             splitTop(bx0 + in, by0 + in, bx1 - in, by1 - in);
         }
-        // ((11.1) Not since the thin band of country: whole corners of town left as fields undid it.)
-        if (organic && false) landGen.erodeTown(bx0, by0, bx1, by1);
         // ((27.5) Map version 40: most big towns lose a corner or two to the fields, each its own shape.)
-        if (organic && look != null && city.waterKind == CityConfig.W_NONE && !city.desert && !city.spaceCenter && city.w >= 456
-                // ((28.0) Not the maps laid out their own way.)
-                && city.region == null && !city.cfg.airbase() && !city.cfg.borderTown() && !city.cfg.stadiumCity()) {
+        if (organic && look != null && city.waterKind == CityConfig.W_NONE && !city.desert && city.w >= 456) {
             Random nr = new Random(city.cfg.seed * 0x5DEECE66DL + 405);
             if (nr.nextFloat() < 0.8f) landGen.notchTown(bx0, by0, bx1, by1, nr);
         }
@@ -918,7 +845,6 @@ final class CityGenerator extends CityPart {
     private void layCountry() {
         // Out in the country, a highway runs past the town.
         if (m >= 16) roadGen.highway(bx0, by0, bx1, by1);
-        if (city.region != null) city.region.afterHighway(bx0, by0, bx1, by1);
         if (m >= 16) roadGen.ringRoad(bx0, by0, bx1, by1);
         // (10.52) Map version 22: the beltway right round the map, before the country fills in round it (on the
         // water maps, the roads round the edge of town: see outerBelt).
@@ -926,14 +852,13 @@ final class CityGenerator extends CityPart {
         if (m > 0) {
             int n = city.w >= 400 ? 3 + city.rnd.nextInt(3) : city.w >= 300 ? 1 + city.rnd.nextInt(2) : city.rnd.nextInt(2);
             // (Since 10.20 the country is busier: more hamlets, the bigger ones small towns of their own.)
-            if (city.cfg.servicePads()) n = city.w >= 600 ? 7 + city.rnd.nextInt(3) : city.w >= 400 ? 5 + city.rnd.nextInt(2) : city.w >= 300 ? 3 + city.rnd.nextInt(2) : 1 + city.rnd.nextInt(2);
+            n = city.w >= 600 ? 7 + city.rnd.nextInt(3) : city.w >= 400 ? 5 + city.rnd.nextInt(2) : city.w >= 300 ? 3 + city.rnd.nextInt(2) : 1 + city.rnd.nextInt(2);
             // (Since 10.30 the Massive and Huge maps' country is much fuller: twice the places, more of them towns.)
-            if (city.cfg.massive()) n = city.w >= 900 ? 22 + city.rnd.nextInt(4) : city.w >= 650 ? 15 + city.rnd.nextInt(3) : 11 + city.rnd.nextInt(3);
+            n = city.w >= 900 ? 22 + city.rnd.nextInt(4) : city.w >= 650 ? 15 + city.rnd.nextInt(3) : 11 + city.rnd.nextInt(3);
             // (10.33) Fuller still: half as many places again, closer together (as many as there's room for).
             n = n * 3 / 2 + 1;
             // (10.30) A big army base of its own out in the country, on the Massive maps (laid out first, so the
             // towns and farms go round it).
-            if (city.cfg.outskirtsBase()) baseGen.outskirtsBase();
             // ((22.9) Desert City: the army base and its test range out in the desert; fewer places out there.)
             if (city.desert && m >= 16 && city.cfg.militaryBase()) baseGen.outskirtsBase();
             if (city.desert) n = Math.max(1, n / 2);
@@ -943,7 +868,7 @@ final class CityGenerator extends CityPart {
         if (m > 0) roadGen.tidyDeadEnds();
         // (10.30) A big army base of its own out in the country, on the Massive maps.
         // The lie of the land: hills, and out in the country mountains, streams, lakes, a park and campsites.
-        if (city.cfg.nature()) city.elev = OffHeap.Floats.of(new Terrain(city, new Random(city.cfg.seed * 977L + 3)).build());
+        city.elev = OffHeap.Floats.of(new Terrain(city, new Random(city.cfg.seed * 977L + 3)).build());
         if (fieldTile != null)
             for (int i = 0; i < city.w * city.h; i++) if (fieldTile[i] && city.tiles[i] == TREE) city.tiles[i] = GRASS;
         // Each neighbourhood is a place of its own, as far as anyone roaming between places is concerned.
@@ -1027,16 +952,8 @@ final class CityGenerator extends CityPart {
         // ((22.9) Desert City: the casino strip, before anything else takes the blocks along it.)
         if (city.desert && stripSt != null) desertMap.strip(used);
         // ((25.0) Theme Park Island: the park's rides, the hotels along the beach, the staff town's clinic and housing.)
-        if (city.themePark) parkMap.themeParkPlaces(used);
         // ((26.0) The Space Center: the pads, the assembly building, the crawlerway, mission control and the rest.)
-        if (city.spaceCenter) spaceMap.spaceCenterPlaces();
-        if (city.region != null) city.region.places(used);
         // ((28.0) The air base, the border's crossings and the stadium complex.)
-        if (city.cfg.airbase() || city.cfg.borderTown() || city.cfg.stadiumCity()) {
-            city.airbaseMap.places(used);
-            city.borderMap.places(used);
-            city.stadiumMap.places(used);
-        }
         if (special != null) special.places(used);
         // ((15.5) The Military Town's great base, in the middle where the streets were kept clear of it.)
         if (bigBase != null) {
@@ -1045,7 +962,7 @@ final class CityGenerator extends CityPart {
             int best = -1, bestArea = 0;
             // ((22.9) Desert City: the base is out in the desert already (the extra ones are in town as usual).)
             // ((28.0) The Military Airbase's base is the air base itself.)
-            for (int k = 0; k < (testRange != null || city.cfg.airbase() ? 0 : city.blocks.size()); k++) {
+            for (int k = 0; k < (testRange != null ? 0 : city.blocks.size()); k++) {
                 int[] b = city.blocks.get(k);
                 int bw = b[2] - b[0] - 2, bh = b[3] - b[1] - 2;
                 if (used[k] || bw < 9 || bh < 9) continue;
@@ -1136,7 +1053,7 @@ final class CityGenerator extends CityPart {
                 float cx = (b[0] + b[2]) / 2f * T, cy = (b[1] + b[3]) / 2f * T;
                 // (On the Islands, the first three precincts go one to each island.)
                 // ((25.0) On Theme Park Island the headquarters is in the staff town.)
-                if (relax == 0 && city.islandRects != null && n < city.islandRects.length && city.island((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) != (city.themePark ? 1 - n : n)) continue;
+                if (relax == 0 && city.islandRects != null && n < city.islandRects.length && city.island((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) != (false ? 1 - n : n)) continue;
                 boolean near = false;
                 // ((28.0) Closer together on the water maps' small towns and islands.)
                 float spread = (special != null ? special.spread() : 1f) * (relax == 2 || (wide && relax == 1) ? 0.5f : 1f);
@@ -1171,7 +1088,7 @@ final class CityGenerator extends CityPart {
         // anything. Cities from before still have theirs, as an ordinary building.)
         int hospital = -1;
         float far = -1;
-        for (int k = 0; k < (city.cfg.hospital() ? city.blocks.size() : 0); k++) {
+        for (int k = 0; k < (0); k++) {
             int[] b = city.blocks.get(k);
             if (used[k] || b[2] - b[0] - 2 < 6 || b[3] - b[1] - 2 < 6) continue;
             float cx = (b[0] + b[2]) / 2f * T, cy = (b[1] + b[3]) / 2f * T, d = city.w * T;
@@ -1193,7 +1110,7 @@ final class CityGenerator extends CityPart {
         // on its lot.)
         int fbi = -1;
         float fbiFar = -1;
-        for (int k = 0; k < (city.cfg.fbiOffice() ? city.blocks.size() : 0); k++) {
+        for (int k = 0; k < (city.blocks.size()); k++) {
             int[] b = city.blocks.get(k);
             if (used[k] || b[2] - b[0] - 2 < 6 || b[3] - b[1] - 2 < 6) continue;
             float cx = (b[0] + b[2]) / 2f * T, cy = (b[1] + b[3]) / 2f * T, d = city.w * T;
@@ -1288,7 +1205,7 @@ final class CityGenerator extends CityPart {
         // Big sites: a shopping mall, a stadium and a power station, on blocks large enough to take them.
         rural = city.cfg.density() == 0 && city.cfg.style() == CityConfig.STYLE_HOUSES;
         // ((28.0) No malls and their car parks in Stadium City.)
-        if (!rural && !city.cfg.stadiumCity()) {
+        if (!rural) {
             int k = bigBlock(used, 11, 9, 0.45f);
             if (k >= 0) {
                 used[k] = true;
@@ -1300,7 +1217,7 @@ final class CityGenerator extends CityPart {
         // ((22.0) A second mall on the bigger maps, and a walled prison out towards the edge of town.)
         // ((25.0) Not on Theme Park Island: one mall is plenty.)
         // ((26.0) Nor in the Space Center's small staff town.)
-        if (city.cfg.v22() && city.w >= 256 && !rural && !city.themePark && !city.spaceCenter && !city.cfg.stadiumCity()) {
+        if (city.w >= 256 && !rural) {
             int k = bigBlock(used, 11, 9, 0.45f);
             if (k >= 0) {
                 used[k] = true;
@@ -1309,7 +1226,7 @@ final class CityGenerator extends CityPart {
                 lotGen.mall(b[0] + 1, b[1] + 1, b[2] - b[0] - 2, b[3] - b[1] - 2);
             }
         }
-        if (city.cfg.v22() && city.w >= 256 && city.prison == null && !rural && city.waterKind != CityConfig.W_ISLANDS && !city.spaceCenter) {
+        if (city.w >= 256 && city.prison == null && !rural && city.waterKind != CityConfig.W_ISLANDS) {
             int best = -1;
             float bestD = -1;
             for (int k = 0; k < city.blocks.size(); k++) {
@@ -1329,7 +1246,7 @@ final class CityGenerator extends CityPart {
             }
         }
         // ((25.0) Nor a stadium or a power station on the resort island.)
-        if ((city.w >= 256 || city.cfg.density() == 2) && !rural && !city.themePark && !city.spaceCenter && !city.cfg.stadiumCity()) {
+        if ((city.w >= 256 || city.cfg.density() == 2) && !rural) {
             int k = bigBlock(used, 12, 11, 0.6f);
             if (k >= 0) {
                 used[k] = true;
@@ -1338,7 +1255,7 @@ final class CityGenerator extends CityPart {
                 lotGen.stadium(b[0] + 1, b[1] + 1, b[2] - b[0] - 2, b[3] - b[1] - 2);
             }
         }
-        if (!rural && !city.themePark) {
+        if (!rural) {
             int best = -1;
             float bestD = Float.MAX_VALUE;
             float ix0 = city.w / 2f + shiftX + (float) Math.cos(industryAngle) * city.w * 0.4f, iy0 = city.h / 2f + shiftY + (float) Math.sin(industryAngle) * city.h * 0.4f;
@@ -1365,14 +1282,12 @@ final class CityGenerator extends CityPart {
      * crossings, and the lanes' stubs.
      */
     private void fillBlocks() {
-        if (city.cfg.landmarks()) {
-            int open = 0;
-            for (int k = 0; k < city.blocks.size(); k++) if (!used[k] && city.blocks.get(k).length <= 4) open++;
-            // ((27.5) A little more of what's left in a city that's mostly neighbourhoods and big blocks, so it still gets its ten.)
-            int want = Math.min(Math.round(open * (look != null ? 0.6f : 0.5f)), Math.max(10, Math.round(open * 0.15f)));
-            lmOpen = open;
-            lmLeft = want;
-        }
+        int open = 0;
+        for (int k = 0; k < city.blocks.size(); k++) if (!used[k] && city.blocks.get(k).length <= 4) open++;
+        // ((27.5) A little more of what's left in a city that's mostly neighbourhoods and big blocks, so it still gets its ten.)
+        int want = Math.min(Math.round(open * (look != null ? 0.6f : 0.5f)), Math.max(10, Math.round(open * 0.15f)));
+        lmOpen = open;
+        lmLeft = want;
         for (int k = 0; k < city.blocks.size(); k++) {
             int[] b = city.blocks.get(k);
             boolean plot = b.length > 4;
@@ -1415,7 +1330,7 @@ final class CityGenerator extends CityPart {
             if (lotGen.landmark(ix, iy, iw, ih)) continue;
             lotGen.block(ix, iy, iw, ih);
         }
-        if (city.cfg.neighbourhoods()) lotGen.placeStrings();
+        lotGen.placeStrings();
 
         if (city.railY0 >= 0)
             for (int x = 0; x < city.w; x++) {
@@ -1424,7 +1339,7 @@ final class CityGenerator extends CityPart {
                 while (x < city.w && city.tiles[city.railY0 * city.w + x] == ROAD) x++;
                 city.crossings.add(new int[]{x0, x});
             }
-        if (city.cfg.dirtLanes()) roadGen.unpaveLaneStubs();
+        roadGen.unpaveLaneStubs();
     }
 
     /**
@@ -1467,7 +1382,7 @@ final class CityGenerator extends CityPart {
      */
     private void nameStreets() {
         // Street names: main roads get avenues and boulevards, the rest streets, lanes and courts.
-        List<String> names = new ArrayList<String>(Arrays.asList(city.cfg.variety() ? city.country.streets37 : city.country.streets));
+        List<String> names = new ArrayList<String>(Arrays.asList(city.country.streets37));
         java.util.Collections.shuffle(names, city.rnd);
         int next = 0;
         for (Street st : city.streets) {
@@ -1495,9 +1410,8 @@ final class CityGenerator extends CityPart {
      * corners.
      */
     private void finishGround() {
-        if (city.region != null) city.region.finish();
         if (city.desert) desertMap.desertify();
-        if (city.themePark || (city.cfg.archipelago() && city.cfg.distinctIslands())) parkMap.tropics();
+        if ((city.cfg.archipelago())) islandsMap.tropics();
         if (special != null) special.finish();
         // Street lamps on the pavement corners at junctions.
         for (int y = 1; y < city.h - 1; y++)

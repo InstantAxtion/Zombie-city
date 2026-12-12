@@ -747,7 +747,7 @@ final class Dispatch {
         updateGates(dt);
         if ((reconScan -= dt) <= 0) {
             reconScan = 5;
-            if (!reconOut && w.alert >= 1 && city.cfg.nature()) {
+            if (!reconOut && w.alert >= 1) {
                 reconOut = true;
                 int sent = 0;
                 for (City.Facility f : city.facilities)
@@ -787,7 +787,7 @@ final class Dispatch {
      */
     private void baseLife(float step) {
         baseCd -= step;
-        if (baseCd > 0 || !city.cfg.nature()) return;
+        if (baseCd > 0) return;
         baseCd = 4;
         for (City.Facility base : city.facilities) {
             if (base.kind != City.FACILITY_BASE) continue;
@@ -872,7 +872,7 @@ final class Dispatch {
                 if (to == null) break;
                 ArrayList<Entity> sq = nearestOf(free, base.x, base.y, Math.min(Fleet.HUMVEE_SEATS, Math.max(3, free.size() / 2)));
                 // ((31.0) No foot patrols on map version 50: with no truck to take them, the next goes when one is back.)
-                if (!w.fleet.basePatrol(sq, base, to[0], to[1]) && (true || !footPatrol(sq, base))) {
+                if (!w.fleet.basePatrol(sq, base, to[0], to[1])) {
                     base.patrolCd = 20;
                     break;
                 }
@@ -2162,8 +2162,8 @@ final class Dispatch {
             left -= n;
             enqueue(cv, Entity.SOLDIER, n, p, tx, ty, target, null, place);
             // ((14.6) And an IFV and a gun truck in it.)
-            if (city.cfg.nature()) column.get(column.size() - 1).vkind = k < 2 ? Fleet.K_HUMVEE : k == 2 ? Fleet.K_IFV : k == 3 ? Fleet.K_GUNTRUCK
-                    : k % 4 == 3 ? Fleet.K_APC : 0;
+            column.get(column.size() - 1).vkind = k < 2 ? Fleet.K_HUMVEE : k == 2 ? Fleet.K_IFV : k == 3 ? Fleet.K_GUNTRUCK
+                : k % 4 == 3 ? Fleet.K_APC : 0;
         }
         int tanks = 2;
         for (int t = 0; t < tanks; t++) {
@@ -2768,7 +2768,7 @@ final class Dispatch {
                     q.fy = gy;
                     q.agency = a.agency;
                     // ((10.60) The quick reaction force comes in Humvees.)
-                    if (a.qrf && city.cfg.nature()) q.vkind = Fleet.K_HUMVEE;
+                    if (a.qrf) q.vkind = Fleet.K_HUMVEE;
                 }
             }
             boolean hwy = city.onHighway(p[0], p[1]);
@@ -3452,7 +3452,7 @@ final class Dispatch {
         // ((22.0) The first safe zone the city sets up of its own accord is at the stadium, if there is one: the obvious
         // place to take in thousands.)
         City.Building stadium = null;
-        if (at == null && !stadiumOpened && city.cfg.v22())
+        if (at == null && !stadiumOpened)
             for (int i = 0, n = city.buildings.size(); i < n && stadium == null; i++) {
                 City.Building o = city.buildings.get(i);
                 if (o.kind == City.STADIUM && o.name != null && !o.collapsed) stadium = o;

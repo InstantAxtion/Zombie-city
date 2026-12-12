@@ -93,10 +93,6 @@ final class Mixer {
         l.muffle = Math.max(0, Math.min(1, muffle));
     }
 
-    float loopGain(int loop) {
-        return loops[loop] == null ? 0 : loops[loop].gain;
-    }
-
     void setBus(int b, float v) {
         bus[b] = Math.max(0, Math.min(1.5f, v));
     }
@@ -116,10 +112,6 @@ final class Mixer {
     /** A blast close by: the ears ring and everything goes dull for a while (0 to 1, the most kept). */
     void shock(float amount) {
         shock = Math.max(shock, Math.max(0, Math.min(1, amount)));
-    }
-
-    float shockLevel() {
-        return shock;
     }
 
     Mixer(int outRate) {
@@ -417,10 +409,4 @@ final class Mixer {
         return y;
     }
 
-    /** Voices sounding now (not counting those fading out): for tests. */
-    int playing() {
-        int n = 0;
-        for (int i = 0; i < VOICES; i++) if (voices[i].on) n++;
-        return n;
-    }
 }

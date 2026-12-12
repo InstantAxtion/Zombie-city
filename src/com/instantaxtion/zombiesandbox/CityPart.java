@@ -13,11 +13,8 @@ abstract class CityPart {
     CityOutskirts landGen;
     MilitaryBases baseGen;
     IslandsMap islandsMap;
-    ThemeParkMap parkMap;
-    SpaceCenterMap spaceMap;
     DesertMap desertMap;
     PrisonMap prisonMap;
-    RiverMap riverMap;
     CoastMap coastMap;
     AirportMap airportMap;
 
@@ -34,11 +31,8 @@ abstract class CityPart {
         landGen = city.landGen;
         baseGen = city.baseGen;
         islandsMap = city.islandsMap;
-        parkMap = city.parkMap;
-        spaceMap = city.spaceMap;
         desertMap = city.desertMap;
         prisonMap = city.prisonMap;
-        riverMap = city.riverMap;
         coastMap = city.coastMap;
         airportMap = city.airportMap;
     }

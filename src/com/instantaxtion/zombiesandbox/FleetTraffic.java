@@ -205,7 +205,7 @@ final class FleetTraffic {
         int m = c.carModels[w.rnd.nextInt(c.carModels.length)];
         if (m == M_BUS && !busOk) m = M_SEDAN;
         v.model = m;
-        v.color = m == M_TAXI ? c.taxiColor : m == M_BUS ? c.busColor : (w.city.cfg.variety() ? c.carColors37 : c.carColors)[w.rnd.nextInt((w.city.cfg.variety() ? c.carColors37 : c.carColors).length)];
+        v.color = m == M_TAXI ? c.taxiColor : m == M_BUS ? c.busColor : (c.carColors37)[w.rnd.nextInt((c.carColors37).length)];
     }
 
     /** A car dropped into traffic by the player. */

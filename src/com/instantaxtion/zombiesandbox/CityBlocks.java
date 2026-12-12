@@ -26,7 +26,7 @@ final class CityBlocks extends CityPart {
     /** The kind of district at a tile. */
     /** ((22.8) The neighbourhood theme at a tile, or null. */
     Neighbourhoods.Theme themeAt(int tx, int ty) {
-        if (city.districtAt == null || !city.cfg.neighbourhoods()) return null;
+        if (city.districtAt == null) return null;
         tx = Math.max(0, Math.min(city.w - 1, tx));
         ty = Math.max(0, Math.min(city.h - 1, ty));
         return city.districts.get(city.districtAt.get(ty * city.w + tx)).theme;
@@ -398,7 +398,7 @@ final class CityBlocks extends CityPart {
             roof = 0xFF5E4A3A;
             wall = 0xFFC4A882;
         } else if (kind == SHOP) {
-            int[] sr = city.cfg.variety() ? city.country.shopRoofs37 : city.country.shopRoofs, sw = city.cfg.variety() ? city.country.shopWalls37 : city.country.shopWalls;
+            int[] sr = city.country.shopRoofs37, sw = city.country.shopWalls37;
             // ((22.8) The neighbourhood's own shopfronts.)
             Neighbourhoods.Theme th = themeAt(x + lw / 2, y + lh / 2);
             if (th != null) {
@@ -434,7 +434,7 @@ final class CityBlocks extends CityPart {
     final List<float[]> lmAt = new ArrayList<float[]>();
 
     boolean landmark(int x, int y, int bw, int bh) {
-        if (!city.cfg.landmarks() || gen.lmLeft <= 0) return false;
+        if (gen.lmLeft <= 0) return false;
         if (gen.lmRnd == null) {
             gen.lmRnd = new Random(city.cfg.seed * 7919L + 35);
             gen.lmCount = new int[Landmarks.all().size()];
@@ -451,7 +451,7 @@ final class CityBlocks extends CityPart {
         int least = Integer.MAX_VALUE, n = 0;
         // ((22.6) Cities made before (map versions 35 and 36) chose from the first fifty: they still do, so they
         // rebuild the same.)
-        int designs = city.cfg.neighbourhoods() ? defs.size() : city.cfg.variety() ? Math.min(defs.size(), 150) : Math.min(defs.size(), 50);
+        int designs = defs.size();
         // ((22.8) The neighbourhood's own kinds first, more often than not.)
         Neighbourhoods.Theme th = themeAt(x + bw / 2, y + bh / 2);
         boolean wantFav = th != null && gen.lmRnd.nextFloat() < 0.6f;
@@ -561,7 +561,7 @@ final class CityBlocks extends CityPart {
         if (city.cfg.parks() == 0) plaza *= 0.5f;
         float parking = style == CityConfig.STYLE_WAREHOUSES ? 0.15f : 0.05f;
         // ((22.4) Far fewer whole blocks of car park.)
-        if (city.cfg.landmarks()) parking *= 0.35f;
+        parking *= 0.35f;
         float open = city.cfg.density() == 0 ? 0.15f : 0f;
         if (city.cfg.density() == 2) {
             park *= 0.6f;
@@ -825,18 +825,18 @@ final class CityBlocks extends CityPart {
             floors = 1 + city.rnd.nextInt(2);
             // ((22.9) Desert City: low adobe and stucco, a single storey.)
             if (city.desert) floors = 1;
-            int[] hr = city.cfg.variety() ? city.country.houseRoofs37 : city.country.houseRoofs, hw = city.cfg.variety() ? city.country.houseWalls37 : city.country.houseWalls;
+            int[] hr = city.country.houseRoofs37, hw = city.country.houseWalls37;
             roof = hr[city.rnd.nextInt(hr.length)];
             wall = hw[city.rnd.nextInt(hw.length)];
         } else if (kind == WAREHOUSE) {
             floors = 1 + city.rnd.nextInt(2) + (height >= 2 ? 1 : 0);
-            int[] wr = city.cfg.neighbourhoods() ? WAREHOUSE_ROOFS38 : WAREHOUSE_ROOFS, ww = city.cfg.neighbourhoods() ? WAREHOUSE_WALLS38 : WAREHOUSE_WALLS;
+            int[] wr = WAREHOUSE_ROOFS38, ww = WAREHOUSE_WALLS38;
             roof = wr[city.rnd.nextInt(wr.length)];
             wall = ww[city.rnd.nextInt(ww.length)];
         } else if (kind == APARTMENT) {
-            floors = 3 + city.rnd.nextInt(4) + height * 2 + (city.cfg.towers() ? 6 : 0);
+            floors = 3 + city.rnd.nextInt(4) + height * 2 + (0);
             roof = darken(ROOFS[city.rnd.nextInt(ROOFS.length)], 0.9f);
-            int[] aw = city.cfg.variety() ? city.country.apartmentWalls37 : city.country.apartmentWalls;
+            int[] aw = city.country.apartmentWalls37;
             wall = aw[city.rnd.nextInt(aw.length)];
         } else if (kind == GARAGE) {
             floors = 3 + city.rnd.nextInt(2);
@@ -858,20 +858,19 @@ final class CityBlocks extends CityPart {
                 default: floors = 4 + city.rnd.nextInt(5) + (int) (dt * r * 18); break;
             }
             // ((15.2) Downtown Towers: skyscrapers, the tallest at the heart of it.)
-            if (city.cfg.towers() && lw * lh >= 36) floors = Math.max(floors, 8 + city.rnd.nextInt(8) + (int) (dt * r * 34));
             int min = Math.min(lw, lh);
             if (min <= 2) floors = Math.min(floors, 4);
             else if (min <= 3) floors = Math.min(floors, 8);
             else if (min <= 4) floors = Math.min(floors, 14);
             floors = Math.min(floors, 22);
-            int[] roofs = city.country.officeRoofs != null ? city.country.officeRoofs : city.cfg.neighbourhoods() ? ROOFS38 : ROOFS;
-            int[] walls = city.country.officeWalls != null ? city.country.officeWalls : city.cfg.neighbourhoods() ? WALLS38 : WALLS;
+            int[] roofs = city.country.officeRoofs != null ? city.country.officeRoofs : ROOFS38;
+            int[] walls = city.country.officeWalls != null ? city.country.officeWalls : WALLS38;
             roof = roofs[city.rnd.nextInt(roofs.length)];
             wall = walls[city.rnd.nextInt(walls.length)];
             if (gen.curDistrict == DT_DOWNTOWN) {
                 // Downtown towers climb higher and many are clad in glass.
                 floors = Math.min(24, floors + 2 + city.rnd.nextInt(3));
-                if (city.rnd.nextFloat() < 0.55f) wall = city.cfg.neighbourhoods() ? GLASS_WALLS38[city.rnd.nextInt(GLASS_WALLS38.length)] : GLASS_WALLS[city.rnd.nextInt(GLASS_WALLS.length)];
+                if (city.rnd.nextFloat() < 0.55f) wall = GLASS_WALLS38[city.rnd.nextInt(GLASS_WALLS38.length)];
             } else if (gen.curDistrict == DT_OLDTOWN || gen.curDistrict == DT_CAMPUS) {
                 // Old brick and stone, a few storeys high.
                 floors = 2 + city.rnd.nextInt(3);

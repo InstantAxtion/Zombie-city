@@ -76,13 +76,6 @@ final class WaterLandmarks {
         frame(c, p, City.darken(col, 0.7f), 0.4f, x + 0.4f, y + 0.4f, x + s - 0.4f, y + s - 0.4f);
     }
 
-    static void reeds(Canvas c, Paint p, float x, float y, Random r) {
-        for (int k = 0; k < 5; k++) {
-            float dx = (r.nextFloat() - 0.5f) * 4, h = 2 + r.nextFloat() * 2;
-            line(c, p, 0xFF6E7A3A, 0.5f, x + dx, y, x + dx + (r.nextFloat() - 0.5f), y - h);
-        }
-    }
-
     static Landmarks.Def def(String name, int base, int roof, byte ground, int minS, int minL, final int[][] rel, final Painter g) {
         Landmarks.Def d = new Landmarks.Def(name, T_BUILDING) {
             @Override

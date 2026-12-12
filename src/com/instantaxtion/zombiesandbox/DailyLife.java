@@ -22,17 +22,7 @@ final class DailyLife {
     City.Building homeOf(Entity e) {
         if (!e.homeChecked) {
             e.homeChecked = true;
-            if (w.city.cfg.nature()) return null;
-            float bd = 400 * 400;
-            for (int i = 0, n = w.city.buildings.size(); i < n; i++) {
-                City.Building b = w.city.buildings.get(i);
-                if ((b.kind != City.HOUSE && b.kind != City.APARTMENT) || b.capacity == 0) continue;
-                float d = (b.doorX - e.x) * (b.doorX - e.x) + (b.doorY - e.y) * (b.doorY - e.y) + w.rnd.nextFloat() * 3000;
-                if (d < bd) {
-                    bd = d;
-                    e.home = b;
-                }
-            }
+            return null;
         }
         if (e.home != null && e.home.collapsed) e.home = null;
         return e.home;
@@ -124,7 +114,7 @@ final class DailyLife {
             return;
         }
         // Out in the wilds: campers round the fire, hikers, anglers (and the odd townie out for a hike).
-        if (w.city.cfg.wilds() && home != null) {
+        if (home != null) {
             float q = w.rnd.nextFloat();
             boolean camp = home.name != null && (home.name.startsWith("Camp Store") || home.name.startsWith("Cabin "));
             boolean hikes = !w.city.hikes.isEmpty();

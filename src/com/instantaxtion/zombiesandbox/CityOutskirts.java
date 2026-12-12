@@ -98,7 +98,7 @@ final class CityOutskirts extends CityPart {
             else dirtRoad(c[0], c[1], 0, s, lane);
         }
         // Farms and cabins along the lanes, set back a little with a track to the road (more of them since 10.20).
-        boolean busy = city.cfg.servicePads();
+        boolean busy = true;
         for (int k = 0; k < lane.size(); k += busy ? 2 : 3) {
             int[] c = lane.get(k);
             if (city.rnd.nextFloat() > (busy ? 0.55f : 0.35f)) continue;
@@ -319,7 +319,7 @@ final class CityOutskirts extends CityPart {
         // (The Archipelago's outer islands stay the palm-fringed villages they are.)
         if (city.cfg.preset() == CityConfig.ARCHIPELAGO && city.island((x0 + x1) / 2, (y0 + y1) / 2) >= 1) return false;
         // ((28.0) Nor the canyon, the crossroads, the north, the swamp or the coast: their towns are their own.)
-        if (city.region != null || city.cfg.swamp() || city.cfg.lighthouse()) return false;
+        if (city.cfg.swamp() || city.cfg.lighthouse()) return false;
         int[] opts;
         switch (dt) {
             case DT_SUBURB:
@@ -729,7 +729,7 @@ final class CityOutskirts extends CityPart {
         d.cx = d.x * T;
         d.cy = d.y * T;
         // ((27.5) Map version 40: the new kinds their own look, the rest the city's.)
-        if (gen.look != null && city.cfg.neighbourhoods() && !city.desert) {
+        if (gen.look != null && !city.desert) {
             d.theme = type >= NB_TRAILERS ? Neighbourhoods.NB_THEMES[type - NB_TRAILERS] : city.districts.get(city.districtAt.get(((y0 + y1) / 2) * city.w + (x0 + x1) / 2)).theme;
             if (d.theme == null) d.theme = Neighbourhoods.PALETTES[gen.look.palette];
         }
@@ -996,48 +996,6 @@ final class CityOutskirts extends CityPart {
     }
 
     /**
-     * Gives a town in the country a ragged, organic edge: blocks outside a wobbly outline become fields again,
-     * and the roads that only served them go too. What's left is one connected town with streets running out
-     * of it, and the town bounds shrink to fit.
-     */
-    void erodeTown(int bx0, int by0, int bx1, int by1) {
-        float cx = (bx0 + bx1) / 2f, cy = (by0 + by1) / 2f, rad = (bx1 - bx0) / 2f, radY = (by1 - by0) / 2f;
-        // (Since 10.10 every town but a small one fills its square out to a ragged edge: the country round it
-        // is the extra room the bigger maps have.)
-        boolean square = city.cfg.nature() ? city.cfg.preset() != 6 && city.cfg.preset() != 9 : city.w >= 400;
-        float[] amp = new float[4], ph = new float[4];
-        // (10.34) Livelier outlines: rounder or squarer from one map to the next, lopsided, with bays and bulges.
-        boolean lively = true;
-        for (int k = 0; k < 4; k++) {
-            amp[k] = square ? (lively ? 0.02f + city.rnd.nextFloat() * 0.06f : 0.01f + city.rnd.nextFloat() * 0.025f)
-                    : 0.04f + city.rnd.nextFloat() * (k == 0 ? 0.14f : 0.08f);
-            ph[k] = city.rnd.nextFloat() * (float) Math.PI * 2;
-        }
-        float stretch = square ? 1f : 0.8f + city.rnd.nextFloat() * 0.4f;
-        double power = lively && square ? 2.6 + city.rnd.nextFloat() * 4 : 6;
-        float lobe = lively ? 0.04f + city.rnd.nextFloat() * 0.08f : 0, lobePh = city.rnd.nextFloat() * (float) Math.PI * 2;
-        List<int[]> kept = new ArrayList<int[]>();
-        for (int[] b : city.blocks) {
-            float x = (b[0] + b[2]) / 2f - cx, y = ((b[1] + b[3]) / 2f - cy) * stretch;
-            float a = (float) Math.atan2(y, x), d = (float) Math.sqrt(x * x + y * y) / rad;
-            // A massive town fills its square out to a ragged edge (rounded corners, not a circle in a field);
-            // a small town just loses its corners.
-            if (square) {
-                float ax = Math.abs(x) / rad, ay = Math.abs(y) / radY;
-                d = (float) Math.pow(Math.pow(ax, power) + Math.pow(ay, power), 1 / power);
-            }
-            float r = square ? (lively ? 1.1f : 1.06f) : 1.02f;
-            for (int k = 0; k < 4; k++) r += amp[k] * (float) Math.sin((k + 2) * a + ph[k]);
-            // (One side bulging out, the other pulled in.)
-            r += lobe * (float) Math.cos(a - lobePh);
-            boolean keep = d < r && !(d > r - 0.14f && city.rnd.nextFloat() < (square ? 0.12f : 0.3f));
-            if (keep) kept.add(b);
-            else city.fill(b[0], b[1], b[2] - b[0], b[3] - b[1], GRASS);
-        }
-        trimTo(kept, bx0, by0, bx1, by1);
-    }
-
-    /**
      * ((27.5) Map version 40) A big town's outline its own: one or two of its corners left as open country, never the
      * airport's. Each corner a different size, so no two towns have the same shape.
      */
@@ -1183,7 +1141,6 @@ final class CityOutskirts extends CityPart {
         }
     }
 
-
     /**
      * Hamlets out in the country: a short street of cottages and a farm or two, with a lane back to town.
      * Each is a named place of its own.
@@ -1193,7 +1150,7 @@ final class CityOutskirts extends CityPart {
         city.settlements.add(new float[]{tcx * T, tcy * T});
         List<float[]> made = new ArrayList<float[]>();
         for (int k = 0; k < count; k++) {
-            for (int tries = 0; tries < (city.cfg.massive() ? 500 : 250); tries++) {
+            for (int tries = 0; tries < (500); tries++) {
                 int cx = 30 + city.rnd.nextInt(Math.max(1, city.w - 60)), cy = 30 + city.rnd.nextInt(Math.max(1, city.h - 60));
                 // Clear of the town's own (eroded, irregular) edge rather than its bounding box.
                 if (!gen.allOpen(cx - 28, cy - 28, 56, 56)) continue;
@@ -1208,9 +1165,9 @@ final class CityOutskirts extends CityPart {
                 boolean vertical = city.rnd.nextBoolean();
                 // (The first two or three, on a big map since 10.20, are small towns: a longer main street with a
                 // cross street, their own police and fire stations, and houses all along.)
-                boolean town = city.cfg.servicePads() && k < (city.cfg.massive() ? (city.w >= 900 ? 10 : city.w >= 650 ? 7 : 5) : city.w >= 600 ? 3 : city.w >= 300 ? 2 : 1)
+                boolean town = k < ((city.w >= 900 ? 10 : city.w >= 650 ? 7 : 5))
                         + ((city.w >= 650 ? 4 : 2));
-                boolean big = town && city.cfg.massive();
+                boolean big = town;
                 int len = big ? 60 + city.rnd.nextInt(12) : town ? 46 + city.rnd.nextInt(10) : 30 + city.rnd.nextInt(20);
                 Street st = vertical ? new Street(cx - 1, cy - len / 2, cx + 2, cy + len / 2, true, false)
                         : new Street(cx - len / 2, cy - 1, cx + len / 2, cy + 2, false, false);
@@ -1239,7 +1196,6 @@ final class CityOutskirts extends CityPart {
                         fy = vertical ? cy - 7 : cy - 12;
                     }
                     if (gen.allOpen(px - 1, py - 1, 12, 11)) lotGen.serviceBuilding(px, py, 10, 9, STATION, city.facilities.size() + 1);
-                    if (city.cfg.fireStations() && gen.allOpen(fx - 1, fy - 1, 12, 11)) lotGen.serviceBuilding(fx, fy, 10, 9, FIRE_STATION, 0);
                     if (big) {
                         if (!first) gen.carve(cross2);
                         for (Street o : new Street[]{st, cross, cross2}) keepPaved(o);

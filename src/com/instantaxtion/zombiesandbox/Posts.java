@@ -59,7 +59,6 @@ final class Posts {
      * been called away is not replaced - it's only manned again when they come back or someone dies.
      */
     void staffPosts() {
-        if (w.city.cfg != null && !w.city.cfg.nature()) return;
         for (int k = 0; k < w.rosterPosts.size(); k++) {
             float[] p = w.rosterPosts.get(k);
             Entity h = w.rosterHolders.get(k);

@@ -136,7 +136,7 @@ final class MilitaryBases extends CityPart {
     void outskirtsBase() {
         int bw = city.w >= 650 ? 70 : 58, bh = city.w >= 650 ? 48 : 40;
         // ((10.52) Bigger on the Massive maps, and a smaller one on the Default ones, closer in.)
-        boolean small = !city.cfg.massive();
+        boolean small = false;
         bw = small ? 46 : city.w >= 650 ? 86 : 72;
         bh = small ? 32 : city.w >= 650 ? 58 : 48;
         int clear = small ? 10 : 40;
@@ -362,26 +362,4 @@ final class MilitaryBases extends CityPart {
         }
     }
 
-    /**
-     * (15.5) The Military Town: a great base in the middle (see militaryBase), a ring of main roads round it, and the
-     * town's streets laid out in the eight pieces round that (as round the lake on Lakeside).
-     */
-    void militaryTown(int bx0, int by0, int bx1, int by1, int in) {
-        int lw = Math.min(110, (int) ((bx1 - bx0) * 0.4f)), lh = Math.min(90, (int) ((by1 - by0) * 0.36f));
-        int lx0 = (bx0 + bx1) / 2 - lw / 2, ly0 = (by0 + by1) / 2 - lh / 2;
-        int lx1 = lx0 + lw, ly1 = ly0 + lh;
-        gen.carve(new Street(bx0, ly0 - 3, bx1, ly0, false, true));
-        gen.carve(new Street(bx0, ly1, bx1, ly1 + 3, false, true));
-        gen.carve(new Street(lx0 - 3, by0, lx0, by1, true, true));
-        gen.carve(new Street(lx1, by0, lx1 + 3, by1, true, true));
-        int[] xs = {bx0 + in, lx0 - 3, lx0, lx1, lx1 + 3, bx1 - in}, ys = {by0 + in, ly0 - 3, ly0, ly1, ly1 + 3, by1 - in};
-        for (int j = 0; j < 3; j++)
-            for (int i = 0; i < 3; i++) {
-                if (i == 1 && j == 1) continue;
-                if (xs[i * 2 + 1] - xs[i * 2] < 6 || ys[j * 2 + 1] - ys[j * 2] < 6) continue;
-                gen.split(xs[i * 2], ys[j * 2], xs[i * 2 + 1], ys[j * 2 + 1], 1, -1, -1);
-            }
-        city.fill(lx0, ly0, lw, lh, SIDEWALK);
-        gen.bigBase = new int[]{lx0, ly0, lx1, ly1};
-    }
 }

@@ -362,8 +362,7 @@ final class CityPainter extends CityPart {
 
     /** The colour of a tile of open water: darker the further it is from the shore. */
     int waterColor(int x, int y) {
-        if (city.region != null && city.region.water(x, y) != 0) return city.region.water(x, y);
-        int base = city.waterKind == CityConfig.W_LAKE || city.waterKind == CityConfig.W_NONE ? 0xFF2F6E80 : 0xFF2A6390;
+        int base = city.waterKind == CityConfig.W_NONE ? 0xFF2F6E80 : 0xFF2A6390;
         if (city.country.water != 0) base = city.country.water;
         int land = 9;
         for (int r = 1; r <= 8 && land == 9; r++)
@@ -432,7 +431,6 @@ final class CityPainter extends CityPart {
         paintGroundTexture(c, p, X0, Y0, X1, Y1);
         paintRoadsAndWater(c, p, X0, Y0, X1, Y1);
         paintPathsAndDecor(c, p, X0, Y0, X1, Y1);
-        if (city.region != null) city.region.paintOver(c, p, X0, Y0, X1, Y1);
         paintBuildings(c, p, X0, Y0, X1, Y1);
         paintStreetThings(c, p, X0, Y0, X1, Y1);
     }
@@ -443,7 +441,7 @@ final class CityPainter extends CityPart {
      */
     private void paintTiles(Canvas c, Paint p, int X0, int Y0, int X1, int Y1) {
         // ((22.8) Neighbourhoods paved in their own colour.)
-        boolean paved = city.cfg.neighbourhoods() && city.districtAt != null && Neighbourhoods.any(city.districts);
+        boolean paved = city.districtAt != null && Neighbourhoods.any(city.districts);
         for (int y = Y0; y < Y1; y++) {
             // ((22.0) A run of tiles the same colour along a row goes down as one rectangle, not one each: the same
             // picture, from a tenth of the drawing.)
@@ -454,7 +452,7 @@ final class CityPainter extends CityPart {
                 boolean real = city.drawnRealistic;
                 switch (t) {
                     case SIDEWALK: col = city.country.pavement != 0 ? city.country.pavement : real ? 0xFF96938C : 0xFF8F8D87; break;
-                    case GRASS: case TREE: col = city.desert || city.region != null ? grassColour(x, y) : city.country.grass != 0 ? city.country.grass : real ? 0xFF4F6F36 : 0xFF4C7837; break;
+                    case GRASS: case TREE: col = city.desert ? grassColour(x, y) : city.country.grass != 0 ? city.country.grass : real ? 0xFF4F6F36 : 0xFF4C7837; break;
                     case PLAZA: case STATUE: col = city.country.plaza != 0 ? city.country.plaza : real ? 0xFFB2A58A : 0xFFB3A487; break;
                     case LOT: col = real ? 0xFF46474A : 0xFF48494D; break;
                     case BUILDING: col = city.country.pavement != 0 ? city.country.pavement : real ? 0xFF96938C : 0xFF8F8D87; break;
@@ -463,8 +461,8 @@ final class CityPainter extends CityPart {
                     case WATER: col = waterColor(x, y); break;
                     case SAND: col = sandColor(); break;
                     case PIER: col = 0xFF8C6C4A; break;
-                    case ROCK: col = city.region != null ? city.region.rock(x, y) : 0xFF7E796E; break;
-                    case TRAIL: col = city.desert || city.region != null ? grassColour(x, y) : city.country.grass != 0 ? city.country.grass : real ? 0xFF4F6F36 : 0xFF4C7837; break;
+                    case ROCK: col = 0xFF7E796E; break;
+                    case TRAIL: col = city.desert ? grassColour(x, y) : city.country.grass != 0 ? city.country.grass : real ? 0xFF4F6F36 : 0xFF4C7837; break;
                     default: col = real ? 0xFF38393C : 0xFF3A3D43; break;
                 }
                 if (paved && (t == SIDEWALK || t == BUILDING || t == PLAZA)) {
@@ -477,7 +475,7 @@ final class CityPainter extends CityPart {
                 if (t == CAR && isLotCar(x, y)) col = 0xFF48494D;
                 if (t == CAR && city.carKind.get(y * city.w + x) == 2) col = 0xFF6A6E5E;
                 if (city.slipTile != null && city.slipTile[y * city.w + x] && (t == ROAD || t == CAR))
-                    col = city.desert || city.region != null ? grassColour(x, y) : city.country.grass != 0 ? city.country.grass : real ? 0xFF4F6F36 : 0xFF4C7837;
+                    col = city.desert ? grassColour(x, y) : city.country.grass != 0 ? city.country.grass : real ? 0xFF4F6F36 : 0xFF4C7837;
                 else if (city.curveTile != null && city.curveTile[y * city.w + x] && (t == ROAD || t == CAR))
                     col = city.country.pavement != 0 ? city.country.pavement : real ? 0xFF96938C : 0xFF8F8D87;
                 else if (t == ROAD || (t == CAR && col != 0xFF48494D && col != 0xFF6A6E5E)) {
@@ -518,7 +516,6 @@ final class CityPainter extends CityPart {
                 float fx = x * T, fy = y * T;
                 // Each tile's own randomness, so it looks the same however much of the map is drawn.
                 prnd.setSeed(tileSeed(x, y, 1));
-                if (city.region != null && city.region.texture(c, p, t, x, y, fx, fy, prnd)) continue;
                 if (t == SIDEWALK) {
                     // Paving slabs, a few of them newer or stained.
                     float roll = prnd.nextFloat();
@@ -594,21 +591,6 @@ final class CityPainter extends CityPart {
                         p.setColor(flowers[prnd.nextInt(flowers.length)]);
                         for (int k = 0; k < 3; k++)
                             c.drawCircle(fx + prnd.nextFloat() * T, fy + prnd.nextFloat() * T, 0.8f, p);
-                    }
-                } else if (t == DIRT && false) {
-                    // Packed earth: wheel ruts and pebbles. (Since 10.40 drawn smoothly in drawLanes.)
-                    p.setColor(0xFF7A6446);
-                    boolean vert = (y > 0 && city.tiles[(y - 1) * city.w + x] == DIRT) && (y < city.h - 1 && city.tiles[(y + 1) * city.w + x] == DIRT);
-                    if (vert) {
-                        c.drawRect(fx + 4, fy, fx + 6, fy + T, p);
-                        c.drawRect(fx + 10, fy, fx + 12, fy + T, p);
-                    } else {
-                        c.drawRect(fx, fy + 4, fx + T, fy + 6, p);
-                        c.drawRect(fx, fy + 10, fx + T, fy + 12, p);
-                    }
-                    for (int k = 0; k < 4; k++) {
-                        p.setColor(prnd.nextBoolean() ? 0xFFA08A68 : 0xFF6E5A40);
-                        c.drawCircle(fx + prnd.nextFloat() * T, fy + prnd.nextFloat() * T, 0.7f, p);
                     }
                 } else if (t == PLAZA) {
                     p.setColor(0xFFA29376);
@@ -698,7 +680,6 @@ final class CityPainter extends CityPart {
         if (city.drawnRealistic) drawKerbs(c, p);
         if (city.waterKind != CityConfig.W_NONE || city.elev != null) drawWater(c, p, X0, Y0, X1, Y1);
         // ((22.1) River City's banks rounded off even without the lie of the land.)
-        if (city.waterKind == CityConfig.W_RIVER && city.elev == null) roundBanks(c, p, X0, Y0, X1, Y1);
         if (city.riverC != null) smoothRiver(c, p, X0, Y0, X1, Y1);
         drawTerrain(c, p, X0, Y0, X1, Y1);
         roundCorners(c, p);
@@ -948,7 +929,7 @@ final class CityPainter extends CityPart {
                     if (!city.regionOnly) {
                         // ((22.9) Palms along the desert's streets.)
                         // ((25.0) And on Theme Park Island.)
-                        boolean palm = city.desert || (city.themePark && city.island(x, y) == 0) || (city.cfg.archipelago() && city.cfg.distinctIslands() && city.island(x, y) >= 1);
+                        boolean palm = city.desert || (city.cfg.archipelago() && city.island(x, y) >= 1);
                         if (palm) city.trees.add(new float[]{cx, cy, r, Country.TK_PALM});
                         else city.trees.add(new float[]{cx, cy, r});
                         if (city.canopies()) canopy(c, p, cx, cy, r, palm ? Country.TK_PALM : Country.TK_BROAD);
@@ -986,7 +967,7 @@ final class CityPainter extends CityPart {
         }
         if (sand > 0) return sandColor();
         if (plaza > 0) return city.country.plaza != 0 ? city.country.plaza : city.drawnRealistic ? 0xFFB2A58A : 0xFFB3A487;
-        if (city.desert || city.region != null) return grassColour(x, y);
+        if (city.desert) return grassColour(x, y);
         return city.country.grass != 0 ? city.country.grass : city.drawnRealistic ? 0xFF4F6F36 : 0xFF4C7837;
     }
 
@@ -1251,7 +1232,7 @@ final class CityPainter extends CityPart {
                         if (nx < 0 || ny < 0 || nx >= city.w || ny >= city.h || city.tiles[ny * city.w + nx] != WATER) continue;
                         if (t == SAND) continue;
                         // (Streams and lakes out in the country have grassy banks, not stone.)
-                        if ((city.waterKind == CityConfig.W_NONE || city.waterKind == CityConfig.W_RIVER) && !br) continue;
+                        if ((city.waterKind == CityConfig.W_NONE) && !br) continue;
                         // ((22.1) Each of River City's bridges its own: heavy stone, steel girders, plain concrete, timber.)
                         float th = bk == BK_STONE ? 3.4f : bk == BK_STEEL ? 3.6f : bk == BK_WOOD ? 1.4f : br ? 2.2f : 1.6f;
                         p.setColor(0x50000000);
@@ -1597,7 +1578,7 @@ final class CityPainter extends CityPart {
             path.cubicTo(cx - sx * r * 0.45f, cy, cx, cy - sy * r * 0.45f, cx, cy - sy * r);
             path.close();
             p.setStyle(Paint.Style.FILL);
-            p.setColor(g == SAND ? 0xFFD8C08A : g == DIRT ? 0xFF8A7350 : city.desert || city.region != null ? grassColour(gx, gy)
+            p.setColor(g == SAND ? 0xFFD8C08A : g == DIRT ? 0xFF8A7350 : city.desert ? grassColour(gx, gy)
                     : city.country.grass != 0 ? city.country.grass : city.drawnRealistic ? 0xFF4F6F36 : 0xFF4C7837);
             c.drawPath(path, p);
             // (And the lawn's mown stripes over it, as the grass round it has them: two tiles wide, light and dark.)
@@ -2864,8 +2845,8 @@ final class CityPainter extends CityPart {
         if (x < 0 || y < 0 || x >= city.w || y >= city.h) return 0;
         byte t = city.tiles[y * city.w + x];
         if (city.bridge != null && city.bridge[y * city.w + x]) return 0;
-        if (t == GRASS || t == TREE || t == TRAIL) return city.desert || city.region != null ? grassColour(x, y) : city.country.grass != 0 ? city.country.grass : city.drawnRealistic ? 0xFF4F6F36 : 0xFF4C7837;
-        if (t == ROCK) return city.region != null ? city.region.rock(x, y) : 0xFF7E796E;
+        if (t == GRASS || t == TREE || t == TRAIL) return city.desert ? grassColour(x, y) : city.country.grass != 0 ? city.country.grass : city.drawnRealistic ? 0xFF4F6F36 : 0xFF4C7837;
+        if (t == ROCK) return 0xFF7E796E;
         if (t == SAND) return sandColor();
         return 0;
     }
@@ -3028,7 +3009,7 @@ final class CityPainter extends CityPart {
     /** Hill shading, contour lines out in the country, trails and their footbridges. */
     void drawTerrain(Canvas c, Paint p, int X0, int Y0, int X1, int Y1) {
         if (city.elev == null) return;
-        if (city.waterKind == CityConfig.W_NONE || city.waterKind == CityConfig.W_RIVER) roundBanks(c, p, X0, Y0, X1, Y1);
+        if (city.waterKind == CityConfig.W_NONE) roundBanks(c, p, X0, Y0, X1, Y1);
         // Stones in the fords, where people wade across.
         if (city.ford != null)
             for (int y = Math.max(0, Y0); y < Math.min(city.h, Y1); y++)
@@ -4590,7 +4571,6 @@ final class CityPainter extends CityPart {
 
     /** The colour of open ground (grass, or in the desert sand unless watered). */
     int grassColour(int x, int y) {
-        if (city.region != null) return city.region.ground(x, y);
         if (city.desert && !lushAt(x, y)) {
             // (Broad, soft swells of lighter and darker sand, in a few steps so a row still goes down in long runs.)
             float n = (float) (Math.sin(x * 0.043f + y * 0.017f) * Math.sin(y * 0.051f - x * 0.011f + 1.7f));

@@ -139,8 +139,8 @@ final class FleetCrews {
             if (v.kind == K_BEARCAT) w.applyRole(e, Entity.ROLE_SWAT);
             if (v.type == BOAT) w.applyRole(e, Entity.ROLE_MARINE);
             // (Each SWAT team has a marksman with it.)
-            if (v.swat) w.applyRole(e, i == v.passengers - 1 && city.cfg.nature() ? Entity.ROLE_MARKSMAN : Entity.ROLE_SWAT);
-            else if (v.passengerType == Entity.SOLDIER && !v.guardUnit && v.type != BOAT && city.cfg.nature()) w.kitOut(e);
+            if (v.swat) w.applyRole(e, i == v.passengers - 1 ? Entity.ROLE_MARKSMAN : Entity.ROLE_SWAT);
+            else if (v.passengerType == Entity.SOLDIER && !v.guardUnit && v.type != BOAT) w.kitOut(e);
             else if (v.passengerType == Entity.COP && v.agency > 0) w.makeAgency(e, v.agency);
             if (v.reinforcement) {
                 if (!v.guardUnit && !v.restock) e.outsider = true;

@@ -119,14 +119,12 @@ final class Terrain {
             if (!c.desert) streams();
             park();
             campsites();
-            if (c.cfg.wilds()) {
-                // (Since 10.14: trails that wind and cross the lanes, a ranger station and fire lookouts.)
-                if (parkR > 0 && trailhead >= 0) rangerStation();
-                // (10.34) And a ranger outpost by each of the other mountains, on the big maps.
-                outposts();
-                fireTowers();
-                wildTrails();
-            } else if (parkR > 0) trails();
+            // (Since 10.14: trails that wind and cross the lanes, a ranger station and fire lookouts.)
+            if (parkR > 0 && trailhead >= 0) rangerStation();
+            // (10.34) And a ranger outpost by each of the other mountains, on the big maps.
+            outposts();
+            fireTowers();
+            wildTrails();
         }
         countryTrees();
         return e;
@@ -468,14 +466,14 @@ final class Terrain {
             t[i] = City.WATER;
             c.unpine(i);
             // Shallow enough to wade across (since 10.14).
-            if (c.cfg.wilds()) c.setFord(i, true);
+            c.setFord(i, true);
             if (k > path.size() / 2 && k + 1 < path.size()) {
                 int j = path.get(k + 1), dx = j % w - i % w, dy = j / w - i / w;
                 int side = (i % w - dy) + (i / w + dx) * w;
                 if (side >= 0 && side < w * h && (t[side] == City.GRASS || t[side] == City.TREE) && wild[side] >= 1) {
                     t[side] = City.WATER;
                     c.unpine(side);
-                    if (c.cfg.wilds()) c.setFord(side, true);
+                    c.setFord(side, true);
                     e[side] = level;
                 }
             }

@@ -15,11 +15,11 @@ final class Population {
         this.w = w;
     }
 
-    int[] shirts() { return w.city.cfg.variety() ? World.SHIRTS37 : World.SHIRTS; }
+    int[] shirts() { return World.SHIRTS37; }
 
-    int[] hair() { return w.city.cfg.variety() ? World.HAIR37 : World.HAIR; }
+    int[] hair() { return World.HAIR37; }
 
-    int[] skins() { return w.city.cfg.variety() ? World.SKINS37 : World.SKINS; }
+    int[] skins() { return World.SKINS37; }
 
     /** The Build tool: an edit that's remembered in the city code. */
     boolean build(float x, float y, int kind) {
@@ -67,7 +67,7 @@ final class Population {
         int[] force0 = World.forces(cfg, w.city);
         int people = Math.min(World.civiliansFor(cfg, w.city, force0), Math.max(w.maxEntities / 2, w.maxEntities * 4 / 5 - force0[0] - force0[1]));
         // ((17.0) In a gang war or an invasion, room kept for the other side as well: they don't come from the people.)
-        w.popLadderNow = cfg.popLadder();
+        w.popLadderNow = true;
         residents(people);
         straysAndGuns(people);
         // Half the cops start at their precinct, the rest on patrol; soldiers start on base.
@@ -81,9 +81,9 @@ final class Population {
         marksmenAndAgents(cfg);
         mountedAndTraffic(cfg, stations);
         if (w.city.prison != null) populatePrison();
-        w.dispatch.riotVans = cfg.nature() ? Math.min(3, stations) : 0;
-        w.dispatch.bearcats = cfg.nature() ? Math.min(3, stations) : 0;
-        w.dispatch.policeAir = cfg.nature() && stations > 0 ? 2 : 0;
+        w.dispatch.riotVans = Math.min(3, stations);
+        w.dispatch.bearcats = Math.min(3, stations);
+        w.dispatch.policeAir = stations > 0 ? 2 : 0;
         stationUnits();
         populateWilds(cops > 0);
         w.fleet.stationHelis();
@@ -199,9 +199,8 @@ final class Population {
     /** A marksman at each precinct, and the FBI field office's own agents. */
     private void marksmenAndAgents(final CityConfig cfg) {
         // A marksman at each precinct (since 10.10).
-        if (cfg.nature())
-            for (City.Facility f : w.city.facilities)
-                if (f.kind == City.FACILITY_POLICE && !f.fed) spawnCop(Entity.ROLE_MARKSMAN, f.x + w.rnd.nextFloat() * 20 - 10, f.y + w.rnd.nextFloat() * 20 - 10);
+        for (City.Facility f : w.city.facilities)
+            if (f.kind == City.FACILITY_POLICE && !f.fed) spawnCop(Entity.ROLE_MARKSMAN, f.x + w.rnd.nextFloat() * 20 - 10, f.y + w.rnd.nextFloat() * 20 - 10);
         // ((16.9) The FBI field office's own agents, there from the start, with their cars on the lot (see
         // Fleet.stockStations). More of them on the bigger maps.)
         for (City.Facility f : w.city.facilities) {
@@ -217,7 +216,7 @@ final class Population {
     /** Mounted police out of the main precinct, and traffic officers at the busy junctions. */
     private void mountedAndTraffic(final CityConfig cfg, final int stations) {
         // ((15.0) Mounted police out of the main precinct, and traffic officers at the busy junctions near each one.)
-        if (cfg.nature() && stations > 0) {
+        if (stations > 0) {
             City.Facility hq = null;
             for (City.Facility f : w.city.facilities) if (f.kind == City.FACILITY_POLICE && !f.fed && (hq == null || f.r > hq.r)) hq = f;
             int horses = Math.max(2, Math.min(4, stations + 1));
@@ -270,7 +269,7 @@ final class Population {
             if (f.kind != City.FACILITY_BASE || !f.qrf) continue;
             for (int i = 0; i < QRF_SOLDIERS; i++) {
                 Entity e = spawn(Entity.SOLDIER, f.x + w.rnd.nextFloat() * f.r - f.r / 2, f.y + w.rnd.nextFloat() * f.r - f.r / 2);
-                if (e != null && w.city.cfg.nature()) w.kitOut(e);
+                if (e != null) w.kitOut(e);
                 // (Standing by in the yard, ready: on a post of their own, so nobody else's job takes them.)
                 standBy(e, f, i);
             }
@@ -291,11 +290,11 @@ final class Population {
                 e.grenades += 1;
             }
             if (e.member == 4) applyRole(e, Entity.ROLE_GUNNER);
-            else if (e.member == 2 && cfg.nature()) kitOut(e);
+            else if (e.member == 2) kitOut(e);
             else if (e.member == 3 && snipers > 0) {
                 applyRole(e, Entity.ROLE_SNIPER);
                 snipers--;
-            } else if (e.member == 3 && cfg.nature()) applyRole(e, Entity.ROLE_CORPSMAN);
+            } else if (e.member == 3) applyRole(e, Entity.ROLE_CORPSMAN);
         }
     }
 
@@ -837,17 +836,16 @@ final class Population {
             int tactical = (w.dispatch.swatTeams + w.dispatch.bearcats) * 6;
             for (int k = have; k < tactical; k++) {
                 City.Facility f = pol.get(k / 6 % pol.size());
-                standBy(spawnCop(k % 6 == 5 && w.city.cfg.nature() ? Entity.ROLE_MARKSMAN : Entity.ROLE_SWAT, f.x, f.y), f, k);
+                standBy(spawnCop(k % 6 == 5 ? Entity.ROLE_MARKSMAN : Entity.ROLE_SWAT, f.x, f.y), f, k);
             }
             for (int k = riot; k < w.dispatch.riotVans * 6; k++) {
                 City.Facility f = pol.get((k / 6 + 1) % pol.size());
                 standBy(spawnCop(Entity.ROLE_RIOT, f.x, f.y), f, k + 3);
             }
         }
-        if (w.city.cfg.nature())
-            for (City.Facility b : bases)
-                for (int k = w.fleet.standby(b, Entity.SOLDIER, Entity.ROLE_RECON, 4).size(); k < 4; k++)
-                    standBy(spawnSoldier(Entity.ROLE_RECON, b.x, b.y), b, k);
+        for (City.Facility b : bases)
+            for (int k = w.fleet.standby(b, Entity.SOLDIER, Entity.ROLE_RECON, 4).size(); k < 4; k++)
+                standBy(spawnSoldier(Entity.ROLE_RECON, b.x, b.y), b, k);
     }
 
     /** (12.9) On a post of their own in the station's or base's yard, waiting to be sent. */
@@ -1209,7 +1207,6 @@ final class Population {
         City.Facility base = w.city.mainBase();
         if (base == null) return;
         // ((15.5) The Military Town's great base: a well-stocked armoury, three times the rounds.)
-        if (w.city.cfg.bigGarrison()) base.ammo *= 3;
         switch (base.baseType) {
             case City.BT_AIR: if (w.dispatch.airSorties > 0) w.dispatch.airSorties++; break;
             case City.BT_ARMOUR: if (w.dispatch.tankReserve > 0) w.dispatch.tankReserve++; break;
@@ -1374,7 +1371,6 @@ final class Population {
         int stations = 0;
         for (City.Facility f : w.city.facilities) if (f.kind == City.FACILITY_POLICE) stations++;
         w.rescueTeams = Math.max(1, Math.min(3, 1 + (w.city.w >= 400 ? 1 : 0) + (stations >= 2 ? 1 : 0)));
-        if (!w.city.cfg.wilds()) return;
         if (w.rangerStation != null && rangers) {
             for (int i = 0; i < 2; i++) {
                 Entity r = spawn(Entity.COP, w.rangerStation.doorX + w.rnd.nextFloat() * 20 - 10, w.rangerStation.doorY + w.rnd.nextFloat() * 20 - 10);

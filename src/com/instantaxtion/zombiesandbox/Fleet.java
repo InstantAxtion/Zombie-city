@@ -1428,17 +1428,15 @@ final class Fleet {
         float[] p = armyUnits.baseTruck(base);
         if (p == null) return false;
         int kind = 0;
-        if (city.cfg.nature()) {
-            // An APC into a big fight (or from an armoured base), a Humvee for a fast run a long way out.
-            float far = (float) World.hypot(inc.x - p[0], inc.y - p[1]);
-            // ((14.6) The worst of it gets the IFV; a big pack out on the roads, the gun truck.)
-            kind = inc.zombiesNear >= 18 ? K_IFV : inc.zombiesNear >= 12 && routing.onRoad(inc.x, inc.y) ? K_GUNTRUCK
-                    // ((27.5) A dangerous call: one of the base's few MRAPs, while there's one.)
-                    : inc.zombiesNear >= 8 && base.baseType != City.BT_ARMOUR && armyUnits.mrapFree(base) ? K_MRAP
-                    : inc.zombiesNear >= 10 || (base.baseType == City.BT_ARMOUR && inc.zombiesNear >= 5) ? K_APC
-                    : far > 900 && squad.size() <= HUMVEE_SEATS ? K_HUMVEE : 0;
-            if (forceKind >= 0) kind = forceKind;
-        }
+        // An APC into a big fight (or from an armoured base), a Humvee for a fast run a long way out.
+        float far = (float) World.hypot(inc.x - p[0], inc.y - p[1]);
+        // ((14.6) The worst of it gets the IFV; a big pack out on the roads, the gun truck.)
+        kind = inc.zombiesNear >= 18 ? K_IFV : inc.zombiesNear >= 12 && routing.onRoad(inc.x, inc.y) ? K_GUNTRUCK
+                // ((27.5) A dangerous call: one of the base's few MRAPs, while there's one.)
+                : inc.zombiesNear >= 8 && base.baseType != City.BT_ARMOUR && armyUnits.mrapFree(base) ? K_MRAP
+                : inc.zombiesNear >= 10 || (base.baseType == City.BT_ARMOUR && inc.zombiesNear >= 5) ? K_APC
+                : far > 900 && squad.size() <= HUMVEE_SEATS ? K_HUMVEE : 0;
+        if (forceKind >= 0) kind = forceKind;
         armyUnits.musterTruck(squad, p, inc, kind, forceKind < 0);
         return true;
     }

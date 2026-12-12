@@ -73,7 +73,7 @@ final class Ops {
      */
     void setupBoats() {
         City c = w.city;
-        if (!boats.isEmpty() || c.waterKind == CityConfig.W_NONE || c.waterKind == CityConfig.W_LAKE) return;
+        if (!boats.isEmpty() || c.waterKind == CityConfig.W_NONE) return;
         int W = c.w, H = c.h;
         water = new BitSet(W * H);
         shore = new BitSet(W * H);
@@ -1118,18 +1118,6 @@ final class Ops {
     /** ((27.0) How far a command post sees a pack of the dead to shell, and how long between its fire missions. */
     static final float POST_FIRE = 900, FIRE_EVERY = 60;
 
-    /**
-     * ((27.0) The aid station for one of the wounded: their own side's command post, set up, in reach, and nearer than
-     * the field hospital at (hx, hy) (NaN with none). Null otherwise.
-     */
-    Post aidFor(Entity e, float hx, float hy) {
-        Post p = e.type == Entity.COP ? police : e.type == Entity.SOLDIER ? army : null;
-        if (p == null || !p.up) return null;
-        float d = (float) World.hypot(p.x - e.x, p.y - e.y);
-        if (d > World.HOSPITAL_REACH || w.countZombiesNear(p.x, p.y, 120) > 0) return null;
-        return Float.isNaN(hx) || d < World.hypot(hx - e.x, hy - e.y) ? p : null;
-    }
-
     private Post postOf(Fleet.Vehicle v) {
         for (Post p : posts) if (p.truck == v) return p;
         return v.kind == Fleet.K_ARMY_POST ? army : police;
@@ -1242,27 +1230,6 @@ final class Ops {
         } else if (!send(p, q[0], q[1], false)) return null;
         w.dispatch.say(Dispatch.WHO_POLICE, null, "Police Command: Mobile command post on its way to " + w.city.placeName(q[0], q[1]) + ".", q[0], q[1]);
         return p.truck;
-    }
-
-    /** ((26.0) A command post set up in a saved game, put back. */
-    void restorePost(Post p, float x, float y, float angle, float tentX, float tentY, float hp) {
-        Fleet.Vehicle v = w.fleet.commandPost(x, y, x, y, null, p.army ? Fleet.K_ARMY_POST : Fleet.K_COMMAND);
-        if (v == null) return;
-        City.Facility home = p.home();
-        if (home != null) {
-            float[] g = w.city.nearestDrivable(home.gateX > 0 ? home.gateX : home.x, home.gateY > 0 ? home.gateY : home.y);
-            if (g != null) {
-                v.homeX = g[0];
-                v.homeY = g[1];
-            }
-        }
-        v.angle = angle;
-        v.hp = Math.max(1, Math.min(v.maxHp, hp));
-        v.place = w.city.placeName(x, y);
-        p.truck = v;
-        p.up = true;
-        p.x = tentX;
-        p.y = tentY;
     }
 
     // ------------------------------------------------------------------ special forces

@@ -888,11 +888,6 @@ final class GameView extends View implements Menu.Host {
         toolSetup();
     }
 
-    /** Waits for a city being built (for the tests). */
-    void awaitLoad() throws InterruptedException {
-        if (loader != null) loader.join();
-    }
-
     /** The city is ready: into the game. */
     /** ((17.5) Whether this game's report has been put up at its end already. */
     boolean reportShown;
@@ -1619,7 +1614,6 @@ final class GameView extends View implements Menu.Host {
 
     int moodBase = Synth.TRACK_GAME, moodVariant;
     float moodPlayed;
-
 
     final RectF miniRect = new RectF(), camChip = new RectF();
     android.graphics.Bitmap miniMap;

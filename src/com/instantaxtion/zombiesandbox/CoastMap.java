@@ -116,21 +116,4 @@ final class CoastMap extends CityPart {
         city.openAreas.add(new float[]{cx * T, (y1 - 1.5f) * T, 0});
     }
 
-    void lakeTown(int bx0, int by0, int bx1, int by1, int in) {
-        int lw = (int) ((bx1 - bx0) * 0.36f), lh = (int) ((by1 - by0) * 0.3f);
-        int lx0 = (bx0 + bx1) / 2 - lw / 2 + city.rnd.nextInt(9) - 4, ly0 = (by0 + by1) / 2 - lh / 2 + city.rnd.nextInt(9) - 4;
-        int lx1 = lx0 + lw, ly1 = ly0 + lh;
-        gen.carve(new Street(bx0, ly0 - 3, bx1, ly0, false, true));
-        gen.carve(new Street(bx0, ly1, bx1, ly1 + 3, false, true));
-        gen.carve(new Street(lx0 - 3, by0, lx0, by1, true, true));
-        gen.carve(new Street(lx1, by0, lx1 + 3, by1, true, true));
-        int[] xs = {bx0 + in, lx0 - 3, lx0, lx1, lx1 + 3, bx1 - in}, ys = {by0 + in, ly0 - 3, ly0, ly1, ly1 + 3, by1 - in};
-        for (int j = 0; j < 3; j++)
-            for (int i = 0; i < 3; i++) {
-                if (i == 1 && j == 1) continue;
-                if (xs[i * 2 + 1] - xs[i * 2] < 6 || ys[j * 2 + 1] - ys[j * 2] < 6) continue;
-                gen.split(xs[i * 2], ys[j * 2], xs[i * 2 + 1], ys[j * 2 + 1], 1, -1, -1);
-            }
-        lake(lx0, ly0, lx1, ly1);
-    }
 }

@@ -48,12 +48,8 @@ final class IslandsMap extends CityPart {
             archipelagoLayout(r, j);
             return;
         }
-        if (city.themePark) {
-            parkMap.themeParkLayout(r, j);
-            return;
-        }
         // (Since 10.10 there are two, three or four islands, laid out a few different ways.)
-        int count = city.cfg.nature() ? 2 + new Random(city.cfg.seed * 73L + 9).nextInt(3) : 3;
+        int count = 2 + new Random(city.cfg.seed * 73L + 9).nextInt(3);
         float[][] f;
         if (count == 2) {
             boolean across = r.nextBoolean();
@@ -91,9 +87,9 @@ final class IslandsMap extends CityPart {
      * north-east one by way of the east), and the causeway from the southern one to the mainland.
      */
     void archipelagoLayout(Random r, int j) {
-        int extra = city.cfg.moreIslands() ? 3 + new Random(city.cfg.seed * 73L + 9).nextInt(2) : 2 + new Random(city.cfg.seed * 73L + 9).nextInt(4);
+        int extra = 3 + new Random(city.cfg.seed * 73L + 9).nextInt(2);
         // ((26.1) A longer chain: all five round the big one.)
-        if (city.cfg.distinctIslands()) extra = 5;
+        extra = 5;
         float[][] all = {
                 {0.27f, 0.26f, 0.73f, 0.72f},     // the big island
                 {0.32f, 0.775f, 0.66f, 0.95f},    // south
@@ -284,26 +280,9 @@ final class IslandsMap extends CityPart {
         int cx = gen.mainLine(true, c[0], c[2], (c[0] + c[2]) / 2 - 1, c, null);
         gen.linkRoad(true, cx, city.h - 1, false);
         city.causewayEnd = new float[]{(cx + 1.5f) * T, (city.h - 1.5f) * T};
-        // Islets offshore: rocks with a tree or two, clear of the bridges. (Not since 10.10: people ended up
-        // stranded on them.)
-        for (int k = 0, made = 0; k < 200 && made < 7 && !city.cfg.nature(); k++) {
-            int ix = 8 + sr.nextInt(city.w - 16), iy = 8 + sr.nextInt(city.h - 16), ir = 2 + sr.nextInt(4);
-            boolean clear = true;
-            for (int y = iy - ir - 6; y <= iy + ir + 6 && clear; y++)
-                for (int x = ix - ir - 6; x <= ix + ir + 6 && clear; x++)
-                    if (x < 0 || y < 0 || x >= city.w || y >= city.h || city.tiles[y * city.w + x] != WATER) clear = false;
-            if (!clear) continue;
-            made++;
-            for (int y = iy - ir - 1; y <= iy + ir + 1; y++)
-                for (int x = ix - ir - 1; x <= ix + ir + 1; x++) {
-                    double dd = World.hypot(x - ix, y - iy) + Math.sin(x * 1.3 + y * 0.7) * 0.6;
-                    if (dd <= ir - 0.5) city.tiles[y * city.w + x] = sr.nextFloat() < 0.35f ? TREE : GRASS;
-                    else if (dd <= ir + 0.6) city.tiles[y * city.w + x] = SAND;
-                }
-        }
         // Any land the bridges don't reach (a scrap of coast cut off by a bay) goes back to the sea: nobody
         // should be stranded where they can't walk out.
-        if (city.cfg.nature()) dropStrandedLand();
+        dropStrandedLand();
         // People go down to the beaches.
         for (int i = 0; i < n; i++) {
             int[] q = city.islandRects[i];
@@ -354,6 +333,60 @@ final class IslandsMap extends CityPart {
                 city.tiles[t] = WATER;
                 city.roadDir[t] = 0;
                 city.mainRoad[t] = false;
+            }
+    }
+
+    /**
+     * ((31.5) The Archipelago's tropics (from the Theme Park Island's), once the city is built: palms instead of broadleaf trees near the island's beaches, and umbrellas
+     * and lifeguard towers along the sand.
+     */
+    void tropics() {
+        Random r = new Random(city.cfg.seed * 4111L + 43);
+        int[] dist = new int[city.w * city.h];
+        Arrays.fill(dist, 99);
+        int[] q = new int[city.w * city.h];
+        int qh = 0, qt = 0;
+        for (int i = 0; i < city.w * city.h; i++)
+            if (city.tiles[i] == SAND) {
+                dist[i] = 0;
+                q[qt++] = i;
+            }
+        while (qh < qt) {
+            int i = q[qh++], x = i % city.w, y = i / city.w;
+            if (dist[i] >= 14) continue;
+            for (int k = 0; k < 4; k++) {
+                int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                if (nx < 0 || ny < 0 || nx >= city.w || ny >= city.h) continue;
+                int n = ny * city.w + nx;
+                if (dist[n] <= dist[i] + 1) continue;
+                dist[n] = dist[i] + 1;
+                q[qt++] = n;
+            }
+        }
+        for (int i = 0; i < city.w * city.h; i++) {
+            if (city.tiles[i] != TREE) continue;
+            int x = i % city.w, y = i / city.w;
+            // ((26.1) The Archipelago: palms all over the outer islands, and along the big one's shore.)
+            boolean palm = city.island(x, y) >= 1 || dist[i] < 10;
+            if (palm) city.setTreeKind(i, Country.TK_PALM);
+        }
+        int shoreY = city.h;
+        // Along the island's beaches: umbrellas on the sand near the water, a lifeguard tower now and then.
+        int guard = 0;
+        for (int y = 4; y < shoreY - 4; y++)
+            for (int x = 4; x < city.w - 4; x++) {
+                int i = y * city.w + x;
+                if (city.tiles[i] != SAND || ((x * 5 + y * 3) % 11) != 0) continue;
+                boolean wet = false, busy = false;
+                for (int dy = -3; dy <= 3; dy++)
+                    for (int dx = -3; dx <= 3; dx++) {
+                        byte t = city.tiles[(y + dy) * city.w + x + dx];
+                        if (t == WATER) wet = true;
+                        if (t == ROAD || t == PIER || t == BUILDING || city.bridge[(y + dy) * city.w + x + dx]) busy = true;
+                    }
+                if (!wet || busy || r.nextFloat() < 0.35f) continue;
+                if (++guard % 9 == 0) city.addDecor(D_LIFEGUARD, x * T + 3, y * T + 2, x * T + 13, y * T + 12, 0);
+                else city.addDecor(D_UMBRELLA, x * T + 1, y * T + 1, x * T + 15, y * T + 15, r.nextInt(5));
             }
     }
 }

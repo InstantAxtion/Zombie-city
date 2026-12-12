@@ -1593,7 +1593,7 @@ final class ArmedAI {
                 // came out on top of each other, outside the fence and on the buildings, and a little base's garrison
                 // shoved at each other for them all game.)
                 // ((31.0) Map version 50: always, while they wait for a truck - not a crowd in the yard.)
-                if ((w.alert >= 1 || true) && bx * bx + by * by < base.r * base.r * 2.2f) {
+                if (bx * bx + by * by < base.r * base.r * 2.2f) {
                     float[] slots = parade(base);
                     if (slots.length > 0) {
                         // ((31.0) A place nobody else holds: handed out in turn, they came round again onto places still

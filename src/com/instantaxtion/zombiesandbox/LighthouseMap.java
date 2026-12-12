@@ -67,7 +67,7 @@ final class LighthouseMap extends WaterMap {
         float A = N * 0.03f, f = (float) (Math.PI * 2 / (N * (0.5f + r.nextFloat() * 0.4f))), p = r.nextFloat() * 6.28f;
         // The villages' places along the coast: spread out, the harbour town at the widest.
         // ((29.0) Map version 43: bigger, and one more of them on the bigger maps.)
-        boolean more = city.cfg.moreTown();
+        boolean more = true;
         int nv = more ? Math.max(2, Math.min(6, 2 + N / 250)) : Math.max(2, Math.min(5, 2 + N / 300));
         int VA = Math.max(40, Math.round(N * (more ? 0.12f : 0.1f))), HA = Math.max(64, Math.round(N * (more ? 0.3f : 0.24f)));
         int total = HA + (nv - 1) * VA;

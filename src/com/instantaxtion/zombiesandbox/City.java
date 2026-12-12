@@ -17,8 +17,8 @@ import java.util.Random;
  *
  * <p>((27.3) This file used to hold all of it, 16,000 lines. Now the city is built by {@link CityGenerator} (its
  * generate() a list of named steps) with {@link CityRoads}, {@link CityBlocks}, {@link CityOutskirts} and
- * {@link MilitaryBases}, each special map by a class of its own ({@link IslandsMap}, {@link ThemeParkMap},
- * {@link SpaceCenterMap}, {@link DesertMap}, {@link PrisonMap}, {@link RiverMap}, {@link CoastMap},
+ * {@link MilitaryBases}, each special map by a class of its own ({@link IslandsMap}, {@link DesertMap},
+ * {@link PrisonMap}, {@link CoastMap},
  * {@link AirportMap}), and painted by {@link CityPainter}. What's left here is the map itself - its tiles, buildings,
  * facilities and the rest - and everything the game asks of it while playing: walking and driving fields, line of
  * sight, places and names, junctions and lights, edits, and the map picture's storage. Nothing about how a city comes
@@ -239,14 +239,8 @@ final class City {
     final boolean desert;
     /** ((22.9) Desert City: ground kept green (the oases, the parks, gardens round water); null elsewhere. */
     boolean[] lush;
-    /** ((25.0) Theme Park Island (CityConfig.themePark): everything it changes in building and drawing the map is for it alone. */
-    final boolean themePark;
     /** ((25.0) Theme Park Island: the park inside its ring of streets ({x0, y0, x1, y1} in tiles), and the mainland's shore. */
     int[] parkRect;
-    /** ((26.0) The Space Center (CityConfig.spaceCenter): everything it changes in building and drawing the map is for it alone. */
-    final boolean spaceCenter;
-    /** ((28.0) Highway Crossroads, Canyon Town or Frozen North: the map's own builder and painter (null on every other map). */
-    RegionMap region;
     /** Where the city is: its look and its names. */
     final Country country;
     /** The town's name, the same every time for a given city code. */
@@ -441,9 +435,14 @@ final class City {
     /** ((31.3) Sharp tiles kept at once (about 20 MB); the least lately seen let go past it. */
     static final int MAX_TILES = 40;
 
+    private static CityConfig norm(CityConfig cfg) {
+        cfg.normalize();
+        return cfg;
+    }
+
     City(CityConfig cfg) {
         // The map picture is kept to MAP_PIXELS across, so a big map still fits.
-        this(cfg, Math.min(1f, MAP_PIXELS / (cfg.tiles() * T)));
+        this(norm(cfg), Math.min(1f, MAP_PIXELS / (cfg.tiles() * T)));
     }
 
     /** A city; with a detail below 1 the map bitmap is drawn smaller (for the New Game preview). */
@@ -458,11 +457,9 @@ final class City {
 
     City(CityConfig cfg, float detail) {
         progress(0.03f, "Laying out the streets");
+        cfg.normalize();
         this.cfg = cfg;
         this.desert = cfg.desert();
-        this.themePark = cfg.themePark();
-        this.spaceCenter = cfg.spaceCenter();
-        this.region = RegionMap.of(this);
         this.detail = detail;
         w = h = cfg.tiles();
         rnd = new Random(cfg.seed);
@@ -487,28 +484,22 @@ final class City {
         progress(0.4f, "Putting up the buildings");
         // (10.52) Map version 24: buildings of more shapes than a box.
         gen.shapeLots();
-        if (cfg.driveways()) {
-            // The city as generated, its driveways, and only then the Build tool's edits on top (as they were
-            // made on it), so a city rebuilt from its code comes out the same as the one that was edited.
-            int generated = buildingLots.size();
-            gen.computeSolid();
-            for (int i = 0; i < generated; i++) gen.createBuilding(buildingLots.get(i));
-            roadGen.driveways();
-            if (cfg.servicePads()) lotGen.servicePads();
-            // Again now the drives are in: a lane they made into a bit of paved street carries on as dirt.
-            roadGen.unpaveLaneStubs();
-            roadGen.connectStations();
-            roadGen.tidyRoads();
-            roadGen.mendLanePinches();
-            roadGen.tidyBends();
-            for (int[] e : cfg.edits) applyEdit(e[0], e[1], e[2], false);
-            gen.computeSolid();
-            for (int i = generated; i < buildingLots.size(); i++) gen.createBuilding(buildingLots.get(i));
-        } else {
-            for (int[] e : cfg.edits) applyEdit(e[0], e[1], e[2], false);
-            gen.computeSolid();
-            for (int[] l : buildingLots) gen.createBuilding(l);
-        }
+        // The city as generated, its driveways, and only then the Build tool's edits on top (as they were
+        // made on it), so a city rebuilt from its code comes out the same as the one that was edited.
+        int generated = buildingLots.size();
+        gen.computeSolid();
+        for (int i = 0; i < generated; i++) gen.createBuilding(buildingLots.get(i));
+        roadGen.driveways();
+        lotGen.servicePads();
+        // Again now the drives are in: a lane they made into a bit of paved street carries on as dirt.
+        roadGen.unpaveLaneStubs();
+        roadGen.connectStations();
+        roadGen.tidyRoads();
+        roadGen.mendLanePinches();
+        roadGen.tidyBends();
+        for (int[] e : cfg.edits) applyEdit(e[0], e[1], e[2], false);
+        gen.computeSolid();
+        for (int i = generated; i < buildingLots.size(); i++) gen.createBuilding(buildingLots.get(i));
         // ((15.10) The airport's terminal.)
         if (airport != null)
             for (Building b : buildings)
@@ -517,12 +508,6 @@ final class City {
                     b.variant = -1;
                     b.capacity = 0;
                 }
-        // ((26.0) The Vehicle Assembly Building takes in as many as a mall.)
-        if (spaceCenter)
-            for (Building b : buildings) {
-                Variants.V vv = Variants.get(b.variant);
-                if (vv != null && "Vehicle Assembly Building".equals(vv.name)) b.capacity = 150;
-            }
         // ((15.6) The prison's buildings: the cell blocks lettered, the admin block, nobody sheltering in any of them.)
         if (prison != null) {
             char letter = 'A';
@@ -539,11 +524,6 @@ final class City {
         }
         // (A city built before 10.20 gets its police and rescue helipads too, on open ground as it is,
         // without touching a tile, so it still rebuilds exactly as it was.)
-        if (!cfg.servicePads()) {
-            padsOnly = true;
-            lotGen.servicePads();
-            padsOnly = false;
-        }
         // ((10.63) Map version 25: every map about as populous as the next, whatever its size or kind.)
         gen.balancePopulation(cfg.residentsTarget());
         gen.clearDoorways();
@@ -4177,17 +4157,10 @@ final class City {
     final CityOutskirts landGen = new CityOutskirts(this);
     final MilitaryBases baseGen = new MilitaryBases(this);
     final IslandsMap islandsMap = new IslandsMap(this);
-    final ThemeParkMap parkMap = new ThemeParkMap(this);
-    final SpaceCenterMap spaceMap = new SpaceCenterMap(this);
     final DesertMap desertMap = new DesertMap(this);
     final PrisonMap prisonMap = new PrisonMap(this);
-    final RiverMap riverMap = new RiverMap(this);
     final CoastMap coastMap = new CoastMap(this);
     final AirportMap airportMap = new AirportMap(this);
-    /** ((28.0) Border Town, the Military Airbase and Stadium City: each map's own builder. */
-    final BorderMap borderMap = new BorderMap(this);
-    final AirbaseMap airbaseMap = new AirbaseMap(this);
-    final StadiumMap stadiumMap = new StadiumMap(this);
 
     {
         gen.wire();
@@ -4197,15 +4170,9 @@ final class City {
         landGen.wire();
         baseGen.wire();
         islandsMap.wire();
-        parkMap.wire();
-        spaceMap.wire();
         desertMap.wire();
         prisonMap.wire();
-        riverMap.wire();
         coastMap.wire();
         airportMap.wire();
-        borderMap.wire();
-        airbaseMap.wire();
-        stadiumMap.wire();
     }
 }

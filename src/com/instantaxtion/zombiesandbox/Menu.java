@@ -1639,36 +1639,6 @@ final class Menu {
             if (i == CityConfig.ISLANDS || i == CityConfig.ARCHIPELAGO) {
                 c.drawCircle(ex - u * 1.2f, ey, u * 0.9f, fill);
                 c.drawCircle(ex + u * 1.1f, ey + u * 0.4f, u * 0.65f, fill);
-            } else if (i == CityConfig.THEME_PARK) {
-                // ((25.0) A Ferris wheel on its legs, gondolas round the rim.)
-                stroke.setColor((col & 0x00FFFFFF) | 0xCC000000);
-                stroke.setStrokeWidth(u * 0.22f);
-                c.drawCircle(ex, ey - u * 0.3f, u * 1.15f, stroke);
-                c.drawLine(ex, ey - u * 0.3f, ex - u * 0.8f, ey + u, stroke);
-                c.drawLine(ex, ey - u * 0.3f, ex + u * 0.8f, ey + u, stroke);
-                for (int j = 0; j < 8; j++) {
-                    double a = j * Math.PI / 4;
-                    c.drawCircle(ex + (float) Math.cos(a) * u * 1.15f, ey - u * 0.3f + (float) Math.sin(a) * u * 1.15f, u * 0.28f, fill);
-                }
-                c.drawCircle(ex, ey - u * 0.3f, u * 0.25f, fill);
-            } else if (i == CityConfig.SPACE_CENTER) {
-                // ((26.0) A rocket on its pad: the body and nose, the fins, the flame trench's pad under it.)
-                c.drawRect(ex - u * 0.4f, ey - u * 1.2f, ex + u * 0.4f, ey + u * 0.7f, fill);
-                android.graphics.Path nose = new android.graphics.Path();
-                nose.moveTo(ex - u * 0.4f, ey - u * 1.2f);
-                nose.lineTo(ex, ey - u * 2.1f);
-                nose.lineTo(ex + u * 0.4f, ey - u * 1.2f);
-                nose.close();
-                c.drawPath(nose, fill);
-                android.graphics.Path fins = new android.graphics.Path();
-                fins.moveTo(ex - u * 0.4f, ey);
-                fins.lineTo(ex - u * 1.0f, ey + u * 0.9f);
-                fins.lineTo(ex + u * 1.0f, ey + u * 0.9f);
-                fins.lineTo(ex + u * 0.4f, ey);
-                fins.close();
-                c.drawPath(fins, fill);
-                c.drawRect(ex - u * 1.8f, ey + u * 1.0f, ex + u * 1.8f, ey + u * 1.3f, fill);
-                c.drawRect(ex + u * 1.1f, ey - u * 1.6f, ex + u * 1.5f, ey + u * 1.0f, fill);
             } else if (i == CityConfig.DESERT) {
                 // ((22.9) A sun over a saguaro.)
                 c.drawCircle(ex + u * 1.1f, ey - u * 0.9f, u * 0.75f, fill);
@@ -1677,12 +1647,6 @@ final class Menu {
                 c.drawRect(ex - u * 1.75f, ey - u * 0.9f, ex - u * 1.35f, ey + u * 0.25f, fill);
                 c.drawRect(ex - u * 0.35f, ey - u * 0.5f, ex + u * 0.35f, ey - u * 0.05f, fill);
                 c.drawRect(ex - u * 0.05f, ey - u * 1.1f, ex + u * 0.35f, ey - u * 0.05f, fill);
-            } else if (i == CityConfig.TOWERS) {
-                // ((15.2) Skyscrapers, packed close.)
-                c.drawRect(ex - u * 1.8f, ey - u * 0.9f, ex - u * 1.05f, ey + u, fill);
-                c.drawRect(ex - u * 0.9f, ey - u * 2.1f, ex - u * 0.15f, ey + u, fill);
-                c.drawRect(ex, ey - u * 1.5f, ex + u * 0.7f, ey + u, fill);
-                c.drawRect(ex + u * 0.85f, ey - u * 2.5f, ex + u * 1.75f, ey + u, fill);
             } else {
                 c.drawRect(ex - u * 1.6f, ey - u * 0.4f, ex - u * 0.8f, ey + u, fill);
                 c.drawRect(ex - u * 0.6f, ey - u * 1.4f, ex + u * 0.3f, ey + u, fill);

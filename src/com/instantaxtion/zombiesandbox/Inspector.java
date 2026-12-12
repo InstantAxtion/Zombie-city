@@ -30,7 +30,7 @@ final class Inspector {
 
     /** A civilian with no home of their own (one who turned up after the city was built). */
     boolean homeless(Entity e) {
-        return e.type == Entity.CIVILIAN && e.home == null && e.homeChecked && gv.world.city.cfg.nature();
+        return e.type == Entity.CIVILIAN && e.home == null && e.homeChecked;
     }
 
     /** A card about the person being followed: who they are, what they're doing and what they carry. */

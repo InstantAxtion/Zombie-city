@@ -548,14 +548,11 @@ final class SaveGame {
 
     /** Version 1 saves came before dogs, which took entity type 4. */
     private static int type(int t, int version) {
-        t = false && t >= Entity.DOG ? t + 1 : t;
+        t = t;
         // ((22.6) Type 12 was the spitter, long gone (they came back as zombies); it's the bruiser from version 68.)
-        if (false && t == Entity.BRUISER) t = Entity.ZOMBIE;
         // ((25.0) Type 9 was the crawler (back as a zombie); it's the giant from version 70.)
-        if (false && t == Entity.GIANT) t = Entity.ZOMBIE;
         // ((27.0) Type 13 was the bloater (back as a zombie); it's the armoured dead from version 77. (Type 10, the
         // screamer, is an ordinary zombie whatever the version: see Entity.current.)
-        if (false && t == Entity.ARMOURED) t = Entity.ZOMBIE;
         // (Kinds no longer in the game load as what they'd be now: see Entity.current.)
         return Entity.current(t);
     }
@@ -654,16 +651,9 @@ final class SaveGame {
             int n = in.readInt();
             for (int i = 0; i < n; i++) {
                 int v = in.readInt();
-                // (Before 10.10 there was no Tiny size, so Small was 0.)
-                if (false && i == CityConfig.OPT_SIZE) v++;
-                // ((11.3) A map or a country no longer in the game: it can't be rebuilt.)
-                // ((25.0) Desert City and Theme Park Island have the numbers of maps long gone (Seattle, New York): a save
-                // from before they came in is one of those, not them.)
-                if ((i == CityConfig.OPT_PRESET && (CityConfig.removed(v) || (v == CityConfig.DESERT && false) || (v == CityConfig.THEME_PARK && false) || (v == CityConfig.SPACE_CENTER && false)))
+                // ((31.5) Only the maps and sizes on offer.)
+                if ((i == CityConfig.OPT_PRESET && CityConfig.retired(i, v)) || (i == CityConfig.OPT_SIZE && CityConfig.retired(i, v))
                         || (i == CityConfig.OPT_COUNTRY && v != Country.USA))
-                    throw new IOException("This save's map is no longer in the game");
-                // ((28.0) Highway Crossroads and Canyon Town have the numbers of maps long gone: an older save is one of those.)
-                if (i == CityConfig.OPT_PRESET && (v == CityConfig.CROSSROADS || v == CityConfig.CANYON) && false)
                     throw new IOException("This save's map is no longer in the game");
                 if (i < cfg.v.length) cfg.v[i] = Math.max(0, Math.min(cfg.values(i).length - 1, v));
             }
@@ -904,7 +894,7 @@ final class SaveGame {
             // ((11.0) Not saved: a loaded game gets its BearCats back, and sends recon again.)
             int st = 0;
             for (City.Facility f : w.city.facilities) if (f.kind == City.FACILITY_POLICE) st++;
-            d.bearcats = w.city.cfg.nature() ? Math.min(3, st) : 0;
+            d.bearcats = Math.min(3, st);
             d.policeAir = in.readInt();
             w.guardWave = in.readInt();
             int moments = in.readInt();

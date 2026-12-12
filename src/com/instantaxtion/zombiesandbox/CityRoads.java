@@ -1261,7 +1261,7 @@ final class CityRoads extends CityPart {
         // stop just short of it carry on to meet it (instead of ending in the verge).
         int f0 = before ? at + 8 : at - 4;
         // (Not since 10.29: the slip roads join the streets from town instead.)
-        boolean room = false && f0 >= 0 && f0 + 3 <= len && (before ? lo - (f0 + 3) : f0 - hi) <= 6;
+        boolean room = false;
         for (int k = 0; k < len2 && room; k++)
             for (int a = 0; a < 3; a++) {
                 int x = ew ? k : f0 + a, y = ew ? f0 + a : k;

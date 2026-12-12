@@ -17,7 +17,7 @@ final class Rescue {
 
     /** Someone cut off by the dead out in the wilds (or up a tower), with no help nearby, for the rescue helicopter. */
     void callRescue() {
-        if (!w.city.cfg.wilds() || w.alert < 1) return;
+        if (w.alert < 1) return;
         // (A rescue helicopter on its pad, with its pilot and team: none ready, no rescue.)
         Fleet.Vehicle ready = w.fleet.readyHeli(Fleet.K_RESCUE_HELI, w.city.worldW() / 2, w.city.worldH() / 2);
         if (ready == null) return;

@@ -93,16 +93,8 @@ final class FleetTrains {
             return false;
         }
         float cruise = 110 * World.VEHICLE_SPEED;
-        // ((28.0) Stadium City's light rail stops twice: at Central Station and at Stadium Station, in the order it
-        // comes to them. busPhase counts the stops behind it; everywhere else pad marks the one station passed.)
         float sx = city.stationX;
-        boolean two = city.stadiumMap.stopX >= 0 && sx >= 0;
-        if (two) {
-            float s2 = city.stadiumMap.stopX;
-            boolean centralFirst = sx * dir < s2 * dir;
-            sx = v.busPhase == 0 ? (centralFirst ? sx : s2) : v.busPhase == 1 ? (centralFirst ? s2 : sx) : -1;
-            v.pad = sx < 0;
-        }
+        boolean two = false;
         if (!v.pad && sx >= 0) {
             // Slow down for the station and stop with the train alongside the platform.
             float ahead = (sx + dir * TRAIN_LENGTH / 2 - v.x) * dir;

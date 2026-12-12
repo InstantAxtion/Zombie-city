@@ -309,13 +309,13 @@ final class World {
     static int civiliansFor(CityConfig cfg, City city, int[] force) {
         int n = cfg.civilians(city.totalResidents, city.w);
         // ((30.3) Map version 46: the figure is the civilians themselves, the police and soldiers on top.)
-        return cfg.popLadder() ? Math.max(n / 2, n - force[0] - force[1]) : n;
+        return Math.max(n / 2, n - force[0] - force[1]);
     }
 
     /** Auto's cap: room for everyone who lives there twice over (the dead), and ((22.4) on map version 36, for its people. */
     static int autoCap(City city) {
         int cap = Math.max(2500, city.totalResidents * 2 + 1000);
-        if (city.cfg.popLadder()) cap = Math.max(cap, city.cfg.civilians(city.totalResidents, city.w) * 2 + 1000);
+        cap = Math.max(cap, city.cfg.civilians(city.totalResidents, city.w) * 2 + 1000);
         return cap;
     }
 
@@ -515,7 +515,7 @@ final class World {
         int townShare = satBases > 0 && base != null ? military * 3 / 5 : military;
         int satEach = satBases > 0 ? Math.max(6, (military - (base != null ? townShare : 0)) / satBases) : 0;
         // ((15.5) Not in the Military Town: there the army outnumbers the police many times over.)
-        if (soldiers > 0 && !cfg.bigGarrison()) soldiers = Math.min(soldiers, Math.max(6, townShare));
+        if (soldiers > 0) soldiers = Math.min(soldiers, Math.max(6, townShare));
         return new int[]{cops, soldiers, satEach};
     }
 
@@ -529,7 +529,7 @@ final class World {
         int[] f = forces(cfg, city);
         int cap = maxPopulation > 0 ? maxPopulation : autoCap(city);
         int people = Math.min(civiliansFor(cfg, city, f), Math.max(cap / 2, cap * 4 / 5 - f[0] - f[1]));
-        if (cfg.wilds()) people += city.fireTowers.size();
+        people += city.fireTowers.size();
         int stations = 0, satBases = 0, qrfMen = 0;
         City.Facility base = city.mainBase();
         for (City.Facility x : city.facilities) {
@@ -539,11 +539,11 @@ final class World {
             if (x.kind == City.FACILITY_BASE && x.qrf) qrfMen += Population.QRF_SOLDIERS;
         }
         int cops = f[0];
-        if (cfg.nature()) cops += stations;
+        cops += stations;
         if (city.hwyAxis >= 0) cops += Math.max(4, (city.hwyAxis == 0 ? city.w : city.h) / 50);
         if (city.country.ruralName != null && city.townX0 > 0) cops += city.w > 300 ? 3 : 2;
         // (Two rangers at the station and at each outpost, and one more out in each of their trucks.)
-        if (cfg.wilds() && cops > 0) {
+        if (cops > 0) {
             if (city.rangerStationName != null) cops += 3;
             cops += 3 * city.outpostNames.size();
         }
@@ -565,17 +565,17 @@ final class World {
         int nonSat = 0;
         boolean anyPolice = false;
         for (City.Facility x : city.facilities) {
-            if (x.kind == City.FACILITY_BASE && !x.qrf && cfg.nature() && f[1] > 0) soldiers += 4;
+            if (x.kind == City.FACILITY_BASE && !x.qrf && f[1] > 0) soldiers += 4;
             if (x.kind != City.FACILITY_POLICE) continue;
             anyPolice = true;
             if (x.fed) cops += cfg.v[CityConfig.OPT_SIZE] >= CityConfig.VAST ? 14 : cfg.v[CityConfig.OPT_SIZE] >= CityConfig.COLOSSAL ? 12 : 10;
             if (!x.satellite) nonSat++;
         }
-        if (cfg.nature() && stations > 0) {
+        if (stations > 0) {
             cops += Math.max(2, Math.min(4, stations + 1));
             if (nonSat > 0) cops += 3 + 2 * (nonSat - 1);
         }
-        int swat = anyPolice ? (city.w >= 300 ? 2 : 1) : 0, armour = cfg.nature() ? Math.min(3, stations) : 0;
+        int swat = anyPolice ? (city.w >= 300 ? 2 : 1) : 0, armour = Math.min(3, stations);
         if (stations > 0) cops += (swat + armour) * 6 + armour * 6;
         if (city.prison != null) {
             int[] pr = city.prison;
