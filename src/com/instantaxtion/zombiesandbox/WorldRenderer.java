@@ -313,11 +313,7 @@ final class WorldRenderer {
         // ((27.5) Infection heat or police/army reach, over the streets and roofs.)
         gv.overlays.draw(c, gv.world, vx0, vy0, vx1, vy1);
         // ((19.5) Light, shockwaves, smoke, sparks and debris over it all.)
-        float dark = gv.world.climate.dark();
-        gv.vfx.lightsLater = dark > 0.02f;
         gv.vfx.drawAbove(c, vx0, vy0, vx1, vy1);
-        // ((1.0) Night over the city, and its lights on top of the dark.)
-        if (dark > 0.02f) drawNight(c, vx0, vy0, vx1, vy1, dark);
         drawAircraft(c, vx0, vy0, vx1, vy1);
 
         // (10.46) Infection zones: a dashed hazard ring round each, red while it's held, amber while it waits its turn.
@@ -1453,101 +1449,6 @@ final class WorldRenderer {
     }
 
     /** Gunsmoke drifting off a firefight. */
-    /**
-     * ((1.0) The night: the city dimmed to a deep blue, then its lights added back - the streetlamps, lit windows (fewer
-     * in the small hours), the headlights of anything driving, and the fires and flashes (Visuals' lights) - except where
-     * the power is out.
-     */
-    void drawNight(Canvas c, float vx0, float vy0, float vx1, float vy1, float dark) {
-        World w = gv.world;
-        gv.fill.setColor(alpha(0xFF070B1E, 0.62f * dark));
-        c.drawRect(vx0 - 40, vy0 - 40, vx1 + 40, vy1 + 40, gv.fill);
-        Visuals v = gv.vfx;
-        float zoomedOut = gv.scale < 0.6f ? 0.5f : 1;
-        // Streetlamps.
-        java.util.List<float[]> lamps = w.city.lamps;
-        for (int i = 0, n = lamps.size(); i < n; i++) {
-            float[] l = lamps.get(i);
-            if (l[0] < vx0 - 30 || l[0] > vx1 + 30 || l[1] < vy0 - 30 || l[1] > vy1 + 30) continue;
-            if (!w.utilities.powered(l[0], l[1])) continue;
-            v.glowAt(c, l[0], l[1], 30, Visuals.G_FIRE, 0.42f * dark * zoomedOut);
-            v.glowAt(c, l[0], l[1], 7, Visuals.G_WHITE, 0.55f * dark);
-        }
-        // Lit windows.
-        boolean late = w.climate.smallHours();
-        java.util.List<City.Building> bs = w.city.buildings;
-        for (int i = 0, n = bs.size(); i < n; i++) {
-            City.Building b = bs.get(i);
-            if (b.collapsed || b.x1 < vx0 || b.x0 > vx1 || b.y1 < vy0 || b.y0 > vy1) continue;
-            if (b.kind == City.TOWER || b.kind == City.SPIRE || b.kind == City.KIOSK) continue;
-            float cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
-            if (!w.utilities.powered(cx, cy) || Dynamics.emptyHome(b)) continue;
-            int lit = (b.seed & 7);
-            boolean busy = !b.occupants.isEmpty() || b.kind == City.HOSPITAL || b.kind == City.STATION || b.kind == City.FIRE_STATION;
-            if (late && !busy && lit < 6) continue;
-            if (!late && !busy && lit < 2) continue;
-            float bw = b.x1 - b.x0, bh = b.y1 - b.y0;
-            int k = 1 + Math.min(3, (int) (bw * bh / 900));
-            for (int j = 0; j < k; j++) {
-                int h = b.seed * 31 + j * 977;
-                float fx = 0.2f + ((h >>> 3) & 15) / 25f, fy = 0.2f + ((h >>> 9) & 15) / 25f;
-                v.glowAt(c, b.x0 + bw * fx, b.y0 + bh * fy, Math.min(26, 8 + Math.min(bw, bh) * 0.25f), Visuals.G_FIRE, 0.38f * dark);
-            }
-        }
-        // Headlights, and red tail lights.
-        for (int i = 0, n = gv.dl.vehicles.size(); i < n; i++) {
-            Fleet.Vehicle ve = gv.dl.vehicles.get(i);
-            if (ve.broken || Fleet.airborne(ve) || Math.abs(ve.speed) < 1 && !ve.lightsOn()) continue;
-            if (ve.x < vx0 - 60 || ve.x > vx1 + 60 || ve.y < vy0 - 60 || ve.y > vy1 + 60) continue;
-            float ca = (float) Math.cos(ve.angle), sa = (float) Math.sin(ve.angle);
-            for (int k = 1; k <= 3; k++) v.glowAt(c, ve.x + ca * (10 + k * 11), ve.y + sa * (10 + k * 11), 9 + k * 6, Visuals.G_WHITE, 0.32f * dark);
-            v.glowAt(c, ve.x - ca * 10, ve.y - sa * 10, 8, Visuals.G_RED, 0.5f * dark);
-        }
-        // ((1.0) The candles at the memorials.)
-        for (float[] m : w.dynamics.memorials)
-            if (m[0] > vx0 - 40 && m[0] < vx1 + 40 && m[1] > vy0 - 40 && m[1] < vy1 + 40)
-                v.glowAt(c, m[0], m[1], 22, Visuals.G_FIRE, 0.45f * dark);
-        v.drawLights(c, vx0, vy0, vx1, vy1);
-    }
-
-    private final float[] rainSeed = new float[240];
-    private float lightningFlash;
-
-    /** ((1.0) Over the screen: falling rain, the fog, a lightning flash. */
-    void drawWeather(Canvas c, int width, int height) {
-        Climate cl = gv.world.climate;
-        if (cl.lightning > 0) {
-            lightningFlash = 1;
-            cl.lightning = 0;
-        }
-        if (rainSeed[0] == 0) for (int i = 0; i < rainSeed.length; i++) rainSeed[i] = 0.001f + gv.rnd.nextFloat();
-        float t = gv.world.time;
-        if (cl.fog > 0.01f) {
-            gv.fill.setColor(alpha(0xFF000000 | Visuals.mix(0xFFB4BAC0, 0xFF262B33, cl.dark()), 0.55f * cl.fog));
-            c.drawRect(0, 0, width, height, gv.fill);
-        }
-        if (cl.rain > 0.02f && gv.vfx.quality >= 1) {
-            int n = (int) (rainSeed.length * cl.rain);
-            gv.stroke.setStrokeWidth(Math.max(1, gv.dp * 0.8f));
-            gv.stroke.setColor(alpha(0xFFB8C8DA, 0.28f + 0.1f * cl.rain));
-            float len = gv.dp * 14, slant = gv.dp * 4;
-            for (int i = 0; i < n; i++) {
-                float a = rainSeed[i], b = rainSeed[(i * 7 + 3) % rainSeed.length];
-                float speed = 1.6f + a;
-                float y = ((b + t * speed) % 1f) * (height + len) - len;
-                float x = ((a * 13.7f + t * 0.12f) % 1f) * (width + slant) - slant * 0.5f;
-                c.drawLine(x, y, x - slant, y + len, gv.stroke);
-            }
-            gv.fill.setColor(alpha(0xFF203040, 0.12f * cl.rain));
-            c.drawRect(0, 0, width, height, gv.fill);
-        }
-        if (lightningFlash > 0.01f) {
-            gv.fill.setColor(alpha(0xFFE8EEFF, 0.45f * lightningFlash * lightningFlash));
-            c.drawRect(0, 0, width, height, gv.fill);
-            lightningFlash *= 0.86f;
-        }
-    }
-
     void drawHaze(Canvas c, float vx0, float vy0, float vx1, float vy1) {
         float now = gv.world.time;
         for (int i = 0; i < World.MAXH; i++) {

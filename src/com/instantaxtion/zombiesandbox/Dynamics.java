@@ -318,11 +318,10 @@ final class Dynamics {
         }
     }
 
-    // ---- Afterwards: flowers and candles where the most died; homes nobody comes back to ----
+    // ---- Afterwards: flowers and candles where the most died ----
 
     void died(Entity e) {
         if (e.isZombie()) return;
-        if (e.type == Entity.CIVILIAN && e.home != null) e.home.lostHere++;
         if (deaths == null) {
             gw = Math.max(1, (int) (w.city.worldW() / CELL) + 1);
             deaths = new int[gw * Math.max(1, (int) (w.city.worldH() / CELL) + 1)];
@@ -358,7 +357,7 @@ final class Dynamics {
         }
     }
 
-    /** ((1.0) Kept in the save: where people died, the last stands, the memorials and the homes nobody came back to. */
+    /** ((1.0) Kept in the save: where people died, the last stands and the memorials. */
     void write(java.io.DataOutputStream out) throws java.io.IOException {
         out.writeBoolean(remembered);
         out.writeInt(gw);
@@ -376,9 +375,6 @@ final class Dynamics {
             out.writeFloat(m[1]);
             out.writeFloat(m[2]);
         }
-        java.util.List<City.Building> bs = w.city.buildings;
-        out.writeInt(bs.size());
-        for (int i = 0; i < bs.size(); i++) out.writeShort(Math.min(Short.MAX_VALUE, bs.get(i).lostHere));
     }
 
     void read(java.io.DataInputStream in) throws java.io.IOException {
@@ -392,15 +388,5 @@ final class Dynamics {
         float[][] ms = new float[in.readInt()][];
         for (int i = 0; i < ms.length; i++) ms[i] = new float[]{in.readFloat(), in.readFloat(), in.readFloat()};
         memorials = ms;
-        java.util.List<City.Building> bs = w.city.buildings;
-        for (int i = 0, m = in.readInt(); i < m; i++) {
-            int v = in.readShort();
-            if (i < bs.size()) bs.get(i).lostHere = v;
-        }
-    }
-
-    /** A home where everyone who lived there is gone: no lights at night. */
-    static boolean emptyHome(City.Building b) {
-        return b.residents > 0 && b.lostHere >= b.residents;
     }
 }

@@ -591,7 +591,7 @@ final class Movement {
             if (e.winded) e.want = Math.min(e.want, e.speed * 1.3f);
             if (e.want > e.speed * 1.35f) {
                 if (e.fleeTimer > 0 && e.stamina > 0.3f && e != w.controlled) e.want *= 1.12f;
-                e.stamina -= dt * World.STAMINA_DRAIN * w.climate.tireMul();
+                e.stamina -= dt * World.STAMINA_DRAIN;
                 if (e.stamina < 0.15f) e.winded = true;
             } else {
                 e.stamina = Math.min(1, e.stamina + dt * (e.want < 1 ? 0.12f : 0.07f));

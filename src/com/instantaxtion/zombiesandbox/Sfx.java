@@ -28,11 +28,9 @@ final class Sfx {
             DOOR = 61, MINE_BEEP = 62, TRAIN_HORN = 63, SHUFFLE = 64,
             // ((1.0) The music's turns: a hit of dread as a fight breaks out, a chord of relief when it's over.)
             STING_DREAD = 65, STING_RELIEF = 66,
-            // ((1.0) The weather.)
-            THUNDER = 67,
             // ((1.0) A church bell rung by those holed up inside.)
-            BELL = 68;
-    static final int COUNT = 69;
+            BELL = 67;
+    static final int COUNT = 68;
 
     /** ((19.0) The mixer's groups, each with its own level: the guns, blasts, the voices of the living and the dead,
      * vehicles, everything else in the world, the radio, the menus and stings. */
@@ -42,12 +40,12 @@ final class Sfx {
 
     /** ((19.0) The looping beds of ambience, mixed under everything: each follows what's on the screen. */
     static final int LOOP_CITY = 0, LOOP_WIND = 1, LOOP_BIRDS = 2, LOOP_CROWD = 3, LOOP_WATER = 4, LOOP_TENSION = 5;
-    /** ((1.0) The recorded beds (see Recorded): fire, rain, a helicopter's rotor, traffic, night insects, a boat. */
-    static final int LOOP_FIRE = 6, LOOP_RAIN = 7, LOOP_ROTOR = 8, LOOP_ENGINE = 9, LOOP_NIGHT = 10, LOOP_BOAT = 11;
+    /** ((1.0) The recorded beds (see Recorded): fire, a helicopter's rotor, traffic, a boat. */
+    static final int LOOP_FIRE = 6, LOOP_ROTOR = 7, LOOP_ENGINE = 8, LOOP_BOAT = 9;
     /** The beds made in code come first; the rest are recordings. */
-    static final int SYNTH_LOOPS = 6, LOOPS = 12;
-    static final String[] LOOP_NAMES = {"City", "Wind", "Birds", "Crowd", "Water", "Tension", "Fire", "Rain", "Rotor", "Traffic", "Night", "Boat"};
-    static final int[] LOOP_RES = {0, 0, 0, 0, 0, 0, R.raw.amb_fire, R.raw.amb_rain, R.raw.amb_rotor, R.raw.amb_engine, R.raw.amb_night, R.raw.amb_boat};
+    static final int SYNTH_LOOPS = 6, LOOPS = 10;
+    static final String[] LOOP_NAMES = {"City", "Wind", "Birds", "Crowd", "Water", "Tension", "Fire", "Rotor", "Traffic", "Boat"};
+    static final int[] LOOP_RES = {0, 0, 0, 0, 0, 0, R.raw.amb_fire, R.raw.amb_rotor, R.raw.amb_engine, R.raw.amb_boat};
 
     /** Shortest gap between two plays of the same sound, in seconds, so crowds don't turn into noise. */
     static final float[] MIN_GAP = {0.05f, 0.04f, 0.08f, 0.09f, 0.9f, 1.4f, 0.8f, 0f, 2f, 2f, 2f, 0.1f, 4f, 1.2f, 0.8f,
@@ -179,10 +177,6 @@ final class Sfx {
             MAX_VOICES[id] = 1;
             ECHO[id] = 0;
         }
-        VARIANTS[THUNDER] = 3;
-        PRIORITY[THUNDER] = 7;
-        MAX_VOICES[THUNDER] = 2;
-        ECHO[THUNDER] = 0.5f;
         VARIANTS[BELL] = 2;
         PRIORITY[BELL] = 6;
         MAX_VOICES[BELL] = 2;
@@ -205,7 +199,6 @@ final class Sfx {
         switch (type) {
             case ROAR: return 2.4f;
             case TRAIN_HORN: return 3.4f;
-            case THUNDER: return 99f;
             case BELL: return 3.6f;
             case DOOR: case MINE_BEEP: return 0.55f;
             case SHUFFLE: return 0.8f;
@@ -258,7 +251,7 @@ final class Sfx {
             "SMG", "Carbine", "Marksman rifle", "Reload", "Dry fire", "Ricochet", "Melee", "Launcher", "Climb", "Heartbeat",
             "Cash", "Objective", "Star", "Victory sting", "Defeat sting", "Alert sting", "Error", "Drone",
             "Debris", "Ringing ears", "Squelch", "Army radio", "Tap", "Crowd panic", "Flare", "Razor wire", "Alpha roar",
-            "Door", "Mine armed", "Train horn", "Shuffling dead", "Dread sting", "Relief sting", "Thunder"};
+            "Door", "Mine armed", "Train horn", "Shuffling dead", "Dread sting", "Relief sting", "Church bell"};
 
     /** ((19.0) A sound of the menus and the mission, not of the world: never placed, muffled or echoed. */
     static boolean ui(int id) {

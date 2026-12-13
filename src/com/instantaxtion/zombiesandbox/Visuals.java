@@ -635,13 +635,9 @@ final class Visuals {
             c.drawCircle((f[0] + f[2]) / 2, (f[1] + f[3]) / 2, rr, stroke);
         }
         drawTools(c, vx0, vy0, vx1, vy1);
-        // The light, last: glows over the ground and everyone on it. ((1.0) After dark it waits for the night to be
-        // laid over the city, and comes after it - see WorldRenderer.drawNight.)
-        if (!lightsLater) drawLights(c, vx0, vy0, vx1, vy1);
+        // The light, last: glows over the ground and everyone on it.
+        drawLights(c, vx0, vy0, vx1, vy1);
     }
-
-    /** ((1.0) Set while the night is drawn over the city: the lights go on top of it. */
-    boolean lightsLater;
 
     void drawLights(Canvas c, float vx0, float vy0, float vx1, float vy1) {
         for (int i = 0, n = lights.size(); i < n; i++) {

@@ -45,8 +45,6 @@ final class World {
     final Aftermath aftermathLife = new Aftermath(this);
     final Wilds wilds = new Wilds(this);
     final Effects effects = new Effects(this);
-    /** ((1.0) The time of day and the weather. */
-    final Climate climate = new Climate(this);
     final Utilities utilities = new Utilities(this);
     final Fires fires = new Fires(this);
     final Refuges refuges = new Refuges(this);
@@ -1145,7 +1143,6 @@ final class World {
     /** What happens every second or few: the city's life, the peak head counts, and new pilots joining. */
     private void slowClocks(final float dt) {
         unstick.update(dt);
-        climate.update(dt);
         utilities.update(dt);
         fires.update(dt);
         refuges.update(dt);

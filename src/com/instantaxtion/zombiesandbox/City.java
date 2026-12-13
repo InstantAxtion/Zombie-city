@@ -146,8 +146,6 @@ final class City {
         int capacity;
         /** How many people live here: families in houses, flats in apartment blocks, a flat over some shops. */
         int residents;
-        /** ((1.0) Of those who lived here, how many have died: once all of them, the windows stay dark. */
-        int lostHere;
         final List<Entity> occupants = new ArrayList<Entity>();
         /** Blast damage: a building knocked down to 0 collapses into rubble. */
         float hp, maxHp;

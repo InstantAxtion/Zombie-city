@@ -3,7 +3,7 @@ package com.instantaxtion.zombiesandbox;
 /**
  * ((1.0) Each district's power, phones and water.
  *
- * A district the dead overrun loses its substation and goes dark (its streetlights and windows go out at night); the
+ * A district the dead overrun loses its substation and goes dark; the
  * pumps stop soon after, and the taps run dry. When too many 911 calls come from one place at once, the phone masts
  * there overload and calls stop getting through. Once a district is quiet again, repair crews bring it all back.
  * (The power station itself going down blacks out the whole city - see War.)

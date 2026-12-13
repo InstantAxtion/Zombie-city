@@ -634,8 +634,6 @@ final class GameView extends View implements Menu.Host {
         world.setMaxPopulation(settings.maxPopulation());
         world.gore = settings.gore();
         world.heavy = settings.heavyDestruction();
-        world.climate.cycle = settings.dayNight();
-        world.climate.weatherOn = settings.weather();
         world.populate(cfg);
         follow = null;
         followV = null;
@@ -1655,7 +1653,6 @@ final class GameView extends View implements Menu.Host {
         try {
             // ((19.5) Over the whole screen, in the game: danger, flashes, the colour grade, cinematic bars.)
             if (!menu.isOpen() && hasGame) {
-                worldRenderer.drawWeather(c, getWidth(), getHeight());
                 vfx.drawScreen(c, getWidth(), getHeight(), intensity, hudHidden);
             }
             if (menu.isOpen()) menu.draw(c, getWidth(), getHeight(), dt);

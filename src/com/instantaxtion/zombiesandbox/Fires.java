@@ -5,7 +5,7 @@ import java.util.ArrayList;
 /**
  * ((1.0) Buildings on fire.
  *
- * A blast can set a building alight. The fire grows (rain holds it back), eats the building down until it falls, drives
+ * A blast can set a building alight. The fire grows, eats the building down until it falls, drives
  * out whoever is sheltering inside, and spreads to the buildings close by. Its roar and smoke draw the dead from all
  * round. The fire stations send engines: the crew hoses it down - if the dead let them.
  */
@@ -76,7 +76,6 @@ final class Fires {
             if (shown.length > 0) shown = new float[0][];
             return;
         }
-        float rain = w.climate.rain;
         for (int i = list.size() - 1; i >= 0; i--) {
             Fire f = list.get(i);
             City.Building b = f.b;
@@ -85,7 +84,7 @@ final class Fires {
                 list.remove(i);
                 continue;
             }
-            f.heat += step * (0.018f - rain * 0.04f);
+            f.heat += step * 0.018f;
             if (f.heat > 1) f.heat = 1;
             if (f.heat <= 0) {
                 list.remove(i);
@@ -117,7 +116,7 @@ final class Fires {
                 w.noise(cx, cy, 120 + 180 * f.heat);
             }
             // It spreads.
-            if (f.heat > 0.6f && w.rnd.nextFloat() < 0.025f * step * (1 - rain)) {
+            if (f.heat > 0.6f && w.rnd.nextFloat() < 0.025f * step) {
                 City.Building next = neighbour(b);
                 if (next != null) ignite(next);
             }

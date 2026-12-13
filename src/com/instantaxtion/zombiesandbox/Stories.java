@@ -54,7 +54,7 @@ final class Stories {
     void note(Entity e, String line) {
         Story s = of(e);
         if (s == null) return;
-        String when = w.climate.cycle ? w.climate.timeOfDay() : World.clock((int) w.time);
+        String when = World.clock((int) w.time);
         if (s.lines.size() >= 6) s.lines.remove(1);
         s.lines.add(when + "  " + line);
     }
@@ -79,7 +79,7 @@ final class Stories {
         Story s = map.get(seed);
         if (s == null) return;
         if (s.lines.size() >= 6) s.lines.remove(1);
-        s.lines.add((w.climate.cycle ? w.climate.timeOfDay() : World.clock((int) w.time)) + "  Got back up as one of them");
+        s.lines.add(World.clock((int) w.time) + "  Got back up as one of them");
         s.status = TURNED;
     }
 
