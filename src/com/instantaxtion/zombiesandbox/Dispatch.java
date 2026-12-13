@@ -1342,7 +1342,7 @@ final class Dispatch {
         say(WHO_MILITARY, null, "Military: Air " + heli.number + ", crew and troops are boarding for " + place + ".", x, y);
     }
 
-    private static void release(Entity e) {
+    static void release(Entity e) {
         e.task = T_NONE;
         e.incident = null;
         e.zone = null;

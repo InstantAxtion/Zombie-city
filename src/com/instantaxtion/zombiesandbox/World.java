@@ -55,6 +55,7 @@ final class World {
     final Unrest unrest = new Unrest(this);
     final Hospitals hospitals = new Hospitals(this);
     final Dynamics dynamics = new Dynamics(this);
+    final Bridges bridges = new Bridges(this);
 
     /** ((11.5) The length of (x, y): Math.hypot is careful about overflow we never get near, and many times slower.) */
     static double hypot(double x, double y) {
@@ -1153,6 +1154,7 @@ final class World {
         unrest.update(dt);
         hospitals.update(dt);
         dynamics.update(dt);
+        bridges.update(dt);
         lifeTimer -= dt;
         if (lifeTimer <= 0) {
             lifeTimer = 1;

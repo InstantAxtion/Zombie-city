@@ -404,6 +404,7 @@ final class WorldRenderer {
         drawBarricades(c, vx0, vy0, vx1, vy1);
         drawPickups(c, vx0, vy0, vx1, vy1);
         drawMemorials(c, vx0, vy0, vx1, vy1);
+        drawBlownBridges(c, vx0, vy0, vx1, vy1);
         // Deer and foxes.
         drawAnimals(c, vx0, vy0, vx1, vy1);
         for (int i = 0, n = gv.world.city.buildings.size(); i < n; i++) {
@@ -518,6 +519,33 @@ final class WorldRenderer {
             gv.fill.setColor(0xFFE8C547);
             c.drawRect(b[0] - 6, b[1] - 4, b[0] - 3, b[1] - 1.5f, gv.fill);
             c.drawRect(b[0] + 2, b[1] - 4, b[0] + 5, b[1] - 1.5f, gv.fill);
+        }
+    }
+
+    /** ((1.0) The gap where the army blew a bridge: the river showing through, the broken deck's edges and twisted rebar. */
+    void drawBlownBridges(Canvas c, float vx0, float vy0, float vx1, float vy1) {
+        int[] ts = gv.world.bridges.shownBlown;
+        if (ts.length == 0) return;
+        int cw = gv.world.city.w;
+        float T = City.T;
+        for (int t : ts) {
+            float x = (t % cw) * T, y = (t / cw) * T;
+            if (x + T < vx0 || x > vx1 || y + T < vy0 || y > vy1) continue;
+            gv.fill.setColor(0xFF2C5670);
+            c.drawRect(x, y, x + T, y + T, gv.fill);
+            gv.fill.setColor(0x553E7A96);
+            c.drawRect(x + 2, y + 5 + (t % 3), x + T - 3, y + 6 + (t % 3), gv.fill);
+            // Broken concrete and rebar along the torn edges.
+            gv.fill.setColor(0xFF6E6A62);
+            for (int k = 0; k < 3; k++) {
+                int h = t * 7919 + k * 104729;
+                float px = x + ((h >>> 3) & 15), py = y + ((h >>> 7) & 15);
+                c.drawRect(px - 1.5f, py - 1, px + 1.5f, py + 1.2f, gv.fill);
+            }
+            gv.stroke.setColor(0xFF5A3A28);
+            gv.stroke.setStrokeWidth(0.6f);
+            int h = t * 31337;
+            c.drawLine(x + (h & 15), y, x + ((h >>> 4) & 15), y + 4, gv.stroke);
         }
     }
 
