@@ -595,6 +595,7 @@ final class Exodus {
     }
 
     void gone(Entity e) {
+        w.stories.gotOut(e);
         e.dead = true;
         e.removed = true;
         e.vx = e.vy = 0;

@@ -189,6 +189,7 @@ final class Experience {
     void killMade(Entity e) {
         int before = World.rank(e);
         e.kills++;
+        w.stories.kill(e);
         if (!e.isZombie()) gainXp(e, 10);
         if (!e.isZombie()) w.killsBy[e.type == Entity.COP ? 0 : e.type == Entity.SOLDIER ? 1 : 2]++;
         int after = World.rank(e);

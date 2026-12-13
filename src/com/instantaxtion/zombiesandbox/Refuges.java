@@ -158,6 +158,7 @@ final class Refuges {
         o.y = r.gy;
         if (!w.overwatch.contains(o)) w.overwatch.add(o);
         r.up.add(o);
+        w.stories.note(o, "Fled to the roof of " + r.place + " with the dead behind them");
     }
 
     private boolean taken(City.Building b) {

@@ -104,7 +104,10 @@ final class Fires {
                 for (int k = b.occupants.size() - 1; k >= 0; k--) {
                     if (k >= b.occupants.size()) continue;
                     Entity o = b.occupants.get(k);
-                    if (!o.isZombie()) w.indoors.leaveBuilding(o, b, true);
+                    if (!o.isZombie()) {
+                        w.indoors.leaveBuilding(o, b, true);
+                        w.stories.note(o, "Smoked out of " + f.place + " by the fire");
+                    }
                 }
             }
             // The roar and the smoke: the dead come to it.

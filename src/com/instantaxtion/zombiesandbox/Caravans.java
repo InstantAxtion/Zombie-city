@@ -85,6 +85,11 @@ final class Caravans {
                 w.dispatch.say(Dispatch.WHO_INFO, null, "A caravan of " + (left + 1) + " from " + c.from + " made it to " + c.to.place
                         + (lost > 0 ? ". They lost " + lost + " on the way." : ", every one of them."), c.to.x, c.to.y);
                 w.timeline("A caravan from " + c.from + " reached " + c.to.place, c.to.x, c.to.y);
+                w.stories.note(c.lead, "Led a caravan of " + (left + 1) + " from " + c.from + " to " + c.to.place);
+                for (int k = 0, m = w.entities.size(); k < m; k++) {
+                    Entity o = w.entities.get(k);
+                    if (!o.dead && o.leader == c.lead) w.stories.note(o, "Walked with a caravan from " + c.from + " to " + c.to.place);
+                }
                 end(c);
                 list.remove(i);
                 continue;

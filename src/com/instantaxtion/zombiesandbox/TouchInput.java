@@ -161,6 +161,7 @@ final class TouchInput {
             gv.tactical = false;
             gv.hotOpen = false;
             gv.timeOpen = false;
+            gv.survOpen = false;
             gv.infoOpen = false;
             return controlTouch(ev);
         }
@@ -179,6 +180,16 @@ final class TouchInput {
             else if (ev.getActionMasked() == MotionEvent.ACTION_UP && gv.hotDown) {
                 gv.hotDown = false;
                 gv.hud.hotTap(ev.getX(), ev.getY());
+            }
+            return true;
+        }
+        if (gv.survOpen) {
+            gv.mode = MODE_NONE;
+            if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) gv.survDown = true;
+            else if (ev.getActionMasked() == MotionEvent.ACTION_UP && gv.survDown) {
+                gv.survDown = false;
+                gv.survOpen = false;
+                gv.click();
             }
             return true;
         }

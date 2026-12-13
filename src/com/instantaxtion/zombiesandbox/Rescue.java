@@ -130,6 +130,7 @@ final class Rescue {
             Entity e = w.entities.get(i);
             if (e.dead || e.type != Entity.CIVILIAN || !e.aloft || World.hypot(e.x - v.x, e.y - v.y) > 60) continue;
             e.aloft = false;
+            w.stories.note(e, "Winched off by a rescue helicopter");
             if (e.jobStep >= 0 && w.towerKeeper != null && e.jobStep < w.towerKeeper.length && w.towerKeeper[e.jobStep] == e) w.towerKeeper[e.jobStep] = null;
             e.dead = true;
             e.removed = true;

@@ -409,10 +409,11 @@ final class Hud {
         gv.tactical = false;
     }
 
-    private static final String[] INFO_NAMES = {"Tactical map", "Hot spots", "Timeline", "Radio log", "Stats"};
+    private static final String[] INFO_NAMES = {"Tactical map", "Hot spots", "Timeline", "Radio log", "Stats", "Survivors"};
     private static final String[] INFO_LINES = {"The whole city: where the dead are, calls and help on the way",
             "The busiest fights right now, the worst first", "The outbreak's key moments, newest first",
-            "Every radio message this game", "Counts, the strain, the city's readiness and who bit whom"};
+            "Every radio message this game", "Counts, the strain, the city's readiness and who bit whom",
+            "The people with a story to tell, and how it went for them"};
 
     /** ((31.5) The Info panel: a row for each of the five, tap one to open it. */
     void drawInfo(Canvas c) {
@@ -423,7 +424,9 @@ final class Hud {
         gv.text.setColor(0xFFF2F2F2);
         c.drawText("Info", gv.getWidth() / 2f, 30 * gv.dp, gv.text);
         float w = Math.min(gv.getWidth() - 32 * gv.dp, 460 * gv.dp);
-        float left = (gv.getWidth() - w) / 2, right = left + w, y = 56 * gv.dp, rowH = 58 * gv.dp;
+        float left = (gv.getWidth() - w) / 2, right = left + w, y = 56 * gv.dp;
+        // ((1.0) Six rows now: a little shorter when a phone on its side hasn't the room.)
+        float rowH = Math.min(58 * gv.dp, (gv.getHeight() - 62 * gv.dp) / INFO_NAMES.length);
         for (int i = 0; i < INFO_NAMES.length; i++) {
             RectF r = gv.infoRows[i];
             r.set(left, y, right, y + rowH - 8 * gv.dp);
@@ -432,10 +435,10 @@ final class Hud {
             gv.text.setTextAlign(Paint.Align.LEFT);
             gv.text.setTextSize(14 * gv.dp);
             gv.text.setColor(0xFFF2F2F2);
-            c.drawText(INFO_NAMES[i], r.left + 14 * gv.dp, r.top + 21 * gv.dp, gv.text);
+            c.drawText(INFO_NAMES[i], r.left + 14 * gv.dp, r.top + Math.min(21 * gv.dp, r.height() * 0.42f), gv.text);
             gv.text.setTextSize(11.5f * gv.dp);
             gv.text.setColor(0xFFB8BCC4);
-            c.drawText(fitText(INFO_LINES[i], r.width() - 28 * gv.dp), r.left + 14 * gv.dp, r.top + 38 * gv.dp, gv.text);
+            c.drawText(fitText(INFO_LINES[i], r.width() - 28 * gv.dp), r.left + 14 * gv.dp, r.top + Math.min(38 * gv.dp, r.height() * 0.84f), gv.text);
             y += rowH;
         }
         gv.text.setTextAlign(Paint.Align.CENTER);
@@ -460,6 +463,11 @@ final class Hud {
                 gv.tacTimer = 0;
             } else if (i == 1) openHot();
             else if (i == 2) openTimeline();
+            else if (i == 5) {
+                gv.click();
+                gv.survOpen = true;
+                gv.survDown = false;
+            }
             else {
                 gv.click();
                 gv.menu.open(i == 3 ? Menu.LOG : Menu.STATS);
@@ -543,6 +551,45 @@ final class Hud {
             break;
         }
         gv.hotOpen = false;
+    }
+
+    /** ((1.0) The Survivors page: the most remarkable people of this game, and their stories. Tap to close. */
+    void drawSurvivors(Canvas c) {
+        gv.fill.setColor(0xF0101216);
+        c.drawRect(0, 0, gv.getWidth(), gv.getHeight(), gv.fill);
+        gv.text.setTextAlign(Paint.Align.CENTER);
+        gv.text.setTextSize(16 * gv.dp);
+        gv.text.setColor(0xFFF2F2F2);
+        c.drawText("Survivors", gv.getWidth() / 2f, 30 * gv.dp, gv.text);
+        Stories.Shown[] all = gv.world.stories.top;
+        float left = 16 * gv.dp, right = gv.getWidth() - 16 * gv.dp, y = 50 * gv.dp, lh = 15 * gv.dp;
+        if (all.length == 0) {
+            gv.text.setTextSize(12.5f * gv.dp);
+            gv.text.setColor(0xFFB8BCC4);
+            c.drawText("No stories yet. They come when things happen to people.", gv.getWidth() / 2f, y + 30 * gv.dp, gv.text);
+        }
+        gv.text.setTextAlign(Paint.Align.LEFT);
+        for (int i = 0; i < all.length; i++) {
+            Stories.Shown s = all[i];
+            float h = 26 * gv.dp + s.lines.length * lh + 6 * gv.dp;
+            if (y + h > gv.getHeight() - 8 * gv.dp) break;
+            gv.oval.set(left, y, right, y + h);
+            gv.fill.setColor(0xE0262A30);
+            c.drawRoundRect(gv.oval, 8 * gv.dp, 8 * gv.dp, gv.fill);
+            gv.text.setTextSize(13.5f * gv.dp);
+            gv.text.setColor(0xFFF2F2F2);
+            c.drawText(s.name, left + 10 * gv.dp, y + 19 * gv.dp, gv.text);
+            float nx = left + 10 * gv.dp + gv.text.measureText(s.name) + 10 * gv.dp;
+            gv.text.setTextSize(11.5f * gv.dp);
+            gv.text.setColor(s.status.startsWith("Alive") || s.status.startsWith("Got out") ? 0xFF8CD07A : s.status.startsWith("Turned") ? 0xFFD07A7A : 0xFF9AA4B4);
+            c.drawText(fitText(s.what + " - " + s.status, right - nx - 10 * gv.dp), nx, y + 19 * gv.dp, gv.text);
+            gv.text.setColor(0xFFC8CCD2);
+            gv.text.setTextSize(11.5f * gv.dp);
+            for (int k = 0; k < s.lines.length; k++)
+                c.drawText(fitText(s.lines[k], right - left - 20 * gv.dp), left + 10 * gv.dp, y + 26 * gv.dp + (k + 0.75f) * lh, gv.text);
+            y += h + 6 * gv.dp;
+        }
+        gv.text.setTextAlign(Paint.Align.CENTER);
     }
 
     void openTimeline() {

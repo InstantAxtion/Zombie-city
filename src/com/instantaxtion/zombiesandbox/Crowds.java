@@ -96,6 +96,7 @@ final class Crowds {
                 for (int i = 0; i < members.size(); i++) {
                     Entity e = members.get(i);
                     e.brokeOut = true;
+                    w.stories.note(e, "Broke through the quarantine line at the " + place);
                     e.crowdAt = exit;
                     if (e.infected) bitten++;
                 }

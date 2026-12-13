@@ -515,6 +515,7 @@ final class GameView extends View implements Menu.Host {
                 else if (tactical) tactical = false;
                 else if (hotOpen) hotOpen = false;
                 else if (timeOpen) timeOpen = false;
+                else if (survOpen) survOpen = false;
                 else if (world.controlled != null && code == KeyEvent.KEYCODE_ESCAPE) touchInput.releaseControl();
                 else if (picker >= 0 || clearMenu) {
                     picker = -1;
@@ -1027,6 +1028,11 @@ final class GameView extends View implements Menu.Host {
         }
         if (timeOpen && !menu.isOpen()) {
             timeOpen = false;
+            click();
+            return true;
+        }
+        if (survOpen && !menu.isOpen()) {
+            survOpen = false;
             click();
             return true;
         }
@@ -1651,6 +1657,7 @@ final class GameView extends View implements Menu.Host {
                 else if (tactical) hud.drawTactical(c);
                 else if (hotOpen) hud.drawHot(c);
                 else if (timeOpen) hud.drawTimeline(c);
+                else if (survOpen) hud.drawSurvivors(c);
             }
         } catch (OutOfMemoryError oom) {
             c.restoreToCount(saves);
@@ -1740,7 +1747,9 @@ final class GameView extends View implements Menu.Host {
      */
     boolean infoOpen, infoDown;
     final RectF infoBtn = new RectF(), infoChip = new RectF(), infoClose = new RectF();
-    final RectF[] infoRows = {new RectF(), new RectF(), new RectF(), new RectF(), new RectF()};
+    final RectF[] infoRows = {new RectF(), new RectF(), new RectF(), new RectF(), new RectF(), new RectF()};
+    /** ((1.0) The Survivors page open (see Hud.drawSurvivors). */
+    boolean survOpen, survDown;
 
     // ------------------------------------------------------------------ (13.8) hot spots
 

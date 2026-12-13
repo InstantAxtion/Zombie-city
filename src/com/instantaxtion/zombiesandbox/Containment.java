@@ -120,6 +120,7 @@ final class Containment {
         boolean family = (e.leader != null && !e.leader.dead && e.leader.type == Entity.CIVILIAN) || (w.hashFrame > 0 && e.followerFrame == w.hashFrame);
         if (!family || w.rnd.nextFloat() >= World.HIDE_BITE) return false;
         e.concealed = true;
+        w.stories.note(e, "Was bitten - and their family hid it at the checkpoint");
         w.bitesHidden++;
         return true;
     }
