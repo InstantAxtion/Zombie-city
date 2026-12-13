@@ -226,9 +226,10 @@ final class Combat {
                         if (!friendInLine(e, o, (float) Math.sqrt(d2) + 0.001f)) {
                             best = score;
                             res = o;
-                        } else if (World.TACTICS && score < blockedBest && (o.biteCd > 0 || w.spatial.peopleNear(o.x, o.y, 12))) {
+                        } else if (World.TACTICS && score < blockedBest) {
                             // ((21.2) One of the dead on someone, with them in the way: kept, in case there's nothing
-                            // else, to work round for an angle on it rather than stand and watch.)
+                            // else, to work round for an angle on it rather than stand and watch. ((31.6) Any of them,
+                            // not only one on someone: with a friend in the way they stood and watched it come.))
                             blockedBest = score;
                             blocked = o;
                         }

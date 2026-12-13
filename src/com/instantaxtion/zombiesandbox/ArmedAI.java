@@ -706,6 +706,18 @@ final class ArmedAI {
         topUp(e, dt);
 
         Entity t = e.ammo > 0 || e.reserve > 0 ? w.combat.pickTarget(e, range) : null;
+        // ((31.6) Nothing to shoot, but one of the dead close by - round a corner, behind them, past someone in the way:
+        // they're onto it, turning to it and going for a clear shot, not standing about with a loaded gun.)
+        if (t == null && (e.ammo > 0 || e.reserve > 0) && e != w.controlled && (e.contactCd -= dt) <= 0) {
+            e.contactCd = 0.5f;
+            Entity z = w.spatial.nearest(e, 140, true, false);
+            if (z != null && w.city.insideOf(z.x, z.y) == w.city.insideOf(e.x, e.y)) {
+                e.threatX = z.x;
+                e.threatY = z.y;
+                e.fear = Math.max(e.fear, 6);
+                t = w.combat.pickTarget(e, range);
+            }
+        }
         e.shareCd -= dt;
         if (t != null && t.isZombie()) {
             // Remember where it was, to go and look if it slips out of sight.
@@ -1434,7 +1446,10 @@ final class ArmedAI {
 
     /** Soldiers keep their squad together: up to the leader, and a wedge behind them on the move. True when that was their step. */
     private boolean squadFormation(final Entity e, final boolean soldier, final float dt) {
-        // Soldiers keep their squad together.
+        // Soldiers keep their squad together. ((31.6) Not with one of the dead close by and out of sight: they go for a
+        // clear shot at it (searchStep) - kept in the wedge, the whole squad stood there while it came round the corner.)
+        if (soldier && e.task == Dispatch.T_NONE && e.fear > 0 && (e.ammo > 0 || e.reserve > 0)
+                && World.hypot(e.threatX - e.x, e.threatY - e.y) < 160) return false;
         if (soldier && e.task == Dispatch.T_NONE) {
             if (e.taskTimer <= 0) {
                 e.taskTimer = 2;
