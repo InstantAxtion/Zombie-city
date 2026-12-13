@@ -2,11 +2,24 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "31.6";
-    static final int VERSION_CODE = 316;
+    static final String VERSION = "1.0";
+    static final int VERSION_CODE = 1000;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "1.0  -  Out of beta",
+                    "The city lives: building fires and fire engines, survivors on rooftops waving for a helicopter, crowds at the quarantine line, a TV news van and helicopter, survivor caravans, hospitals that lock down.",
+                    "Big hordes get names. Dogs and pigeons warn of them; car alarms and church bells draw the dead in.",
+                    "Groups under siege plead on the radio, and say goodbye in a last stand. Looters run into the police. Safe zones can fall one after another.",
+                    "Bridges are held against the dead, and the army can blow one in front of a big horde.",
+                    "A serious outbreak puts the whole city on alert: idle police and soldiers head for the fighting.",
+                    "Districts lose power, phones and water; the works depot fixes them. City Hall, the 911 centre and the courthouse matter again.",
+                    "The bitten choose what to do. Crowded safe zones get restless and riot. Unarmed survivors hole up together. The dead wander back to old homes and get tougher as the city turns.",
+                    "Afterwards, memorials where the most died. A Survivors page (Info) follows a few lives.",
+                    "New: Watch button, half speed, bigger top buttons, tip cards for your first games. New art, animation and sounds throughout.",
+                    "Many fixes from the beta. Saves from earlier versions don't load.",
+            },
             {
                     "31.6  -  Smarter units",
                     "Anyone stuck in one spot (police, soldiers, civilians or the dead) now works their way free, and gives up after a while if they can't.",
