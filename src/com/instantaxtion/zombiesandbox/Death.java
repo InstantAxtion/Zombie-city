@@ -139,6 +139,7 @@ final class Death {
         c.radius = e.radius;
         c.body = e.body;
         c.head = e.head;
+        c.skin = e.skin;
         c.zombie = e.isUndead();
         // (For one of the dead, who they were: kept in case it gets up again.)
         c.origin = e.isUndead() ? e.origin : e.type;

@@ -247,6 +247,12 @@ final class EntityRenderer {
             if (bite > 0 && e.isUndead()) c.translate(r * 0.5f * bite, 0);
             float kick = 1 - Math.min(1, (now - e.shotAt) / 0.12f);
             if (kick > 0 && !e.isUndead()) c.translate(-r * 0.2f * kick, 0);
+            // ((1.0) Hit: knocked back a step and twisted round by it.)
+            if (e.hurt > 0) {
+                float h = e.hurt * e.hurt;
+                c.translate(-r * 0.35f * h, 0);
+                c.rotate(((e.nameSeed & 1) == 0 ? 14 : -14) * h);
+            }
             if (spd > 4) {
                 // Walking: a bob in the stride; the dead lurch from side to side.
                 float bob = (float) Math.sin(e.phase * 2);
@@ -453,6 +459,20 @@ final class EntityRenderer {
             else if (gun == Entity.W_SHOTGUN) muzzle = r * 2.5f;
             if (gun == Entity.W_SHOTGUN || gun == Entity.W_HUNTING) gv.stroke.setColor(0xFF5A3A20);
             c.drawLine(r * 0.6f, r * 0.3f, muzzle, r * 0.3f, gv.stroke);
+            // ((1.0) The flash at the end of the barrel as it fires (not through a suppressor): a white-hot core and a
+            // star of flame out of the muzzle, gone in a few hundredths of a second.)
+            float fl = now - e.shotAt;
+            if (fl >= 0 && fl < 0.07f && role != Entity.ROLE_SF) {
+                float s = (1 - fl / 0.07f) * r * (gun == Entity.W_SHOTGUN ? 1.4f : 1f), sw = gv.stroke.getStrokeWidth();
+                gv.stroke.setStrokeWidth(r * 0.22f);
+                gv.stroke.setColor(0xDDFFB040);
+                c.drawLine(muzzle, r * 0.3f, muzzle + s * 1.3f, r * 0.3f, gv.stroke);
+                c.drawLine(muzzle, r * 0.3f, muzzle + s * 0.6f, r * 0.3f - s * 0.55f, gv.stroke);
+                c.drawLine(muzzle, r * 0.3f, muzzle + s * 0.6f, r * 0.3f + s * 0.55f, gv.stroke);
+                gv.fill.setColor(0xFFFFF4D0);
+                c.drawCircle(muzzle + s * 0.2f, r * 0.3f, s * 0.32f, gv.fill);
+                gv.stroke.setStrokeWidth(sw);
+            }
             gv.stroke.setColor(0xFF161616);
             if (gun == Entity.W_SMG) {
                 // The magazine sticking down.
@@ -716,6 +736,16 @@ final class EntityRenderer {
         }
     }
 
+    /** ((1.0) The ways the dead lie, as {left arm, right arm, left leg, right leg}: angles off the body's line (arms from
+     * straight ahead, legs from straight back), the left side's measured the other way. Sprawled, one arm flung up,
+     * curled, reaching. */
+    private static final float[][] POSES = {{1.9f, 1.7f, 0.4f, 0.3f}, {0.5f, 2.5f, 0.15f, 0.6f}, {2.7f, 2.2f, 0.05f, -0.35f}, {0.25f, 1.5f, 0.55f, 0.2f}};
+
+    /**
+     * ((1.0) Someone dead on the ground, drawn as a body rather than a blob: sprawled in one of a few ways (by who they
+     * were), arms and legs out, the blood spreading out from under them and darkening as it dries. They go down over a
+     * third of a second - folding from upright, a little bounce as they land.
+     */
     void drawCorpse(Canvas c, World.Corpse k) {
         float r = k.radius;
         c.save();
@@ -723,14 +753,51 @@ final class EntityRenderer {
         float a = k.angle;
         if (k.rise > 0 && k.rise < 1.8f) a += (float) Math.sin(gv.world.time * 30) * 0.12f;
         c.rotate((float) Math.toDegrees(a));
+        int seed = k.nameSeed & 0x7FFFFFFF;
+        boolean dog = k.riseType == Entity.ZOMBIE_DOG || k.origin == Entity.DOG;
+        // The fall: 0 standing, 1 down.
+        float fall = Math.min(1, k.age / 0.35f), ease = 1 - (1 - fall) * (1 - fall) * (1 - fall);
+        float land = fall < 1 ? 0.82f + 0.18f * ease : 1 + 0.04f * (float) Math.max(0, Math.sin(Math.min(1, (k.age - 0.35f) / 0.2f) * Math.PI));
         if (gv.settings.gore()) {
-            gv.fill.setColor(0x886E0A0A);
-            c.drawCircle(r * 0.2f, 0, r * 1.5f, gv.fill);
+            // The pool: from a few overlapping patches, spreading over the first seconds and drying darker.
+            float grow = Math.min(1, 0.2f + k.age / 7f), dry = Math.min(1, k.age / 40f);
+            int col = dry < 1 ? blend(0xAA7E0C0C, 0x99451010, dry) : 0x99451010;
+            gv.fill.setColor(col);
+            for (int j = 0; j < 4; j++) {
+                int h = seed * 31 + j * 977;
+                float ang = (h & 255) / 255f * 6.283f, off = r * (0.2f + ((h >> 8) & 63) / 63f * 0.6f), rad = r * (0.7f + ((h >> 14) & 63) / 63f * 0.55f) * grow;
+                c.drawCircle(r * 0.1f + (float) Math.cos(ang) * off * grow, (float) Math.sin(ang) * off * grow, rad, gv.fill);
+            }
+        }
+        c.scale(land, land);
+        float up = k.rise > 0 && k.rise < 1.5f ? 1 - k.rise / 1.5f : 0;
+        if (!dog && r * gv.scale > 2.2f) {
+            float[] p = POSES[(seed >>> 5) % POSES.length];
+            boolean flip = ((seed >>> 9) & 1) == 1;
+            int sleeve = City.darken(k.body, 0.68f), legs = City.darken(k.body, 0.42f);
+            int hand = k.zombie ? 0xFF7E9468 : k.skin != 0 ? City.darken(k.skin, 0.85f) : 0xFFB98B6A;
+            // Legs, out from the hips; then arms from the shoulders. Upright, the arms hang straight back down the sides.
+            gv.stroke.setStrokeWidth(r * 0.42f);
+            gv.stroke.setColor(legs);
+            for (int s = -1; s <= 1; s += 2) {
+                float la = (s < 0 ? p[2] : p[3]) * ease * (flip ? -1 : 1), hy = s * r * 0.32f;
+                float ex = -r * 0.7f - (float) Math.cos(la) * r * 1.25f, ey = hy + s * (float) Math.sin(la) * r * 1.25f;
+                c.drawLine(-r * 0.7f, hy, ex, ey, gv.stroke);
+            }
+            gv.stroke.setStrokeWidth(r * 0.32f);
+            for (int s = -1; s <= 1; s += 2) {
+                float la = 2.95f + ((s < 0 ? p[0] : p[1]) - 2.95f) * ease, sy = s * r * 0.5f;
+                if (flip) la = s < 0 ? 2.95f + (p[1] - 2.95f) * ease : 2.95f + (p[0] - 2.95f) * ease;
+                float ex = r * 0.45f + (float) Math.cos(la) * r * 1.05f, ey = sy + s * (float) Math.sin(la) * r * 1.05f;
+                gv.stroke.setColor(sleeve);
+                c.drawLine(r * 0.45f, sy, ex, ey, gv.stroke);
+                gv.fill.setColor(hand);
+                c.drawCircle(ex, ey, r * 0.2f, gv.fill);
+            }
         }
         gv.fill.setColor(City.darken(k.body, 0.75f));
         gv.oval.set(-r * 1.2f, -r * 0.62f, r * 0.95f, r * 0.62f);
         c.drawOval(gv.oval, gv.fill);
-        float up = k.rise > 0 && k.rise < 1.5f ? 1 - k.rise / 1.5f : 0;
         if (up > 0) {
             // Turning: arms lifting off the ground, the head coming up, the colour draining to grey-green.
             gv.stroke.setColor(City.darken(k.body, 0.6f));
@@ -742,13 +809,25 @@ final class EntityRenderer {
             gv.oval.set(-r * 1.2f, -r * 0.62f, r * 0.95f, r * 0.62f);
             c.drawOval(gv.oval, gv.fill);
         }
+        // The head, turned a little to one side.
+        float tilt = dog ? 0 : (((seed >>> 11) & 7) - 3.5f) / 3.5f * r * 0.22f;
         gv.fill.setColor(City.darken(k.head, 0.85f));
-        c.drawCircle(r * (1.3f - 0.5f * up), 0, r * (0.5f + 0.08f * up), gv.fill);
+        c.drawCircle(r * (1.3f - 0.5f * up), tilt * (1 - up), r * (0.5f + 0.08f * up), gv.fill);
         if (k.rise > 0) {
             gv.fill.setColor(alpha(0xFF7CFF3A, 0.25f + 0.2f * (float) Math.sin(gv.world.time * 8)));
             c.drawCircle(0, 0, r * 1.3f, gv.fill);
         }
         c.restore();
+    }
+
+    /** ((1.0) Between two colours, alpha too: t 0 the first, 1 the second. */
+    private static int blend(int x, int y, float t) {
+        int o = 0;
+        for (int sh = 0; sh < 32; sh += 8) {
+            int p = (x >>> sh) & 255, q = (y >>> sh) & 255;
+            o |= ((int) (p + (q - p) * t) & 255) << sh;
+        }
+        return o;
     }
 
     /** What someone is up to, in plain words. */

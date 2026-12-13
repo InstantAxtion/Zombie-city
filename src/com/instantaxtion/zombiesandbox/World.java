@@ -89,6 +89,8 @@ final class World {
     static final class Corpse {
         float x, y, angle, radius, rise, age;
         int body, head, riseType, origin, nameSeed;
+        /** ((1.0) Their skin, for the hands (0: not known, from an older save). */
+        int skin;
         /** Thrown by a blast or a car: sliding (and spinning) to a stop. */
         float vx, vy, spin;
         boolean zombie;
