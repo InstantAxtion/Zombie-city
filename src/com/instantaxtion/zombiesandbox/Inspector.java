@@ -286,6 +286,8 @@ final class Inspector {
                     : "Drifting back to work" + (e.pastLife.name != null ? " at " + e.pastLife.name : "");
             return "Wandering, hungry";
         }
+        if (e.roof != null && e.onTower && e.type == Entity.CIVILIAN) return "Stranded on a roof, waving for help";
+        if (e.crowdAt != null) return e.brokeOut ? "Breaking out of the quarantine" : "In the crowd at the quarantine line";
         String s = doingNow(e);
         // ((11.3) And how they're holding up.) ((12.0) Both, when it's both.)
         boolean hurt = e.hp < e.maxHp * 0.35f;

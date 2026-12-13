@@ -121,6 +121,9 @@ final class Entity {
     /** ((1.0) One of the newly dead: the home (or work) it drifts back to, and for how long it still remembers. */
     transient City.Building pastLife;
     transient float drift;
+    /** ((1.0) In a crowd at the quarantine line: where it's gathering (or, broken through, the way out); see Crowds. */
+    transient float[] crowdAt;
+    transient boolean brokeOut;
     /** ((27.4) The job a system has this unit on, and which system: see Jobs. Null when nobody has. */
     transient Jobs.Job owner;
     transient float roofX, roofY, roofGX, roofGY, roofCd;
