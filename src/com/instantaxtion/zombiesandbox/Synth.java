@@ -107,6 +107,7 @@ final class Synth {
             case Sfx.SHUFFLE: out = shuffle(r); break;
             case Sfx.STING_DREAD: out = dread(r, variant); break;
             case Sfx.STING_RELIEF: out = relief(variant); break;
+            case Sfx.THUNDER: out = thunder(r); break;
             default: out = click(); break;
         }
         if (variant > 0) out = vary(out, 1 + (r.nextFloat() - 0.5f) * (Sfx.gun(id) ? 0.12f : 0.18f));
@@ -781,6 +782,30 @@ final class Synth {
                     * (float) Math.exp(-t * 9);
             float scrape = (w - lp) * (float) Math.exp(-t * 22) * 0.8f;
             o[i] = ring * 0.5f + scrape;
+        }
+        return o;
+    }
+
+    /** ((1.0) Thunder: a crack, then a long, rolling rumble that comes and goes as it dies away. */
+    private static float[] thunder(Random r) {
+        float dur = 4.5f + r.nextFloat() * 1.5f;
+        int n = (int) (dur * RATE);
+        float[] o = new float[n];
+        float lp = 0, lp2 = 0, crack = 0.08f + r.nextFloat() * 0.3f;
+        float[] rolls = new float[6];
+        for (int k = 0; k < rolls.length; k++) rolls[k] = 0.4f + r.nextFloat() * (dur - 1.5f);
+        for (int i = 0; i < n; i++) {
+            float t = i / (float) RATE, w = r.nextFloat() * 2 - 1;
+            lp += (w - lp) * 0.025f;
+            lp2 += (lp - lp2) * 0.08f;
+            float env = Math.min(1, t / 0.05f) * (float) Math.exp(-t * 0.7f);
+            float swell = 0;
+            for (float rt : rolls) {
+                float d = t - rt;
+                if (d > -0.3f && d < 1.2f) swell += (float) Math.exp(-d * d * 6) * 0.7f;
+            }
+            float c = t < crack + 0.25f && t > crack ? (w - lp) * (float) Math.exp(-(t - crack) * 18) * 0.8f : 0;
+            o[i] = lp2 * 14 * env * (0.4f + swell) + c;
         }
         return o;
     }

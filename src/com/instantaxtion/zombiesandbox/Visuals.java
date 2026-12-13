@@ -126,7 +126,7 @@ final class Visuals {
     /** ((1.0) Buildings coming down: {x0, y0, x1, y1, height, seconds since, the city's tallest}. */
     private final ArrayList<float[]> falls = new ArrayList<float[]>();
 
-    private static int mix(int a, int b, float t) {
+    static int mix(int a, int b, float t) {
         t = Math.max(0, Math.min(1, t));
         int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t), g = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t),
                 bl = (int) ((a & 255) * (1 - t) + (b & 255) * t);
@@ -602,7 +602,15 @@ final class Visuals {
             c.drawCircle((f[0] + f[2]) / 2, (f[1] + f[3]) / 2, rr, stroke);
         }
         drawTools(c, vx0, vy0, vx1, vy1);
-        // The light, last: glows over the ground and everyone on it.
+        // The light, last: glows over the ground and everyone on it. ((1.0) After dark it waits for the night to be
+        // laid over the city, and comes after it - see WorldRenderer.drawNight.)
+        if (!lightsLater) drawLights(c, vx0, vy0, vx1, vy1);
+    }
+
+    /** ((1.0) Set while the night is drawn over the city: the lights go on top of it. */
+    boolean lightsLater;
+
+    void drawLights(Canvas c, float vx0, float vy0, float vx1, float vy1) {
         for (int i = 0, n = lights.size(); i < n; i++) {
             float[] l = lights.get(i);
             if (l[8] > 0) continue;
@@ -683,7 +691,7 @@ final class Visuals {
         }
     }
 
-    private void glowAt(Canvas c, float x, float y, float r, int kind, float strength) {
+    void glowAt(Canvas c, float x, float y, float r, int kind, float strength) {
         glowPaint.setAlpha((int) (Math.max(0, Math.min(1, strength)) * 255 * 0.85f));
         dst.set(x - r, y - r, x + r, y + r);
         c.drawBitmap(glow[kind], src, dst, glowPaint);

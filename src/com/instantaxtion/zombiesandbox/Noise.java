@@ -59,6 +59,8 @@ final class Noise {
     }
 
     void noise(float x, float y, float radius) {
+        // ((1.0) Further in the still of the night, less far through the rain: see Climate.)
+        radius *= w.climate.hearMul();
         w.wilds.scareBirds(x, y, radius);
         // (10.32) How loud the fighting has been round here lately, for hordes further off to come to.
         if (w.fightHeat == null) w.fightHeat = new float[heatW() * heatW()];

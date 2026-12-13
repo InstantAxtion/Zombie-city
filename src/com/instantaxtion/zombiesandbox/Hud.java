@@ -1236,10 +1236,10 @@ final class Hud {
                     : gv.world.mopping ? "   Mopping up" : gv.world.outbreak && gv.world.director.phase != Director.CALM ? "   " + Director.PHASES[gv.world.director.phase] : "";
             int secs0 = (int) gv.world.time;
             String line = "People " + (gv.world.humanCount() + gv.world.hiding + gv.world.riding + gv.world.visiting) + "   Zombies " + gv.world.zombieCount()
-                    + phase + "   " + World.clock(secs0);
+                    + phase + "   " + gv.world.climate.label(secs0);
             // (Short of the buttons along the top in landscape.)
             float room = (gv.portrait ? gv.getWidth() - gv.insetR - 10 * gv.dp : gv.topRects[0].left - 8 * gv.dp) - gv.statsRect.left - 24 * gv.dp;
-            String clock = "   " + World.clock(secs0);
+            String clock = "   " + gv.world.climate.label(secs0);
             if (gv.text.measureText(line) > room) line = line.substring(0, line.length() - clock.length());
             if (gv.text.measureText(line) > room && !phase.isEmpty()) line = line.substring(0, line.length() - phase.length());
             float tw = Math.min(gv.text.measureText(line), room);
@@ -1306,7 +1306,7 @@ final class Hud {
             gv.text.setTextSize(11.5f * gv.dp);
             y += lh;
             int secs = (int) gv.world.time;
-            c.drawText(shrinkToFit("Time " + World.clock(secs)
+            c.drawText(shrinkToFit("Time " + World.clock(secs) + "   " + gv.world.climate.label(-1)
                     + (gv.world.recruits + gv.world.refused > 0 ? "   Recruits " + gv.world.recruits : "")
                     + (gv.world.volunteersPolice + gv.world.volunteersArmy > 0 ? "   Volunteers " + (gv.world.volunteersPolice + gv.world.volunteersArmy) : ""), lineRoom),
                     pad + 12 * gv.dp, y, gv.text);

@@ -149,7 +149,8 @@ final class ZombieAI {
         // Senses: they see a long way in front, but only hear or smell what is close behind them. Once they
         // have spotted someone they keep track of them.
         // ((12.1) Balance: a little keener all round, 140 and 55 before.)
-        float sight = w.trait[World.TR_KEEN] ? 210 : w.trait[World.TR_DULL] ? 120 : 165, near = w.trait[World.TR_KEEN] ? 85 : w.trait[World.TR_DULL] ? 45 : 65;
+        // ((1.0) Less far in the dark, the fog and the rain: see Climate.)
+        float sight = (w.trait[World.TR_KEEN] ? 210 : w.trait[World.TR_DULL] ? 120 : 165) * w.climate.sightMul(), near = w.trait[World.TR_KEEN] ? 85 : w.trait[World.TR_DULL] ? 45 : 65;
         Entity t = w.spatial.nearest(z, sight, false, true);
         if (t != null && z.memory <= 0) {
             float ddx = t.x - z.x, ddy = t.y - z.y, d = (float) Math.sqrt(ddx * ddx + ddy * ddy) + 0.001f;

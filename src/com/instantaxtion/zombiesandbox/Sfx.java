@@ -27,8 +27,10 @@ final class Sfx {
             // ((1.0) Doors, a mine arming, a train's horn, a horde's feet.)
             DOOR = 61, MINE_BEEP = 62, TRAIN_HORN = 63, SHUFFLE = 64,
             // ((1.0) The music's turns: a hit of dread as a fight breaks out, a chord of relief when it's over.)
-            STING_DREAD = 65, STING_RELIEF = 66;
-    static final int COUNT = 67;
+            STING_DREAD = 65, STING_RELIEF = 66,
+            // ((1.0) The weather.)
+            THUNDER = 67;
+    static final int COUNT = 68;
 
     /** ((19.0) The mixer's groups, each with its own level: the guns, blasts, the voices of the living and the dead,
      * vehicles, everything else in the world, the radio, the menus and stings. */
@@ -54,7 +56,7 @@ final class Sfx {
             // (19.0)
             0.08f, 0.1f, 0.12f, 1f, 1f, 1f, 0.15f, 1f, 0.4f, 3f, 0.3f, 0.5f, 0.04f, 2f, 0.5f, 0.6f, 3f,
             // (1.0)
-            0.35f, 0.25f, 5f, 1.6f, 20f, 20f};
+            0.35f, 0.25f, 5f, 1.6f, 20f, 20f, 3f};
     /** Background sounds that get on the nerves when they loop; these fade and space out with repetition. */
     static final boolean[] REPEATS = new boolean[COUNT];
 
@@ -175,6 +177,10 @@ final class Sfx {
             MAX_VOICES[id] = 1;
             ECHO[id] = 0;
         }
+        VARIANTS[THUNDER] = 3;
+        PRIORITY[THUNDER] = 7;
+        MAX_VOICES[THUNDER] = 2;
+        ECHO[THUNDER] = 0.5f;
         VARIANTS[BUZZ] = 1;
         MAX_VOICES[BUZZ] = 1;
         REPEATS[BUZZ] = true;
@@ -193,6 +199,7 @@ final class Sfx {
         switch (type) {
             case ROAR: return 2.4f;
             case TRAIN_HORN: return 3.4f;
+            case THUNDER: return 99f;
             case DOOR: case MINE_BEEP: return 0.55f;
             case SHUFFLE: return 0.8f;
             case WIRE: return 0.7f;
@@ -244,7 +251,7 @@ final class Sfx {
             "SMG", "Carbine", "Marksman rifle", "Reload", "Dry fire", "Ricochet", "Melee", "Launcher", "Climb", "Heartbeat",
             "Cash", "Objective", "Star", "Victory sting", "Defeat sting", "Alert sting", "Error", "Drone",
             "Debris", "Ringing ears", "Squelch", "Army radio", "Tap", "Crowd panic", "Flare", "Razor wire", "Alpha roar",
-            "Door", "Mine armed", "Train horn", "Shuffling dead", "Dread sting", "Relief sting"};
+            "Door", "Mine armed", "Train horn", "Shuffling dead", "Dread sting", "Relief sting", "Thunder"};
 
     /** ((19.0) A sound of the menus and the mission, not of the world: never placed, muffled or echoed. */
     static boolean ui(int id) {

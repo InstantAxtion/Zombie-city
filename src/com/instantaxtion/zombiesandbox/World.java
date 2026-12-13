@@ -45,6 +45,9 @@ final class World {
     final Aftermath aftermathLife = new Aftermath(this);
     final Wilds wilds = new Wilds(this);
     final Effects effects = new Effects(this);
+    /** ((1.0) The time of day and the weather. */
+    final Climate climate = new Climate(this);
+    final Utilities utilities = new Utilities(this);
 
     /** ((11.5) The length of (x, y): Math.hypot is careful about overflow we never get near, and many times slower.) */
     static double hypot(double x, double y) {
@@ -1129,6 +1132,8 @@ final class World {
     /** What happens every second or few: the city's life, the peak head counts, and new pilots joining. */
     private void slowClocks(final float dt) {
         unstick.update(dt);
+        climate.update(dt);
+        utilities.update(dt);
         lifeTimer -= dt;
         if (lifeTimer <= 0) {
             lifeTimer = 1;

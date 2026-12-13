@@ -689,14 +689,29 @@ final class Dispatch {
         return inc;
     }
 
+    /** ((1.0) What a frightened caller makes of it. */
+    static final String[] GARBLED = {
+            "There's a riot at %s! People are attacking people!",
+            "I think somebody's been shot at %s - he's getting back up?",
+            "Some kind of drug thing at %s, they're all out of their minds!",
+            "It's a gang, at %s - a gang biting people!",
+            "...can't - %s - they're coming in - hello? Hello?",
+            "A man's eating - at %s, I swear to God, I'm not drunk!"};
+
     /** A civilian who saw a zombie calls 911. */
     void call(Entity caller, Entity zombie) {
         calls++;
         if (calls == 1) w.timeline("First 911 call, from " + city.placeName(caller.x, caller.y), caller.x, caller.y);
         caller.phoneTimer = 3f;
         w.emit(Sfx.PHONE, caller.x, caller.y);
+        // ((1.0) The masts where it's coming from overloaded: most calls never get through.)
+        w.utilities.called(caller.x, caller.y);
+        if (!w.utilities.phones(caller.x, caller.y) && rnd.nextFloat() < 0.8f) return;
         // With the call centre overrun, most calls just ring out.
         int count = Math.max(1, w.countZombiesNear(zombie.x, zombie.y, 90));
+        // ((1.0) Callers in a panic get it wrong: too many, too few, a "riot", a "shooting".)
+        boolean garbled = rnd.nextFloat() < 0.22f;
+        if (garbled) count = rnd.nextBoolean() ? count * 2 + rnd.nextInt(4) : Math.max(1, count / 2);
         for (int i = 0; i < incidents.size(); i++) {
             Incident inc = incidents.get(i);
             float dx = inc.x - zombie.x, dy = inc.y - zombie.y;
@@ -715,6 +730,7 @@ final class Dispatch {
         String[] calls = CALLS;
         String line = calls[rnd.nextInt(calls.length)];
         String text = line.contains("%d") ? String.format(java.util.Locale.US, line, count, inc.place) : String.format(java.util.Locale.US, line, inc.place);
+        if (garbled && rnd.nextBoolean()) text = GARBLED[rnd.nextInt(GARBLED.length)].replace("%s", inc.place);
         say(WHO_911, null, "\"" + text + "\"", inc.x, inc.y);
         if (w.counts[Entity.COP] == 0 && w.counts[Entity.SOLDIER] == 0) {
             if (!policeBackup(inc)) say(WHO_POLICE, null, "Dispatch: No units available for " + inc.place + ".", inc.x, inc.y);

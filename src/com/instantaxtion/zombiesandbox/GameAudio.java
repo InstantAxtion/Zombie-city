@@ -235,8 +235,6 @@ final class GameAudio {
         gv.sound.setLoop(Sfx.LOOP_BOAT, boat * 0.4f, boatPan, 0.5f * (1 - boat));
         gv.sound.setLoop(Sfx.LOOP_ENGINE, Math.max(engine * 0.45f, traffic), enginePan, engine > 0 ? 0.3f * (1 - engine) : 0.55f);
         gv.sound.setLoop(Sfx.LOOP_FIRE, gv.vfx.fireLoud * 0.5f * (1 - zoomOut * 0.5f), gv.vfx.firePan, 0.25f * zoomOut);
-        gv.sound.setLoop(Sfx.LOOP_RAIN, 0, 0, 0);
-        gv.sound.setLoop(Sfx.LOOP_NIGHT, 0, 0, 0);
         int trees = 0, water = 0, samples = 0;
         City city = gv.world.city;
         for (int gy = 0; gy < 5; gy++)
@@ -252,7 +250,12 @@ final class GameAudio {
         float wTrees = samples == 0 ? 0 : trees / (float) samples, wWater = samples == 0 ? 0 : water / (float) samples;
         gv.sound.setLoop(Sfx.LOOP_CITY, 0.10f + Math.min(0.25f, cars * 0.03f) + 0.08f * zoomOut, 0, 0.35f * zoomOut);
         gv.sound.setLoop(Sfx.LOOP_WIND, 0.04f + 0.18f * zoomOut, 0, 0.2f);
-        gv.sound.setLoop(Sfx.LOOP_BIRDS, wTrees * calm * (1 - zoomOut) * 0.35f, 0, 0);
+        // ((1.0) Day and night, and the weather: the birds go quiet after dark, the crickets come in, and the rain
+        // falls over everything.)
+        float dark = gv.world.climate.dark();
+        gv.sound.setLoop(Sfx.LOOP_BIRDS, wTrees * calm * (1 - zoomOut) * 0.35f * (1 - dark) * (1 - gv.world.climate.rain * 0.8f), 0, 0);
+        gv.sound.setLoop(Sfx.LOOP_NIGHT, dark * calm * (0.12f + wTrees * 0.3f) * (1 - zoomOut * 0.5f) * (1 - gv.world.climate.rain * 0.7f), 0, 0.15f);
+        gv.sound.setLoop(Sfx.LOOP_RAIN, gv.world.climate.rain * 0.45f, 0, 0.1f + 0.2f * zoomOut);
         gv.sound.setLoop(Sfx.LOOP_CROWD, Math.min(0.35f, people * 0.006f) * (1 - zoomOut * 0.6f), 0, 0.2f);
         if (fleeing >= 8 && gv.rnd.nextFloat() < 0.15f) gv.sound.play(Sfx.PANIC, Math.min(0.5f, fleeing * 0.02f), (gv.rnd.nextFloat() - 0.5f) * 0.6f, 0.2f);
         gv.sound.setLoop(Sfx.LOOP_WATER, wWater * 0.5f, 0, 0.1f);

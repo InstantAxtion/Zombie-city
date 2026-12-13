@@ -49,6 +49,14 @@ final class DailyLife {
             e.work = e.job == Entity.J_WORKER ? pickWorkplace(e) : e.job == Entity.J_SHOPKEEPER ? pickShop(e) : nearestOfKind(e, City.SCHOOL);
             if (e.work == null) e.job = Entity.J_ERRANDS;
         }
+        // ((1.0) The small hours: home to bed, those who have one.)
+        if (w.climate.smallHours() && home != null && !home.collapsed && e.errand != home && e.work != home) {
+            e.errand = home;
+            e.errandTimer = 0;
+        }
+        // ((1.0) The taps dry at home: out to work (and its water) rather than back to a dry house.)
+        if (home != null && e.errand == home && e.work != null && e.work != home && !e.work.collapsed && !w.climate.smallHours()
+                && !w.utilities.water(home.doorX, home.doorY)) e.errand = e.work;
         if (chatting(e, dt)) return true;
         e.errandTimer -= dt;
         if (e.errand == null && e.errandTimer <= 0 && outing(e, dt, home)) return true;
