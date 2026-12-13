@@ -22,6 +22,10 @@ import static com.instantaxtion.zombiesandbox.GameView.*;
  * badges in the tool bar and on the cards.
  */
 final class EntityRenderer {
+    // ((1.0) Made once, not for every beach-goer and horse in every frame.)
+    private static final int[] TOWELS = {0xFFE0505A, 0xFF3A8AD8, 0xFFF0C040, 0xFF40B080, 0xFFE07AB0},
+            COATS = {0xFF6B4226, 0xFF8A4F2A, 0xFF2E2420, 0xFFB8B0A6};
+
     final GameView gv;
 
     EntityRenderer(GameView gv) {
@@ -174,7 +178,7 @@ final class EntityRenderer {
     void drawEntity(Canvas c, Entity e, boolean healthBar) {
         if (e.type == Entity.CIVILIAN && gv.world.onTowel(e)) {
             // ((11.1) A beach towel on the sand, and now and then a parasol.)
-            int[] towels = {0xFFE0505A, 0xFF3A8AD8, 0xFFF0C040, 0xFF40B080, 0xFFE07AB0};
+            int[] towels = TOWELS;
             float tx = e.spot[0], ty = e.spot[1];
             gv.fill.setColor(towels[e.nameSeed % towels.length & 0x7FFFFFFF]);
             c.drawRect(tx - 3.5f, ty - 6.5f, tx + 3.5f, ty + 6.5f, gv.fill);
@@ -750,7 +754,7 @@ final class EntityRenderer {
     /** What someone is up to, in plain words. */
     /** (15.0) A police horse, seen from above: body, neck and head out in front, legs going, a tail swishing. */
     void drawHorse(Canvas c, Entity e) {
-        int[] coats = {0xFF6B4226, 0xFF8A4F2A, 0xFF2E2420, 0xFFB8B0A6};
+        int[] coats = COATS;
         int coat = coats[(e.nameSeed & 0x7FFFFFFF) % coats.length];
         float r = e.radius, spd = (float) Math.sqrt(e.vx * e.vx + e.vy * e.vy);
         float gait = spd > 3 ? (float) Math.sin(e.phase * 1.4f) : 0;

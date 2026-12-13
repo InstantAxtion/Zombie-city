@@ -151,7 +151,8 @@ final class WorldRenderer {
                     if (!gv.chunks.containsKey(key) && gv.chunkPending.add(key))
                         gv.chunkJobs.addLast(new Object[]{city, key, cx * CHUNK, cy * CHUNK, (float) res, gv.chunkVersion});
                 }
-        gv.chunksOnScreen = new java.util.HashSet<Long>(gv.chunksWanted);
+        // ((1.0) A new copy for the worker thread only when the chunks in view change, not every frame.)
+        if (!gv.chunksWanted.equals(gv.chunksOnScreen)) gv.chunksOnScreen = new java.util.HashSet<Long>(gv.chunksWanted);
         // Forget the ones furthest from view when there are too many.
         // (The finest close-ups are big: fewer of those are kept.)
         // ((22.6) Twelve of the finest, not eighteen: each is several megabytes.)
@@ -1828,7 +1829,7 @@ final class WorldRenderer {
     void drawDanger(Canvas c, float vx0, float vy0, float vx1, float vy1) {
         int gw = (int) (gv.world.city.worldW() / DANGER_CELL) + 1, gh = (int) (gv.world.city.worldH() / DANGER_CELL) + 1;
         if (gv.dangerGrid == null || gv.dangerGrid.length != gw * gh) gv.dangerGrid = new int[gw * gh];
-        gv.dangerTimer -= 1 / 60f;
+        gv.dangerTimer -= gv.frameDt;
         if (gv.dangerTimer <= 0) {
             gv.dangerTimer = 0.3f;
             java.util.Arrays.fill(gv.dangerGrid, 0);

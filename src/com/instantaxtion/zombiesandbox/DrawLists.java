@@ -34,7 +34,17 @@ final class DrawLists {
         to.addAll(from);
     }
 
+    private World takenFrom;
+    private int takenAt;
+
     void take(World w) {
+        // ((1.0) Only when a step has run since the last copy: on a 120 Hz screen four frames in five drew between the
+        // same two steps and copied twenty-five lists (tens of thousands of people) for nothing. Something the player
+        // adds between steps shows from the next step, a thirtieth of a second on.)
+        if (w == takenFrom && w.lodFrame == takenAt && !w.listsTouched) return;
+        takenFrom = w;
+        takenAt = w.lodFrame;
+        w.listsTouched = false;
         copy(entities, w.entities);
         copy(overwatch, w.overwatch);
         copy(vehicles, w.fleet.vehicles);

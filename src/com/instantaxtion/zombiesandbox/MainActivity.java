@@ -36,6 +36,11 @@ public class MainActivity extends Activity {
             getWindow().setAttributes(lp);
         }
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
+        // ((1.0) Sixty frames a second at most: the city moves thirty times a second, so a 120 Hz screen only redrew
+        // the same people twice over, and ran the battery down doing it.)
+        WindowManager.LayoutParams rate = getWindow().getAttributes();
+        rate.preferredRefreshRate = 60f;
+        getWindow().setAttributes(rate);
         game = new GameView(this);
         if (Build.VERSION.SDK_INT >= 28) game.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override

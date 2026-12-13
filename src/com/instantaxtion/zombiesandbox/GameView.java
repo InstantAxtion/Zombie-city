@@ -2038,6 +2038,7 @@ final class GameView extends View implements Menu.Host {
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
         lastTouchMs = android.os.SystemClock.uptimeMillis();
+        if (world != null) world.listsTouched = true;
         // ((22.6) A touch that goes wrong is ignored rather than closing the game.)
         try {
             return touchInput.touch(ev);

@@ -209,6 +209,8 @@ final class World {
      */
     float[] sortedX = new float[512], sortedY = new float[512], sortedR = new float[512];
     int lodFrame;
+    /** ((1.0) Something done to the city from the screen since the drawing last copied its lists (see DrawLists.take). */
+    boolean listsTouched;
     /** Counts up each time the grid is rebuilt; a leader marked with the current one has someone following. */
     int hashFrame;
 
@@ -1000,7 +1002,10 @@ final class World {
             // fights nobody was watching went differently - fewer bitten, fewer killed - than the same fights on screen.
             // There are few enough of them that it costs next to nothing. (Police and soldiers only get the lighter
             // treatment a long way from any of the dead, and civilians' makes no difference: both are kept.)
-            if (!LOD || e.isZombie() || (LOD_FULL & 2) != 0 && e.type == Entity.CIVILIAN) {
+            // ((1.0) All but those with none of the living for forty tiles, off screen and not after anything: no fight can
+            // happen there, and in a late game with tens of thousands of the dead they were most of each step.)
+            boolean farDead = e.isZombie() && e.charge <= 0 && e.noiseTimer <= 0 && e != controlled && lodHDist(e) > 40 && !onScreen(e);
+            if (!LOD || e.isZombie() && !farDead || (LOD_FULL & 2) != 0 && e.type == Entity.CIVILIAN) {
                 think(e, dt);
                 if (!e.dead && e.lodStep > 0) movement.move(e, dt);
                 continue;

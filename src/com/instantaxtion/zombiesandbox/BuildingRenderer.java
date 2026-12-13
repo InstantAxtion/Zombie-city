@@ -407,7 +407,8 @@ final class BuildingRenderer {
             float ex = x0 + u * w + (((hsh >>> 4) & 15) - 7.5f) * 1.6f, ey = y0 + v * h + (((hsh >>> 12) & 15) - 7.5f) * 1.6f;
             c.drawLine(x0 + u * w, y0 + v * h, Math.max(x0, Math.min(x1, ex)), Math.max(y0, Math.min(y1, ey)), gv.stroke);
         }
-        if (dmg > 0.6f && gv.rnd.nextFloat() < 0.15f) {
+        // ((1.0) By the time passed, not per frame: a faster screen made more smoke.)
+        if (dmg > 0.6f && gv.rnd.nextFloat() < 9f * gv.frameDt) {
             // Still smouldering.
             gv.smoke(x0 + gv.rnd.nextFloat() * w, y0 + gv.rnd.nextFloat() * h);
         }
