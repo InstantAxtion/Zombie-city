@@ -25,8 +25,10 @@ final class Sfx {
             // ((21.0) Razor wire, and an alpha's roar.)
             WIRE = 59, ROAR = 60,
             // ((1.0) Doors, a mine arming, a train's horn, a horde's feet.)
-            DOOR = 61, MINE_BEEP = 62, TRAIN_HORN = 63, SHUFFLE = 64;
-    static final int COUNT = 65;
+            DOOR = 61, MINE_BEEP = 62, TRAIN_HORN = 63, SHUFFLE = 64,
+            // ((1.0) The music's turns: a hit of dread as a fight breaks out, a chord of relief when it's over.)
+            STING_DREAD = 65, STING_RELIEF = 66;
+    static final int COUNT = 67;
 
     /** ((19.0) The mixer's groups, each with its own level: the guns, blasts, the voices of the living and the dead,
      * vehicles, everything else in the world, the radio, the menus and stings. */
@@ -52,7 +54,7 @@ final class Sfx {
             // (19.0)
             0.08f, 0.1f, 0.12f, 1f, 1f, 1f, 0.15f, 1f, 0.4f, 3f, 0.3f, 0.5f, 0.04f, 2f, 0.5f, 0.6f, 3f,
             // (1.0)
-            0.35f, 0.25f, 5f, 1.6f};
+            0.35f, 0.25f, 5f, 1.6f, 20f, 20f};
     /** Background sounds that get on the nerves when they loop; these fade and space out with repetition. */
     static final boolean[] REPEATS = new boolean[COUNT];
 
@@ -167,6 +169,12 @@ final class Sfx {
         PRIORITY[SHUFFLE] = 1;
         MAX_VOICES[SHUFFLE] = 2;
         REPEATS[SHUFFLE] = true;
+        for (int id : new int[] {STING_DREAD, STING_RELIEF}) {
+            VARIANTS[id] = 2;
+            PRIORITY[id] = 8;
+            MAX_VOICES[id] = 1;
+            ECHO[id] = 0;
+        }
         VARIANTS[BUZZ] = 1;
         MAX_VOICES[BUZZ] = 1;
         REPEATS[BUZZ] = true;
@@ -177,7 +185,7 @@ final class Sfx {
         for (int id : new int[] {BITE, GROAN, GROAN_DEEP, SCREAM, SHRIEK, SPIT, BARK, PANIC, ROAR, SHUFFLE}) BUS[id] = BUS_VOICES;
         for (int id : new int[] {SIREN, AMB_SIREN, ROTOR, ENGINE, JET, HORN, BUZZ, TRAIN_HORN}) BUS[id] = BUS_VEHICLES;
         for (int id : new int[] {RADIO, PHONE, SQUELCH, MIL_RADIO}) BUS[id] = BUS_RADIO;
-        for (int id : new int[] {CLICK, CASH, CHIME, STAR, STING_WIN, STING_LOSE, STING_ALERT, ERROR, TAP, WHINE}) BUS[id] = BUS_UI;
+        for (int id : new int[] {CLICK, CASH, CHIME, STAR, STING_WIN, STING_LOSE, STING_ALERT, ERROR, TAP, WHINE, STING_DREAD, STING_RELIEF}) BUS[id] = BUS_UI;
     }
 
     /** ((13.4) Moved here from the view.) How far a sound carries, compared with the usual (most of a screen). */
@@ -236,7 +244,7 @@ final class Sfx {
             "SMG", "Carbine", "Marksman rifle", "Reload", "Dry fire", "Ricochet", "Melee", "Launcher", "Climb", "Heartbeat",
             "Cash", "Objective", "Star", "Victory sting", "Defeat sting", "Alert sting", "Error", "Drone",
             "Debris", "Ringing ears", "Squelch", "Army radio", "Tap", "Crowd panic", "Flare", "Razor wire", "Alpha roar",
-            "Door", "Mine armed", "Train horn", "Shuffling dead"};
+            "Door", "Mine armed", "Train horn", "Shuffling dead", "Dread sting", "Relief sting"};
 
     /** ((19.0) A sound of the menus and the mission, not of the world: never placed, muffled or echoed. */
     static boolean ui(int id) {

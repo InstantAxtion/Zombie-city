@@ -105,6 +105,8 @@ final class Synth {
             case Sfx.MINE_BEEP: out = beeps(new float[]{2350, 2350, 3100}, 0.045f, 0.07f); break;
             case Sfx.TRAIN_HORN: out = trainHorn(); break;
             case Sfx.SHUFFLE: out = shuffle(r); break;
+            case Sfx.STING_DREAD: out = dread(r, variant); break;
+            case Sfx.STING_RELIEF: out = relief(variant); break;
             default: out = click(); break;
         }
         if (variant > 0) out = vary(out, 1 + (r.nextFloat() - 0.5f) * (Sfx.gun(id) ? 0.12f : 0.18f));
@@ -780,6 +782,47 @@ final class Synth {
             float scrape = (w - lp) * (float) Math.exp(-t * 22) * 0.8f;
             o[i] = ring * 0.5f + scrape;
         }
+        return o;
+    }
+
+    /** ((1.0) The fight breaks out: a low drum hit and a swelling, dissonant brass cluster that falls away. */
+    private static float[] dread(Random r, int variant) {
+        float dur = 2.6f;
+        int n = (int) (dur * RATE);
+        float[] pad = new float[n];
+        int root = variant == 0 ? 38 : 36;
+        // Root, a minor second and a tritone over it: wrong, on purpose.
+        int[] cl = {root, root + 1, root + 6, root + 12};
+        for (int k = 0; k < cl.length; k++) addPadNote(pad, midi(cl[k]), 0.05f + k * 0.04f, 1.2f, 0.35f, 1.1f, 0.12f);
+        float[] o = new float[n];
+        float lp = 0;
+        for (int i = 0; i < n; i++) {
+            float t = i / (float) RATE, w = r.nextFloat() * 2 - 1;
+            lp += (w - lp) * 0.04f;
+            // The drum: a pitch-dropping boom and a slap of skin.
+            float boom = (float) Math.sin(TAU * (48 + 40 * (float) Math.exp(-t * 18)) * t) * (float) Math.exp(-t * 3.2f);
+            float skin = lp * 4 * (float) Math.exp(-t * 14);
+            // A second, softer hit half a second on.
+            float t2 = t - 0.55f;
+            float boom2 = t2 > 0 ? (float) Math.sin(TAU * (44 + 30 * (float) Math.exp(-t2 * 18)) * t2) * (float) Math.exp(-t2 * 4f) * 0.6f : 0;
+            o[i] = (float) Math.tanh((boom + boom2) * 0.9f + skin * 0.4f + pad[i] * 1.6f);
+        }
+        return o;
+    }
+
+    /** ((1.0) The fight's over: a warm, open chord, slowly in and slowly out. */
+    private static float[] relief(int variant) {
+        float dur = 3.2f;
+        int n = (int) (dur * RATE);
+        float[] pad = new float[n], lead = new float[n];
+        int root = variant == 0 ? 50 : 53;
+        int[] cl = {root - 12, root, root + 7, root + 14, root + 16};
+        for (int k = 0; k < cl.length; k++) addPadNote(pad, midi(cl[k]), k * 0.06f, 1.6f, 0.6f, 1.3f, 0.07f);
+        addPluck(lead, midi(root + 19), 0.5f, 1.2f, 0.06f);
+        addPluck(lead, midi(root + 24), 0.9f, 1.4f, 0.05f);
+        echo(lead, 0.3f, 0.3f);
+        float[] o = new float[n];
+        for (int i = 0; i < n; i++) o[i] = (float) Math.tanh((pad[i] + lead[i]) * 1.4f);
         return o;
     }
 

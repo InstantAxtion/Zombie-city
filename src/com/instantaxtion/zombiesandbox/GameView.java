@@ -1708,6 +1708,8 @@ final class GameView extends View implements Menu.Host {
     // ------------------------------------------------------------------ music, minimap
 
     int mood = Synth.TRACK_GAME, lastShots;
+    /** ((1.0) When the music last marked a turn of the fight (see GameAudio.updateMood). */
+    float stingAt = -999;
     float moodTimer, moodHold;
     /** (14.4) How tense things are now, 0 to 1 (see updateMood), and the time to the next heartbeat under the music. */
     float intensity;

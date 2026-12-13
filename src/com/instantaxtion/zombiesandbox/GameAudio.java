@@ -74,6 +74,17 @@ final class GameAudio {
             return;
         }
         if (gv.moodHold > 0 && want != Synth.TRACK_ACTION) return;
+        // ((1.0) The turn marked: dread as a fight breaks out, relief when the city goes quiet after one; not again
+        // within a minute (a new game's clock starts again from nothing).)
+        if (gv.world.time - gv.stingAt > 60 || gv.world.time < gv.stingAt) {
+            if (want == Synth.TRACK_ACTION) {
+                gv.sound.play(Sfx.STING_DREAD, 0.55f, 0);
+                gv.stingAt = gv.world.time;
+            } else if (want == Synth.TRACK_CALM && gv.moodBase == Synth.TRACK_ACTION) {
+                gv.sound.play(Sfx.STING_RELIEF, 0.45f, 0);
+                gv.stingAt = gv.world.time;
+            }
+        }
         gv.moodBase = want;
         gv.moodVariant = gv.rnd.nextInt(3);
         gv.moodPlayed = 0;
