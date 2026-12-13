@@ -173,7 +173,9 @@ final class GameView extends View implements Menu.Host {
     static final int BTN_PAUSE = 0, BTN_SPEED = 1, BTN_BRUSH = 2, BTN_CLEAR = 3, BTN_MENU = 4, BTN_TOP = 5;
     /** ((21.4) The 3D / bird's-eye button went to Settings, View.) */
     static final int TOP_BUTTONS = 6;
-    static final int[] SPEEDS = {1, 2, 4, 8};
+    /** ((1.0) Half speed too, for watching a fight closely.) */
+    static final float[] SPEEDS = {0.5f, 1, 2, 4, 8};
+    static final String[] SPEED_NAMES = {"\u00BDx", "1x", "2x", "4x", "8x"};
     static final int[] BRUSHES = {1, 10, 25, 50};
     static final int[] SHOP_AWNINGS = {0xFFD83A3A, 0xFF2E7D4F, 0xFF2E5FB0, 0xFFE8A21C, 0xFF8A2E6B};
     // ((1.0) The military in sand, not olive: two greens side by side (soldiers and the dead) were hard to tell apart for
@@ -269,7 +271,7 @@ final class GameView extends View implements Menu.Host {
     float camX, camY, scale = 2f;
     boolean running, simPaused;
     long lastFrame;
-    int speedIdx, brushIdx;
+    int speedIdx = 1, brushIdx;
     /** (11.3) Frames that failed to draw (and were skipped). */
     int drawErrors;
     int tool = TOOL_PAN;
@@ -355,7 +357,13 @@ final class GameView extends View implements Menu.Host {
     /** A vehicle the camera is following (tap one), with its card. */
     Fleet.Vehicle followV;
     boolean wasControlling;
-    float hintTime = 14f;
+    float hintTime = 0;
+    /** ((1.0) Three tip cards for a new player, one after another; a tap moves on to the next. */
+    static final String[] TIPS = {
+            "Pick a unit or tool below, then tap the city to place it.  Drag to look around, pinch to zoom.",
+            "Tap anyone or any vehicle to follow it and see what it's doing.  Info (top) has the map, hot spots and stories.",
+            "Pause, slow it down or speed it up with the buttons at the top.  It's your sandbox: nothing to win, nothing to lose."};
+    static final float TIP_SECONDS = 9;
 
     // Layout.
     final RectF[] toolRects = new RectF[TOOL_NAMES.length];
@@ -468,7 +476,7 @@ final class GameView extends View implements Menu.Host {
             case KeyEvent.KEYCODE_2:
             case KeyEvent.KEYCODE_3:
             case KeyEvent.KEYCODE_4:
-                speedIdx = Math.min(SPEEDS.length - 1, code - KeyEvent.KEYCODE_1);
+                speedIdx = Math.min(SPEEDS.length - 1, code - KeyEvent.KEYCODE_1 + 1);
                 click();
                 return true;
             case KeyEvent.KEYCODE_EQUALS:
@@ -965,9 +973,9 @@ final class GameView extends View implements Menu.Host {
         hasGame = true;
         selection.clear();
         simPaused = false;
-        speedIdx = 0;
+        speedIdx = 1;
         tool = TOOL_PAN;
-        hintTime = 14f;
+        hintTime = settings.tipsDue() ? TIP_SECONDS * TIPS.length : 0;
         lastMessageCount = 0;
         menu.screen = Menu.NONE;
         toolSetup();
@@ -1156,8 +1164,8 @@ final class GameView extends View implements Menu.Host {
                 x += bw + gap;
             }
         }
-        // ((1.0) 40 tall, not 32: easier to hit.)
-        float th = 40 * dp, tgap = (portrait ? 4 : 5) * dp, tw, tx;
+        // ((1.0) 48 tall, not 32: a thumb's width, easy to hit.)
+        float th = 48 * dp, tgap = (portrait ? 4 : 5) * dp, tw, tx;
         int nb = TOP_BUTTONS;
         if (portrait) {
             tw = (uw - 16 * dp - tgap * (nb - 1)) / nb;
@@ -1359,7 +1367,7 @@ final class GameView extends View implements Menu.Host {
     /** ((27.3) From frame.) Steps the simulation for the time gone by (at the chosen speed), in steps short enough to be stable and few enough to keep the frame rate up. */
     void stepSimulation(boolean inGame, boolean simulate) {
         if (simulate) {
-            int speed = inGame ? SPEEDS[speedIdx] : 1;
+            float speed = inGame ? SPEEDS[speedIdx] : 1;
             float total = simAcc;
             simAcc = 0;
             // (10.50) Faster speeds take longer steps rather than only more of them: on a phone the extra steps
@@ -2058,6 +2066,8 @@ final class GameView extends View implements Menu.Host {
     public boolean onTouchEvent(MotionEvent ev) {
         lastTouchMs = android.os.SystemClock.uptimeMillis();
         if (world != null) world.listsTouched = true;
+        // ((1.0) A tap moves the tip cards on to the next.)
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN && hintTime > 0 && !menu.isOpen()) hintTime = (float) Math.floor((hintTime - 0.001f) / TIP_SECONDS) * TIP_SECONDS;
         // ((22.6) A touch that goes wrong is ignored rather than closing the game.)
         try {
             return touchInput.touch(ev);

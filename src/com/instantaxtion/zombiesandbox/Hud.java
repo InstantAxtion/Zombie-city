@@ -1252,7 +1252,7 @@ final class Hud {
         gv.text.setTextSize(12.5f * gv.dp);
         drawStatsPanel(c, lh, d, rows);
         // Top buttons.
-        String[] top = {"", SPEEDS[gv.speedIdx] + "x", "Brush " + BRUSHES[gv.brushIdx], "Clear", "Menu", "Kills"};
+        String[] top = {"", SPEED_NAMES[gv.speedIdx], "Brush " + BRUSHES[gv.brushIdx], "Clear", "Menu", "Kills"};
         gv.text.setTextSize((gv.portrait ? 11 : 12) * gv.dp);
         gv.text.setTextAlign(Paint.Align.CENTER);
         drawTopButtons(c, top);
@@ -1544,8 +1544,8 @@ final class Hud {
         } else if (gv.inspectB != null && gv.tool == TOOL_PAN && !gv.clearMenu) {
             gv.inspector.drawBuildingInspect(c, gv.inspectB);
         } else if (gv.hintTime > 0 && gv.picker < 0 && gv.headlines.isEmpty()) {
-            drawBanner(c, "Pick a unit or tool below, then tap the city.  Use Move to drag around, pinch to zoom.",
-                    w / 2f, infoY);
+            int tip = Math.max(0, Math.min(TIPS.length - 1, TIPS.length - 1 - (int) ((gv.hintTime - 0.001f) / TIP_SECONDS)));
+            drawBanner(c, (tip + 1) + "/" + TIPS.length + "   " + TIPS[tip], w / 2f, infoY);
         } else if (gv.simPaused) {
             drawBanner(c, "PAUSED", w / 2f, infoY);
         }

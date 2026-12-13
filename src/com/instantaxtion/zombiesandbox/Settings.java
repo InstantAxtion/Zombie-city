@@ -40,6 +40,14 @@ final class Settings implements OptionSet {
     private static final int[] SHOWN = {0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 13, 24, 28, 29, 14, 27, 22, 20, 21, 6};
 
     private final SharedPreferences prefs;
+
+    /** ((1.0) The three tip cards: shown on a player's first few games, then not again. */
+    boolean tipsDue() {
+        int n = prefs.getInt("tipGames", 0);
+        if (n >= 3) return false;
+        prefs.edit().putInt("tipGames", n + 1).apply();
+        return true;
+    }
     private final int[] v = DEFAULTS.clone();
 
     Settings(Context context) {
