@@ -749,34 +749,73 @@ final class VehicleRenderer {
         c.restore();
     }
 
+    /**
+     * ((1.0) The train, redrawn: turned to its heading (it only ran east-west before), the locomotive with a lit
+     * windscreen, its pantograph and roof gear; carriages with a pale roof, vents along it, and the row of windows down
+     * each side showing (an inner rect painted over them before), gaps and couplings between.
+     */
     void drawTrain(Canvas c, Fleet.Vehicle v) {
-        float dir = (float) Math.cos(v.angle);
+        c.save();
+        c.translate(v.x, v.y);
+        c.rotate((float) Math.toDegrees(v.angle));
         for (int k = 0; k < 4; k++) {
-            float front = v.x - dir * k * 34, back = front - dir * 32;
-            float x0 = Math.min(front, back), x1 = Math.max(front, back);
-            gv.fill.setColor(0x55000000);
-            c.drawRect(x0 + 2, v.y - 6, x1 + 2, v.y + 9, gv.fill);
+            float front = -k * 34, back = front - 32;
             boolean loco = k == 0;
-            gv.fill.setColor(loco ? 0xFFB8302A : 0xFF3A5A8A);
-            gv.oval.set(x0, v.y - 7, x1, v.y + 7);
-            c.drawRoundRect(gv.oval, 3, 3, gv.fill);
-            gv.fill.setColor(loco ? 0xFF8E2420 : 0xFF2E4A72);
-            c.drawRect(x0 + 1, v.y - 7, x1 - 1, v.y - 5.5f, gv.fill);
+            gv.fill.setColor(0x55000000);
+            c.drawRect(back + 2, -6, front + 2, 9, gv.fill);
+            if (k > 0) {
+                // The coupling to the car in front.
+                gv.fill.setColor(0xFF2A2A2A);
+                c.drawRect(front - 0.5f, -1.2f, front + 2.5f, 1.2f, gv.fill);
+            }
+            int body = loco ? 0xFFB8302A : 0xFF3A5A8A;
+            gv.fill.setColor(body);
+            gv.oval.set(back, -7, front, 7);
+            c.drawRoundRect(gv.oval, loco ? 4 : 2.5f, loco ? 4 : 2.5f, gv.fill);
             if (loco) {
-                // Cab windows at the front.
-                gv.fill.setColor(0xFF1E2A33);
-                float cab = front - dir * 6;
-                c.drawRect(Math.min(front, cab) + 0.5f, v.y - 5, Math.max(front, cab) - 0.5f, v.y + 5, gv.fill);
+                // The nose sloping down to the windscreen, the windscreen lit, the headlights.
+                gv.fill.setColor(0xFF8E2420);
+                c.drawRect(back + 2, -5.5f, front - 7, 5.5f, gv.fill);
+                gv.fill.setColor(0xFF9FC4D8);
+                gv.oval.set(front - 6.5f, -5.2f, front - 3.2f, 5.2f);
+                c.drawRoundRect(gv.oval, 1.2f, 1.2f, gv.fill);
+                gv.fill.setColor(0x66FFFFFF);
+                c.drawRect(front - 6.2f, -4.6f, front - 5.4f, 4.6f, gv.fill);
+                gv.fill.setColor(0xFFF2D25A);
+                c.drawRect(front - 2.6f, -6.2f, front - 0.6f, 6.2f, gv.fill);
                 gv.fill.setColor(0xFFFFF4C0);
-                c.drawCircle(front - dir * 0.5f, v.y - 4, 0.9f, gv.fill);
-                c.drawCircle(front - dir * 0.5f, v.y + 4, 0.9f, gv.fill);
+                c.drawCircle(front - 0.6f, -4, 0.9f, gv.fill);
+                c.drawCircle(front - 0.6f, 4, 0.9f, gv.fill);
+                // Roof gear: the pantograph folded down, two boxes of equipment.
+                gv.stroke.setColor(0xFF2A2A2A);
+                gv.stroke.setStrokeWidth(0.6f);
+                float px = back + 13;
+                c.drawLine(px - 4, -3, px + 4, 0, gv.stroke);
+                c.drawLine(px - 4, 3, px + 4, 0, gv.stroke);
+                c.drawLine(px + 4, -3.5f, px + 4, 3.5f, gv.stroke);
+                gv.fill.setColor(0xFF6A6E72);
+                c.drawRect(back + 3, -3, back + 8, 3, gv.fill);
+                c.drawRect(back + 18, -2.5f, back + 23, 2.5f, gv.fill);
             } else {
+                // Windows down both sides, then the roof between them.
                 gv.fill.setColor(0xFFCFE0EE);
-                for (float x = x0 + 3; x < x1 - 3; x += 5) c.drawRect(x, v.y - 5.5f, x + 3, v.y + 5.5f, gv.fill);
-                gv.fill.setColor(0xFF3A5A8A);
-                c.drawRect(x0 + 2, v.y - 4.5f, x1 - 2, v.y + 4.5f, gv.fill);
+                for (float x = back + 3; x < front - 5; x += 5) {
+                    c.drawRect(x, -6.3f, x + 3.4f, -4.4f, gv.fill);
+                    c.drawRect(x, 4.4f, x + 3.4f, 6.3f, gv.fill);
+                }
+                gv.fill.setColor(0xFFC8CCD0);
+                gv.oval.set(back + 1.5f, -4.2f, front - 1.5f, 4.2f);
+                c.drawRoundRect(gv.oval, 1.5f, 1.5f, gv.fill);
+                gv.fill.setColor(0xFF9EA4AA);
+                c.drawRect(back + 1.5f, -0.4f, front - 1.5f, 0.4f, gv.fill);
+                for (float x = back + 6; x < front - 4; x += 10) c.drawRect(x, -2, x + 3, 2, gv.fill);
+                // The doors, a darker band at either end.
+                gv.fill.setColor(City.darken(body, 0.7f));
+                c.drawRect(back + 0.5f, -7, back + 2, 7, gv.fill);
+                c.drawRect(front - 2, -7, front - 0.5f, 7, gv.fill);
             }
         }
+        c.restore();
     }
 
     /** A strike jet high overhead: its shadow far below, swept wings and a contrail (drawn as smoke). */
@@ -837,15 +876,35 @@ final class VehicleRenderer {
         c.save();
         c.translate(v.x, v.y);
         c.rotate((float) Math.toDegrees(v.angle));
+        // ((1.0) Afterburners glowing behind it, flickering.)
+        float fl = 0.75f + 0.25f * (float) Math.sin(gv.world.time * 41 + v.x);
+        gv.fill.setColor(alpha(0xFFFF7A2A, 0.45f * fl));
+        c.drawCircle(-19.5f, -1.6f, 3.2f * fl, gv.fill);
+        c.drawCircle(-19.5f, 1.6f, 3.2f * fl, gv.fill);
         gv.fill.setColor(0xFF6E7680);
         drawJetShape(c, 1f);
+        // ((1.0) Panel lines, a darker spine, the canopy with a glint, and the two nozzles white-hot.)
+        gv.fill.setColor(0xFF5C646E);
+        c.drawRect(-14, -1.1f, 8, 1.1f, gv.fill);
+        gv.fill.setColor(0xFF7E8690);
+        c.drawRect(-5, -9, -4, 9, gv.fill);
         gv.fill.setColor(0xFF2E3A48);
-        c.drawRect(6, -1.2f, 11, 1.2f, gv.fill);
+        gv.oval.set(5, -1.5f, 12, 1.5f);
+        c.drawOval(gv.oval, gv.fill);
+        gv.fill.setColor(0x88CFE6F5);
+        c.drawRect(8.5f, -0.9f, 10, -0.3f, gv.fill);
+        gv.fill.setColor(0xFFFFE6A8);
+        c.drawCircle(-18, -1.6f, 1.1f, gv.fill);
+        c.drawCircle(-18, 1.6f, 1.1f, gv.fill);
         c.restore();
     }
 
+    /** ((1.0) Kept and reused: a new Path for every jet and boat, every frame, was garbage for the collector. */
+    private final android.graphics.Path jetPath = new android.graphics.Path(), hullPath = new android.graphics.Path(), sailPath = new android.graphics.Path();
+
     void drawJetShape(Canvas c, float s) {
-        android.graphics.Path p = new android.graphics.Path();
+        android.graphics.Path p = jetPath;
+        p.reset();
         p.moveTo(16 * s, 0);
         p.lineTo(2 * s, -3 * s);
         p.lineTo(-4 * s, -14 * s);
@@ -867,37 +926,68 @@ final class VehicleRenderer {
     }
 
     /** A tank: tracks, hull and a turret that turns on its own. */
+    /**
+     * ((1.0) The tank, redrawn: tracks with their links rolling and a drive sprocket at the back, the hull with its
+     * engine deck grille and toolboxes; the turret with a mantlet round the gun, a stowage basket behind, the commander's
+     * hatch and a muzzle brake on the barrel, which kicks back when it fires.
+     */
     void drawTank(Canvas c, Fleet.Vehicle v) {
         float hl = 11, hw = 7;
+        boolean dead = v.broken;
         c.save();
         c.translate(v.x, v.y);
         c.rotate((float) Math.toDegrees(v.angle));
         gv.fill.setColor(0x55000000);
         c.drawRect(-hl + 2, -hw + 2, hl + 2, hw + 2, gv.fill);
+        // Tracks.
         gv.fill.setColor(0xFF2B2E24);
         c.drawRect(-hl, -hw, hl, -hw + 2.6f, gv.fill);
         c.drawRect(-hl, hw - 2.6f, hl, hw, gv.fill);
-        // Track links rolling by.
         gv.fill.setColor(0xFF454A3A);
         float off = (v.anim * v.speed * 0.3f) % 2.5f;
-        for (float x = -hl + off; x < hl; x += 2.5f) {
+        if (off < 0) off += 2.5f;
+        for (float x = -hl + off; x < hl - 0.8f; x += 2.5f) {
             c.drawRect(x, -hw, x + 0.8f, -hw + 2.6f, gv.fill);
             c.drawRect(x, hw - 2.6f, x + 0.8f, hw, gv.fill);
         }
-        gv.fill.setColor(v.broken ? 0xFF3A3E2C : 0xFF55623A);
+        gv.fill.setColor(0xFF1E201A);
+        c.drawCircle(-hl + 1.4f, -hw + 1.3f, 1.3f, gv.fill);
+        c.drawCircle(-hl + 1.4f, hw - 1.3f, 1.3f, gv.fill);
+        // Hull: a sloped glacis at the front, the engine deck at the back.
+        int hull = dead ? 0xFF3A3E2C : 0xFF55623A;
+        gv.fill.setColor(hull);
         c.drawRect(-hl + 1, -hw + 2.4f, hl - 0.5f, hw - 2.4f, gv.fill);
-        gv.fill.setColor(0xFF4A5532);
-        c.drawRect(-hl + 1, -1, -hl + 4, 1, gv.fill);
+        gv.fill.setColor(City.lighten(hull, 0.1f));
+        c.drawRect(hl - 3.2f, -hw + 2.4f, hl - 0.5f, hw - 2.4f, gv.fill);
+        gv.fill.setColor(City.darken(hull, 0.72f));
+        for (float x = -hl + 1.8f; x < -hl + 6.5f; x += 1.1f) c.drawRect(x, -2.8f, x + 0.5f, 2.8f, gv.fill);
+        gv.fill.setColor(City.darken(hull, 0.85f));
+        c.drawRect(-2, -hw + 2.5f, 3, -hw + 3.6f, gv.fill);
+        c.drawRect(-2, hw - 3.6f, 3, hw - 2.5f, gv.fill);
+        // Turret.
         c.rotate((float) Math.toDegrees(v.turret - v.angle));
+        int tc = dead ? 0xFF434830 : 0xFF627042;
+        float recoil = v.cannonCd > 3.2f ? -2 : 0;
         gv.stroke.setColor(0xFF3A4228);
         gv.stroke.setStrokeWidth(1.6f);
-        float recoil = v.cannonCd > 3.2f ? -2 : 0;
         c.drawLine(3 + recoil, 0, 17 + recoil, 0, gv.stroke);
-        gv.fill.setColor(v.broken ? 0xFF434830 : 0xFF627042);
+        gv.fill.setColor(0xFF2F3522);
+        c.drawRect(16 + recoil, -1.4f, 18 + recoil, 1.4f, gv.fill);
+        // Stowage basket at the back of the turret.
+        gv.fill.setColor(0xFF3E4829);
+        c.drawRect(-7, -3.2f, -4.6f, 3.2f, gv.fill);
+        gv.fill.setColor(tc);
         gv.oval.set(-5, -4.2f, 5, 4.2f);
         c.drawRoundRect(gv.oval, 2, 2, gv.fill);
+        // The mantlet round the gun, the commander's hatch and its periscopes.
+        gv.fill.setColor(City.darken(tc, 0.8f));
+        c.drawRect(3.6f, -1.8f, 6 + recoil * 0.3f, 1.8f, gv.fill);
         gv.fill.setColor(0xFF3E4829);
-        c.drawCircle(-1.5f, -1.5f, 1.3f, gv.fill);
+        c.drawCircle(-1.5f, -1.6f, 1.5f, gv.fill);
+        gv.fill.setColor(City.lighten(tc, 0.15f));
+        c.drawCircle(-1.9f, -2.0f, 0.7f, gv.fill);
+        gv.fill.setColor(0xFF20261A);
+        c.drawRect(1, 1.6f, 2.4f, 2.4f, gv.fill);
         c.restore();
     }
 
@@ -1231,21 +1321,34 @@ final class VehicleRenderer {
         gv.fill.setColor(0x30000000);
         gv.boatRect.set(-len + 1.5f, -wid + 2, len + 1.5f, wid + 2);
         c.drawOval(gv.boatRect, gv.fill);
-        android.graphics.Path hull = new android.graphics.Path();
+        android.graphics.Path hull = hullPath;
+        hull.reset();
         hull.moveTo(-len, -wid);
         hull.lineTo(len * 0.5f, -wid);
         hull.lineTo(len, 0);
         hull.lineTo(len * 0.5f, wid);
         hull.lineTo(-len, wid);
         hull.close();
-        gv.fill.setColor(kind == 0 ? 0xFF9A6A3E : kind == 3 ? 0xFF2A3A4E : kind == 2 ? 0xFFE8E4DA : 0xFFF2F2F2);
+        int hc = kind == 0 ? 0xFF9A6A3E : kind == 3 ? 0xFF2A3A4E : kind == 2 ? 0xFFE8E4DA : 0xFFF2F2F2;
+        gv.fill.setColor(hc);
         c.drawPath(hull, gv.fill);
+        // ((1.0) The deck inside the gunwale, a shade off the hull, and a bow wave at speed.)
+        gv.fill.setColor(kind == 0 ? 0xFFB88A58 : kind == 3 ? 0xFF3C4E64 : City.darken(hc, 0.88f));
+        gv.oval.set(-len + 1, -wid + 1, len * 0.55f, wid - 1);
+        c.drawRoundRect(gv.oval, 1, 1, gv.fill);
+        if (b[4] > 4) {
+            gv.fill.setColor(0x70F4FAFC);
+            c.drawRect(len * 0.55f, -wid - 0.8f, len * 0.95f, -wid + 0.2f, gv.fill);
+            c.drawRect(len * 0.55f, wid - 0.2f, len * 0.95f, wid + 0.8f, gv.fill);
+        }
         if (kind == 0) {
             gv.fill.setColor(0xFF6E4A2A);
             c.drawRect(-2, -wid, 0, wid, gv.fill);
+            c.drawRect(-len * 0.7f, -wid + 1, -len * 0.7f + 1.5f, wid - 1, gv.fill);
         } else if (kind == 2) {
             gv.fill.setColor(0xFFF8F8F4);
-            android.graphics.Path sail = new android.graphics.Path();
+            android.graphics.Path sail = sailPath;
+            sail.reset();
             sail.moveTo(0, 0);
             sail.lineTo(-len * 0.7f, -wid - 7);
             sail.lineTo(-len * 0.7f, 0);
@@ -1254,6 +1357,11 @@ final class VehicleRenderer {
         } else {
             gv.fill.setColor(kind == 3 ? 0xFFE0A030 : 0xFF2A4A6A);
             c.drawRect(-len * 0.4f, -wid + 1.5f, len * 0.15f, wid - 1.5f, gv.fill);
+            // The cabin's windscreen catching the light, and an outboard on the stern.
+            gv.fill.setColor(0xCC9FC8E0);
+            c.drawRect(len * 0.05f, -wid + 1.8f, len * 0.15f, wid - 1.8f, gv.fill);
+            gv.fill.setColor(0xFF2A2A2A);
+            c.drawRect(-len - 1.5f, -1, -len + 0.5f, 1, gv.fill);
             if (kind == 1) {
                 gv.fill.setColor(0xFFD83A3A);
                 c.drawRect(-len, -wid, len * 0.5f, -wid + 1, gv.fill);
