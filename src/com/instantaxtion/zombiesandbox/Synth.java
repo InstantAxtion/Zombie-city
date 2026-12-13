@@ -978,7 +978,8 @@ final class Synth {
     // ------------------------------------------------------------------ (19.0) the ambience loops
 
     /** Seconds each ambience loop runs before it starts again (seamlessly). */
-    static final float LOOP_SECONDS = 6;
+    /** ((1.0) Longer beds (were 6s): the ear no longer catches them coming round again. */
+    static final float LOOP_SECONDS = 15;
 
     /** A bed of ambience that loops without a seam (its end faded into its start). */
     static short[] ambience(int loop) {
@@ -989,14 +990,15 @@ final class Synth {
         float lp = 0, lp2 = 0, bp = 0;
         switch (loop) {
             case Sfx.LOOP_CITY: {
-                // Traffic: a low rumble, cars passing now and then, a far horn.
+                // Traffic: a low rumble, cars passing now and then. ((1.0) The horn that sounded at the same moment every
+                // loop is now a one-shot at random (GameAudio.ambience).)
                 for (int i = 0; i < m; i++) {
                     float w = r.nextFloat() * 2 - 1;
                     lp += (w - lp) * 0.02f;
                     lp2 += (lp - lp2) * 0.1f;
                     o[i] = lp2 * 6;
                 }
-                for (int k = 0; k < 6; k++) {
+                for (int k = 0; k < 15; k++) {
                     float at = r.nextFloat() * (LOOP_SECONDS - 2), len = 1.5f + r.nextFloat();
                     float l = 0;
                     for (int i = 0; i < len * RATE; i++) {
@@ -1005,8 +1007,6 @@ final class Synth {
                         o[(int) (at * RATE) + i] += l * 2.5f * (float) Math.sin(Math.PI * t / len);
                     }
                 }
-                addSine(o, 415, 3.2f, 0.4f, 0.02f, 0.1f, 0.04f);
-                addSine(o, 523, 3.2f, 0.4f, 0.02f, 0.1f, 0.03f);
                 break;
             }
             case Sfx.LOOP_WIND: {
@@ -1025,7 +1025,7 @@ final class Synth {
                     lp += (w - lp) * 0.3f;
                     o[i] = (w - lp) * 0.02f;
                 }
-                for (int k = 0; k < 14; k++) {
+                for (int k = 0; k < 32; k++) {
                     float at = r.nextFloat() * (LOOP_SECONDS - 0.6f), f0 = 2600 + r.nextFloat() * 2200;
                     int notes = 2 + r.nextInt(4);
                     for (int q = 0; q < notes; q++) {
