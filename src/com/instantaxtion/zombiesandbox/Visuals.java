@@ -404,7 +404,7 @@ final class Visuals {
                 float age = w.time - at;
                 if (!on || age > 120 || Fleet.airborne(v)) continue;
                 if (age < 40) {
-                    if (flameCount < 40) {
+                    if (flameCount < 60) {
                         if (flameCount >= flames.size()) flames.add(new float[3]);
                         float[] fl = flames.get(flameCount++);
                         fl[0] = v.x;
@@ -429,6 +429,39 @@ final class Visuals {
             }
         }
         if (wrecked.size() > 200) wrecked.clear();
+        // ((1.0) Buildings on fire (see Fires): flames across the roof, thick black smoke, the glow and embers.
+        float[][] burning = w.fires.shown;
+        for (int i = 0; i < burning.length; i++) {
+            float[] b = burning[i];
+            if (b[5] < vx0 - 100 || b[3] > vx1 + 100 || b[6] < vy0 - 100 || b[4] > vy1 + 100) continue;
+            float bw = b[5] - b[3], bh = b[6] - b[4], heat = b[2];
+            int spots = 1 + (int) (heat * Math.min(6, bw * bh / 300));
+            for (int k = 0; k < spots && flameCount < 60; k++) {
+                if (flameCount >= flames.size()) flames.add(new float[3]);
+                float[] fl = flames.get(flameCount++);
+                int h = k * 7919 + (int) b[3] * 31;
+                fl[0] = b[3] + bw * (0.15f + ((h >>> 2) & 15) / 21f);
+                fl[1] = b[4] + bh * (0.15f + ((h >>> 6) & 15) / 21f);
+                fl[2] = Math.min(1, heat * 1.3f);
+            }
+            float k = fireNear(b[0] - fcx, b[1] - fcy, fr) * (0.5f + heat);
+            fSum += k;
+            fPan += k * Math.max(-1, Math.min(1, (b[0] - fcx) / fr));
+            if (rnd.nextFloat() < dt * 8 * heat * (quality + 1) / 3f)
+                puff(b[3] + rnd.nextFloat() * bw, b[4] + rnd.nextFloat() * bh, 0, -10, 8 + rnd.nextFloat() * 6, 8 + rnd.nextFloat() * 4, 0.05f, 4.5f);
+            if (rnd.nextFloat() < dt * 10 * heat)
+                groundSpark(b[3] + rnd.nextFloat() * bw, b[4] + rnd.nextFloat() * bh, rnd.nextFloat() * 14 - 7, -30 - rnd.nextFloat() * 25, 1 + rnd.nextFloat(), 0xFFFFA040);
+            if (rnd.nextFloat() < dt * 10) groundLight(b[0], b[1], Math.max(bw, bh) * 0.9f + 30, 0.25f, 0.5f + 0.4f * heat);
+        }
+        // ((1.0) Fire engines' hoses: a spray of water from the engine to the fire.)
+        for (int i = 0, n = w.fleet.vehicles.size(); i < n; i++) {
+            Fleet.Vehicle v = w.fleet.vehicles.get(i);
+            if (v.kind != Fleet.K_FIRE_ENGINE || v.sprayX == 0 || v.x < vx0 - 100 || v.x > vx1 + 100 || v.y < vy0 - 100 || v.y > vy1 + 100) continue;
+            if (rnd.nextFloat() < dt * 25) {
+                float dx = v.sprayX - v.x, dy = v.sprayY - v.y, t = 0.6f + rnd.nextFloat() * 0.5f;
+                spark(v.x, v.y, dx * t + rnd.nextFloat() * 10 - 5, dy * t + rnd.nextFloat() * 10 - 5, 0.8f, 0xFFB8DCF0, false);
+            }
+        }
         fireLoud = Math.min(1, fSum);
         fireLoud = fSum <= 0 ? 0 : fireLoud;
         firePan = fSum <= 0 ? 0 : fPan / fSum;

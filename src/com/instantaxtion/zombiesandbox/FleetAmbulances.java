@@ -45,7 +45,53 @@ final class FleetAmbulances {
         return true;
     }
 
+    /** ((1.0) A fire engine out from the nearest fire station to a burning building. */
+    boolean sendFireEngine(float tx, float ty) {
+        City.Facility h = city.nearestFacility(City.FACILITY_FIRE, tx, ty);
+        if (h == null) return false;
+        float[] start = city.nearestDrivable(h.gateX, h.gateY), to = city.nearestDrivable(tx, ty);
+        if (start == null || to == null) return false;
+        Vehicle v = fleet.make(AMBULANCE);
+        v.kind = K_FIRE_ENGINE;
+        v.x = start[0];
+        v.y = start[1];
+        v.homeX = start[0];
+        v.homeY = start[1];
+        if (!fleet.routing.route(v, to[0], to[1])) return false;
+        v.state = DRIVE;
+        v.timer = 0;
+        v.angle = (float) Math.atan2(to[1] - v.y, to[0] - v.x);
+        fleet.vehicles.add(v);
+        w.emit(Sfx.SIREN, v.x, v.y);
+        return true;
+    }
+
+    /** ((1.0) The engine at the fire: the hose on it until it's out, or the dead close in. */
+    private boolean fireStep(Vehicle v, float dt) {
+        v.speed = 0;
+        v.timer -= dt;
+        Fires.Fire f = w.fires.douse(v.x, v.y, dt * 0.045f);
+        if (f != null) {
+            v.sprayX = (f.b.x0 + f.b.x1) / 2;
+            v.sprayY = (f.b.y0 + f.b.y1) / 2;
+        } else v.sprayX = v.sprayY = 0;
+        if ((v.checkCd -= dt) <= 0) {
+            v.checkCd = 3;
+            w.noise(v.x, v.y, 90);
+        }
+        boolean overrun = w.countZombiesNear(v.x, v.y, 45) >= 3;
+        if (f == null || v.timer <= 0 || overrun) {
+            if (overrun) w.dispatch.chatter(Dispatch.WHO_POLICE, null, "Fire: Crew pulling out of " + city.placeName(v.x, v.y) + " - the dead are on us!", v.x, v.y);
+            v.sprayX = v.sprayY = 0;
+            v.state = RETURN;
+            v.stuckTimer = 0;
+            return fleet.service.routeHomeOrPark(v);
+        }
+        return false;
+    }
+
     boolean ambulanceStep(Vehicle v, float dt) {
+        if (v.state == SCENE && v.kind == K_FIRE_ENGINE) return fireStep(v, dt);
         if (v.state == SCENE) {
             v.speed = 0;
             v.timer -= dt;
@@ -66,6 +112,13 @@ final class FleetAmbulances {
         }
         v.timer += dt;
         boolean moving = fleet.driving.driveStep(v, dt, 45, 1);
+        if (v.state == DRIVE && v.kind == K_FIRE_ENGINE && (!moving || v.timer > 120)) {
+            v.state = SCENE;
+            v.timer = 150;
+            v.speed = 0;
+            w.dispatch.chatter(Dispatch.WHO_POLICE, null, "Fire: On scene at " + city.placeName(v.x, v.y) + ", hoses out.", v.x, v.y);
+            return false;
+        }
         if (v.state == DRIVE && (!moving || v.timer > 90)) {
             v.state = SCENE;
             v.timer = 45;

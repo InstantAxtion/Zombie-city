@@ -86,6 +86,8 @@ final class Fleet {
     static final int K_GUNSHIP = 33;
     /** ((27.5) The army's armoured ambulance (type AMBULANCE), parked at its base for the wounded: see FleetMedevac.) */
     static final int K_ARMD_AMB = 17;
+    /** ((1.0) A fire engine (type AMBULANCE, from the fire station): see Fires and FleetAmbulances. */
+    static final int K_FIRE_ENGINE = 40;
 
     /** ((26.1) A mobile command post truck, the police's or the army's. */
     static boolean isPost(Vehicle v) {
@@ -197,6 +199,8 @@ final class Fleet {
         /** Rounds fired by the door gunner (it fires in short bursts). */
         int burst;
         float tx, ty, homeX, homeY;
+        /** ((1.0) A fire engine's hose: where it's aimed (0, 0 when it's off). */
+        float sprayX, sprayY;
         Route field;
         int passengerType, passengers;
         Dispatch.Incident incident;
@@ -548,6 +552,10 @@ final class Fleet {
                     default: return "Tank: Returning to base";
                 }
             case AMBULANCE:
+                if (v.kind == K_FIRE_ENGINE) {
+                    if (v.broken) return "Fire engine: Broken down";
+                    return v.state == SCENE ? "Fire engine: Fighting the fire" : v.state == RETURN ? "Fire engine: Returning" : "Fire engine: Responding";
+                }
                 if (v.broken) return "Ambulance: Broken down";
                 // ((12.0) Parked at its station: it said "Responding".)
                 if (v.parked || v.standby) return "Ambulance: Parked, ready";

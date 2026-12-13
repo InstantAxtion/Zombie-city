@@ -945,6 +945,8 @@ final class Combat {
         b.mark(side, World.along(b, side, nx, ny), 1 + w.rnd.nextFloat() * 8, 3 + f * 5);
         b.barricade -= damage * f * 0.3f;
         b.hp -= damage * f * (w.heavy ? 2.5f : 1);
+        // ((1.0) A big enough blast sets it alight.)
+        if (b.hp > 0 && f > 0.4f && damage >= 30 && w.rnd.nextFloat() < 0.3f) w.fires.ignite(b);
         if (b.hp > 0) return;
         collapseBuilding(b);
     }

@@ -517,7 +517,7 @@ final class Inspector {
             case City.MALL: role = "Plenty of food and room; can become a safe zone"; break;
             case City.SCHOOL: case City.CHURCH: case City.STADIUM: role = "Can become a safe zone"; break;
             case City.PHARMACY: role = "Patches up the hurt (nothing stops a bite)"; break;
-            case City.FIRE_STATION: role = "The fire station (no crews any more): the paramedics are based here"; break;
+            case City.FIRE_STATION: role = "The fire station: sends its engines to buildings on fire"; break;
             case City.HOUSE: case City.APARTMENT: role = "Home: the people who live here run back to it"; break;
             case City.CITY_HALL: role = "The Mayor's office"; break;
             case City.COURTHOUSE: role = "The county courthouse; can become a safe zone"; break;

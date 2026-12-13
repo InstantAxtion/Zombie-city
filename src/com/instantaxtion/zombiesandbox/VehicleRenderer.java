@@ -51,7 +51,7 @@ final class VehicleRenderer {
         boolean truck = v.type == Fleet.TRUCK, amb = v.type == Fleet.AMBULANCE;
         float hl = truck || amb ? 9.5f : 8f, hw = truck ? 5.2f : amb ? 4.9f : 4.4f;
         // ((27.5) The army's armoured ambulance: longer and broader.)
-        if (v.kind == Fleet.K_ARMD_AMB) {
+        if (v.kind == Fleet.K_ARMD_AMB || v.kind == Fleet.K_FIRE_ENGINE) {
             hl = 10.5f;
             hw = 5.5f;
         }
@@ -110,7 +110,7 @@ final class VehicleRenderer {
         Country land0 = gv.world.city.country;
         int body = civ ? v.color : v.kind == Fleet.K_RAPID_VAN ? 0xFF59653C : v.kind == Fleet.K_BEARCAT ? 0xFF1A1C20 : v.kind == Fleet.K_COMMAND ? 0xFFE4E6EA : v.kind == Fleet.K_ARMY_POST ? 0xFF4F5A33 : v.recon ? 0xFF9C8A5E
                 : v.kind == Fleet.K_RIOT_VAN ? land0.cruiserBody
-                : truck ? (v.restock ? 0xFFE6E3DA : v.swat ? 0xFF1C2026 : v.guardUnit ? 0xFF8C8260 : v.kind == Fleet.K_APC ? 0xFF46512E : 0xFF4F5A33) : amb ? (v.kind == Fleet.K_ARMD_AMB ? 0xFF5F6B40 : 0xFFF2F2F2)
+                : truck ? (v.restock ? 0xFFE6E3DA : v.swat ? 0xFF1C2026 : v.guardUnit ? 0xFF8C8260 : v.kind == Fleet.K_APC ? 0xFF46512E : 0xFF4F5A33) : amb ? (v.kind == Fleet.K_ARMD_AMB ? 0xFF5F6B40 : v.kind == Fleet.K_FIRE_ENGINE ? 0xFFC42A22 : 0xFFF2F2F2)
                 : v.agency == 1 ? land0.hpBody : v.agency == 2 ? land0.ruralBody : v.agency == 3 ? 0xFF3E5634 : v.agency == 4 ? 0xFF15171A : land0.cruiserBody;
         if (v.burnt) body = 0xFF2B2623;
         else if (v.broken) body = City.darken(body, 0.65f);
@@ -199,6 +199,32 @@ final class VehicleRenderer {
     }
 
     /** ((27.3) From drawVehicle.) The body and the details of each kind: a car's model, the army's vehicles, the police's vans and trucks, the command post, an ambulance, a police car's light bar. */
+    /** ((1.0) A fire engine: the cab up front, the ladder along the roof, the hose reel and lockers down the sides. */
+    void drawFireEngine(Canvas c, Fleet.Vehicle v, float hl, float hw) {
+        int body = v.broken ? 0xFF7A2420 : 0xFFC42A22;
+        // Lockers down each side.
+        gv.fill.setColor(City.darken(body, 0.75f));
+        for (int q = 0; q < 3; q++) {
+            float x0 = -hl + 1.2f + q * hl * 0.42f;
+            c.drawRect(x0, -hw + 0.2f, x0 + hl * 0.36f, -hw + 1.1f, gv.fill);
+            c.drawRect(x0, hw - 1.1f, x0 + hl * 0.36f, hw - 0.2f, gv.fill);
+        }
+        // The cab.
+        gv.fill.setColor(0xFF1E2A33);
+        c.drawRect(hl * 0.55f, -hw + 1, hl * 0.78f, hw - 1, gv.fill);
+        gv.fill.setColor(City.lighten(body, 0.12f));
+        c.drawRect(hl * 0.3f, -hw + 0.8f, hl * 0.55f, hw - 0.8f, gv.fill);
+        // The ladder: two silver rails and the rungs.
+        gv.fill.setColor(0xFFCFD2D6);
+        c.drawRect(-hl + 1, -1.9f, hl * 0.4f, -1.3f, gv.fill);
+        c.drawRect(-hl + 1, 1.3f, hl * 0.4f, 1.9f, gv.fill);
+        for (float x = -hl + 1.6f; x < hl * 0.4f; x += 1.6f) c.drawRect(x, -1.3f, x + 0.45f, 1.3f, gv.fill);
+        // The hose reel at the back.
+        gv.fill.setColor(0xFFE0C23A);
+        c.drawCircle(-hl * 0.78f, -hw * 0.55f, 1.1f, gv.fill);
+        if (!v.broken) lightBar(c, hl * 0.5f, hw, v.lightsOn(), v.anim);
+    }
+
     void drawVehicleKind(Canvas c, Fleet.Vehicle v, boolean truck, boolean amb, float hl, float hw, boolean civ, Country land0, int body, boolean shell) {
         if (civ) {
             drawCarDetails(c, v, hl, hw, body, shell);
@@ -401,6 +427,8 @@ final class VehicleRenderer {
             c.drawRect(-hl + 0.8f, -hw + 0.8f, hl * 0.3f, hw - 0.8f, gv.fill);
             gv.fill.setColor(0xFF1E2A33);
             c.drawRect(hl * 0.45f, -hw + 1, hl * 0.7f, hw - 1, gv.fill);
+        } else if (amb && v.kind == Fleet.K_FIRE_ENGINE) {
+            drawFireEngine(c, v, hl, hw);
         } else if (amb) {
             drawAmbulance(c, v, hl, hw);
         } else {
