@@ -44,6 +44,11 @@ on the phone, so the APK contains no audio files.
   crowds at the quarantine line, a TV news crew, survivor caravans, hospitals that lock down, groups that hole up.
   Big hordes get names; dogs and pigeons warn of them; car alarms and church bells draw the dead; groups under
   siege plead on the radio; safe zones can fall one after another; and afterwards, memorials where the most died. The Survivors page (Info) follows the lives of a few people.
+- **Bridges** (river maps): with the dead on one bank and not the other, police or soldiers barricade the clear end
+  and hold it. Before a big horde, army engineers can blow the span.
+- **Whole-city alert**: once an outbreak is serious, word spreads and idle police and soldiers walk to the nearest fight.
+- **Watch** (top button): jumps to the next thing worth seeing - the biggest fights, named hordes, rooftop
+  survivors, caravans.
 
 - **Vehicles**: cruisers bring backup officers, army trucks bring reserve squads, and a helicopter
   gives limited air support. Vehicles drive on the roads and run over zombies. Cars take damage from
