@@ -86,7 +86,43 @@ final class Visuals {
             glow[g] = Bitmap.createBitmap(px, GLOW, GLOW, Bitmap.Config.ARGB_8888);
         }
         src.set(0, 0, GLOW, GLOW);
+        // ((1.0) Light adds to what's under it, so a flash or a fire actually glows rather than tinting.)
+        glowPaint.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.ADD));
+        // ((1.0) Smoke: soft, ragged puffs (masks, tinted by the paint) rather than hard-edged discs.)
+        java.util.Random r = new java.util.Random(4242);
+        for (int k = 0; k < puffs.length; k++) {
+            byte[] px = new byte[PUFF * PUFF];
+            float[] bx = new float[5], by = new float[5], br = new float[5];
+            for (int j = 0; j < 5; j++) {
+                double a = r.nextDouble() * Math.PI * 2;
+                float d = j == 0 ? 0 : 0.2f + r.nextFloat() * 0.25f;
+                bx[j] = (float) Math.cos(a) * d;
+                by[j] = (float) Math.sin(a) * d;
+                br[j] = j == 0 ? 0.62f : 0.32f + r.nextFloat() * 0.18f;
+            }
+            for (int y = 0; y < PUFF; y++)
+                for (int x = 0; x < PUFF; x++) {
+                    float dx = (x + 0.5f) / PUFF * 2 - 1, dy = (y + 0.5f) / PUFF * 2 - 1, a = 0;
+                    for (int j = 0; j < 5; j++) {
+                        float ex = (dx - bx[j]) / br[j], ey = (dy - by[j]) / br[j], d = ex * ex + ey * ey;
+                        if (d < 1) a = Math.max(a, (1 - d) * (j == 0 ? 1 : 0.8f));
+                    }
+                    a *= 0.8f + 0.2f * r.nextFloat();
+                    px[y * PUFF + x] = (byte) Math.min(255, (int) (a * 255));
+                }
+            puffs[k] = Bitmap.createBitmap(PUFF, PUFF, Bitmap.Config.ALPHA_8);
+            puffs[k].copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(px));
+        }
+        puffSrc.set(0, 0, PUFF, PUFF);
     }
+
+    private static final int PUFF = 48;
+    private final Bitmap[] puffs = new Bitmap[3];
+    private final Rect puffSrc = new Rect();
+    private final Paint puffPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    /** ((1.0) Wrecks burning near the screen this frame: {x, y, how hard (1 just caught, 0 nearly out)}. */
+    private final ArrayList<float[]> flames = new ArrayList<float[]>();
+    private int flameCount;
 
     private static int mix(int a, int b, float t) {
         t = Math.max(0, Math.min(1, t));
@@ -337,6 +373,7 @@ final class Visuals {
                 if (rnd.nextFloat() < 0.3f) groundLight(s[0], s[1], 40, 0.3f, 0.5f);
             }
         }
+        flameCount = 0;
         // Vehicles: wrecks burn for a while, then smoke; badly hurt ones trail smoke.
         for (int i = 0, n = w.fleet.vehicles.size(); i < n; i++) {
             Fleet.Vehicle v = w.fleet.vehicles.get(i);
@@ -350,6 +387,13 @@ final class Visuals {
                 float age = w.time - at;
                 if (!on || age > 120 || Fleet.airborne(v)) continue;
                 if (age < 40) {
+                    if (flameCount < 40) {
+                        if (flameCount >= flames.size()) flames.add(new float[3]);
+                        float[] fl = flames.get(flameCount++);
+                        fl[0] = v.x;
+                        fl[1] = v.y;
+                        fl[2] = 1 - age / 40;
+                    }
                     float k = fireNear(v.x - fcx, v.y - fcy, fr);
                     fSum += k;
                     fPan += k * Math.max(-1, Math.min(1, (v.x - fcx) / fr));
@@ -459,8 +503,10 @@ final class Visuals {
             if (s[0] < vx0 - 60 || s[0] > vx1 + 60 || s[1] < vy0 - 60 || s[1] > vy1 + 60) continue;
             float k = 1 - s[5] / s[6], a = (k < 0.1f ? k * 10 : 1 - (k - 0.1f) / 0.9f) * 0.42f;
             int shade = mix(0x1C1C1E, 0xC8C2B6, s[7]);
-            fill.setColor(alpha(shade, a));
-            c.drawCircle(s[0], s[1], s[4], fill);
+            puffPaint.setColor(alpha(shade, Math.min(1, a * 1.5f)));
+            float pr = s[4] * 1.35f;
+            dst.set(s[0] - pr, s[1] - pr, s[0] + pr, s[1] + pr);
+            c.drawBitmap(puffs[i % puffs.length], puffSrc, dst, puffPaint);
         }
         for (int i = 0, n = waves.size(); i < n; i++) {
             float[] s = waves.get(i);
@@ -484,6 +530,25 @@ final class Visuals {
             c.drawLine(s[0], s[1], s[0] - s[2] * tl, s[1] - s[3] * tl, stroke);
         }
         stroke.setStrokeCap(Paint.Cap.BUTT);
+        // ((1.0) Flames licking up out of the burning wrecks: tongues of fire that flicker and lean with the wind,
+        // shrinking as the fire burns down.)
+        float wl = (float) Math.cos(windA) * 0.25f;
+        for (int i = 0; i < flameCount; i++) {
+            float[] f = flames.get(i);
+            if (f[0] < vx0 - 20 || f[0] > vx1 + 20 || f[1] < vy0 - 20 || f[1] > vy1 + 20) continue;
+            float h = 0.4f + 0.6f * f[2];
+            for (int k = 0; k < 5; k++) {
+                float ph = time * (9 + k * 2.3f) + k * 1.7f + f[0] * 0.1f, fl = 0.75f + 0.25f * (float) Math.sin(ph);
+                float ox = (k - 2) * 2.2f, tall = (4 + 3 * ((k * 7) % 3)) * h * fl, wide = (1.6f + (k & 1) * 0.6f) * h;
+                float tx = f[0] + ox + wl * tall, ty = f[1] - tall * 0.5f;
+                fill.setColor(alpha(0xFFFF6A1A, 0.75f));
+                dst.set(tx - wide, ty - tall * 0.6f, tx + wide, ty + tall * 0.6f);
+                c.drawOval(dst, fill);
+                fill.setColor(alpha(0xFFFFD45A, 0.85f));
+                dst.set(tx - wide * 0.5f, ty - tall * 0.25f, tx + wide * 0.5f, ty + tall * 0.45f);
+                c.drawOval(dst, fill);
+            }
+        }
         drawTools(c, vx0, vy0, vx1, vy1);
         // The light, last: glows over the ground and everyone on it.
         for (int i = 0, n = lights.size(); i < n; i++) {
