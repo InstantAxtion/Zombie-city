@@ -1271,6 +1271,43 @@ final class VehicleRenderer {
         c.restore();
     }
 
+    /** ((1.0) The TV station's helicopter: white with a blue stripe, the camera ball under the nose. */
+    void drawNewsHeli(Canvas c, float x, float y, float angle, float rotor) {
+        gv.fill.setColor(0x30000000);
+        c.drawCircle(x + 20, y + 26, 9, gv.fill);
+        c.save();
+        c.translate(x, y);
+        c.rotate((float) Math.toDegrees(angle));
+        c.scale(1.1f, 1.1f);
+        gv.stroke.setColor(0xFF2A5FB8);
+        gv.stroke.setStrokeWidth(2);
+        c.drawLine(-5, 0, -18, 0, gv.stroke);
+        c.drawLine(-17, -3, -17, 3, gv.stroke);
+        gv.stroke.setColor(0xFF2A2E32);
+        gv.stroke.setStrokeWidth(0.8f);
+        c.drawLine(-5, -5, 6, -5, gv.stroke);
+        c.drawLine(-5, 5, 6, 5, gv.stroke);
+        gv.fill.setColor(0xFFF4F4F2);
+        gv.oval.set(-7, -4.5f, 8, 4.5f);
+        c.drawOval(gv.oval, gv.fill);
+        gv.fill.setColor(0xFF2A5FB8);
+        c.drawRect(-6, -1.2f, 6, 1.2f, gv.fill);
+        gv.fill.setColor(0xFF7FB2D8);
+        gv.oval.set(3, -3, 8, 3);
+        c.drawOval(gv.oval, gv.fill);
+        gv.fill.setColor(0xFF202020);
+        c.drawCircle(8.5f, 0, 1.4f, gv.fill);
+        // The rotor: a blur with two blades caught in it.
+        gv.fill.setColor(0x22FFFFFF);
+        c.drawCircle(0, 0, 13, gv.fill);
+        gv.stroke.setColor(0x99303030);
+        gv.stroke.setStrokeWidth(1.1f);
+        float ra = rotor % World.TAU, ca = (float) Math.cos(ra) * 13, sa = (float) Math.sin(ra) * 13;
+        c.drawLine(-ca, -sa, ca, sa, gv.stroke);
+        c.drawLine(sa, -ca, -sa, ca, gv.stroke);
+        c.restore();
+    }
+
     void drawHeli(Canvas c, Fleet.Vehicle v) {
         boolean rescue = v.kind == Fleet.K_RESCUE_HELI;
         boolean police = v.kind == Fleet.K_POLICE_HELI || rescue;

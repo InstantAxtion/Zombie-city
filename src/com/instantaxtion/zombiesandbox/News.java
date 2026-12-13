@@ -26,7 +26,79 @@ final class News {
             "News: At %s, the sound you can hear is not the crowd. I don't know how else to say it.",
             "News: %s. Our camera operator has just seen something we can't show you."};
 
+    /**
+     * ((1.0) The station's helicopter: out over a big fight, circling it, with the cameraman leaning out. For the
+     * look and the sound only (nothing to fly or shoot); the drawing reads these.
+     */
+    volatile boolean heliOn;
+    volatile float heliX, heliY, heliAngle, heliRotor;
+    private float heliA, heliTX, heliTY, heliSnd, heliCd = 90, heliLine;
+    private boolean heliLeaving;
+    private String heliPlace;
+
+    private void heli(float dt) {
+        heliCd -= dt;
+        World.HotSpot h = w.outbreak && w.alert >= 2 ? biggest() : null;
+        boolean wanted = h != null && h.dead >= 14;
+        if (!heliOn) {
+            if (!wanted || heliCd > 0) return;
+            float[] e = w.city.edgeSpawn(h.x, h.y);
+            if (e == null) return;
+            heliOn = true;
+            heliLeaving = false;
+            heliX = e[0];
+            heliY = e[1];
+            heliTX = h.x;
+            heliTY = h.y;
+            heliPlace = h.place;
+            heliLine = 20;
+            w.dispatch.say(Dispatch.WHO_INFO, null, "News: Channel 6's helicopter is on its way over " + heliPlace + ".", h.x, h.y);
+        }
+        heliRotor += dt * 40;
+        if (!heliLeaving && (!wanted || heliCd < -420)) {
+            // Fuel, or nothing left to film: home.
+            heliLeaving = true;
+            heliCd = 240;
+            float[] e = w.city.edgeSpawn(heliX, heliY);
+            heliTX = e != null ? e[0] : -400;
+            heliTY = e != null ? e[1] : -400;
+        } else if (!heliLeaving && h != null && World.hypot(h.x - heliTX, h.y - heliTY) > 300) {
+            heliTX = h.x;
+            heliTY = h.y;
+            heliPlace = h.place;
+        }
+        float gx = heliTX, gy = heliTY;
+        if (!heliLeaving && World.hypot(heliTX - heliX, heliTY - heliY) < 260) {
+            // Circling, wide enough for the camera.
+            heliA += dt * 0.18f;
+            gx = heliTX + (float) Math.cos(heliA) * 170;
+            gy = heliTY + (float) Math.sin(heliA) * 170;
+            heliLine -= dt;
+            if (heliLine <= 0) {
+                heliLine = 70 + w.rnd.nextFloat() * 40;
+                int near = w.spatial.countZombiesNear(heliTX, heliTY, 260);
+                w.dispatch.say(Dispatch.WHO_INFO, null, "News: From our helicopter over " + heliPlace + ": we can count "
+                        + (near >= 10 ? "at least " + near / 5 * 5 : "a handful of") + " of them down there, and not many still fighting.", heliTX, heliTY);
+            }
+        }
+        float dx = gx - heliX, dy = gy - heliY, d = (float) Math.sqrt(dx * dx + dy * dy) + 0.001f;
+        float sp = Math.min(d, (heliLeaving ? 150 : 110) * dt);
+        heliX += dx / d * sp;
+        heliY += dy / d * sp;
+        float want = (float) Math.atan2(dy, dx), da = want - heliAngle;
+        while (da > Math.PI) da -= World.TAU;
+        while (da < -Math.PI) da += World.TAU;
+        heliAngle += da * Math.min(1, dt * 2);
+        heliSnd -= dt;
+        if (heliSnd <= 0) {
+            heliSnd = 6;
+            w.emit(Sfx.ROTOR, heliX, heliY);
+        }
+        if (heliLeaving && d < 20) heliOn = false;
+    }
+
     void update(float dt) {
+        heli(dt);
         if (van != null && (van.broken || !w.fleet.vehicles.contains(van))) {
             if (van.broken) w.dispatch.say(Dispatch.WHO_INFO, null, "News: We've lost contact with our crew at " + place + ".", van.x, van.y);
             van = null;

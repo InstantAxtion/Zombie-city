@@ -1113,6 +1113,8 @@ final class WorldRenderer {
             if (v.type == Fleet.HELI) gv.vehicleRenderer.drawHeli(c, v);
             else if (v.type == Fleet.JET) gv.vehicleRenderer.drawJet(c, v);
         }
+        News nw = gv.world.news;
+        if (nw.heliOn) gv.vehicleRenderer.drawNewsHeli(c, nw.heliX, nw.heliY, nw.heliAngle, nw.heliRotor);
         for (int i = 0, n = gv.dl.birds.size(); i < n; i++) {
             World.Bird b = gv.dl.birds.get(i);
             if (!b.flying || b.x < vx0 || b.x > vx1 || b.y < vy0 || b.y > vy1) continue;
