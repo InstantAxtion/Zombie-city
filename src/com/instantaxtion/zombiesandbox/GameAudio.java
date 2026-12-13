@@ -189,10 +189,43 @@ final class GameAudio {
             if (e.fleeTimer > 0) fleeing++;
         }
         int cars = 0;
+        // ((1.0) The recorded beds that follow something: the nearest helicopter's rotor, the nearest boat's motor, the
+        // engine of what you drive - each panned to where it is, and duller the further off.)
+        float span = Math.max(vw, vh), rotor = 0, rotorPan = 0, boat = 0, boatPan = 0, engine = 0, enginePan = 0;
         for (int i = 0, n = gv.world.fleet.vehicles.size(); i < n; i++) {
             Fleet.Vehicle v = gv.world.fleet.vehicles.get(i);
-            if (Math.abs(v.x - cx) < vw * 0.7f && Math.abs(v.y - cy) < vh * 0.7f && v.speed > 5) cars++;
+            if (Math.abs(v.x - cx) < vw * 0.7f && Math.abs(v.y - cy) < vh * 0.7f && Math.abs(v.speed) > 5 && v.type != Fleet.HELI && v.type != Fleet.BOAT && v.type != Fleet.JET) cars++;
+            if (v.broken) continue;
+            float dx = v.x - cx, dy = v.y - cy, d = (float) Math.sqrt(dx * dx + dy * dy);
+            float pan = Math.max(-1, Math.min(1, dx / (vw * 0.6f)));
+            if (v.type == Fleet.HELI && v.alt > 0.02f) {
+                float g = near(d, span * 1.6f) * (0.35f + 0.65f * Math.min(1, v.alt * 3));
+                if (g > rotor) {
+                    rotor = g;
+                    rotorPan = pan;
+                }
+            } else if (v.type == Fleet.BOAT && Math.abs(v.speed) > 2) {
+                float g = near(d, span * 0.9f);
+                if (g > boat) {
+                    boat = g;
+                    boatPan = pan;
+                }
+            } else if (v.player != null) {
+                float g = near(d, span * 0.9f) * (0.45f + 0.55f * Math.min(1, Math.abs(v.speed) / 60f));
+                if (g > engine) {
+                    engine = g;
+                    enginePan = pan;
+                }
+            }
         }
+        float traffic = Math.min(0.22f, cars * 0.035f) * (1 - zoomOut * 0.7f);
+        if (traffic > engine * 0.6f && engine < 0.25f) enginePan = 0;
+        gv.sound.setLoop(Sfx.LOOP_ROTOR, rotor * 0.6f, rotorPan, 0.6f * (1 - rotor));
+        gv.sound.setLoop(Sfx.LOOP_BOAT, boat * 0.4f, boatPan, 0.5f * (1 - boat));
+        gv.sound.setLoop(Sfx.LOOP_ENGINE, Math.max(engine * 0.45f, traffic), enginePan, engine > 0 ? 0.3f * (1 - engine) : 0.55f);
+        gv.sound.setLoop(Sfx.LOOP_FIRE, gv.vfx.fireLoud * 0.5f * (1 - zoomOut * 0.5f), gv.vfx.firePan, 0.25f * zoomOut);
+        gv.sound.setLoop(Sfx.LOOP_RAIN, 0, 0, 0);
+        gv.sound.setLoop(Sfx.LOOP_NIGHT, 0, 0, 0);
         int trees = 0, water = 0, samples = 0;
         City city = gv.world.city;
         for (int gy = 0; gy < 5; gy++)
@@ -264,5 +297,11 @@ final class GameAudio {
             gv.sound.play(type, vol, Math.max(-1, Math.min(1, ddx / (vw / 2))) * 0.8f, f);
         }
         gv.world.evCount = 0;
+    }
+
+    /** ((1.0) How loud something this far off is, out to reach: 1 right there, fading to 0. */
+    private static float near(float d, float reach) {
+        float f = 1 - d / reach;
+        return f <= 0 ? 0 : f * f;
     }
 }

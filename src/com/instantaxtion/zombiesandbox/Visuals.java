@@ -57,6 +57,9 @@ final class Visuals {
     /** Wrecks and when they were wrecked (seconds of the game), for their fire and then their smoke. */
     private final java.util.IdentityHashMap<Fleet.Vehicle, Float> wrecked = new java.util.IdentityHashMap<Fleet.Vehicle, Float>();
 
+    /** ((1.0) How much fire is burning near the middle of the screen (for its sound), and which side it's on. */
+    float fireLoud, firePan;
+
     /** The wind the smoke drifts on: slowly turning. */
     private float windA = 0.7f, windS = 6;
     /** Over the whole screen: a white flash, a red flash (hurt), a daze (deafened by a blast). */
@@ -312,6 +315,7 @@ final class Visuals {
             if (r[3] <= 0) ripples.remove(i);
         }
         // Smoke from where something blew up or came down, and fire there at first.
+        float fcx = (vx0 + vx1) / 2, fcy = (vy0 + vy1) / 2, fr = Math.max(60, (vx1 - vx0) * 0.6f), fSum = 0, fPan = 0;
         for (int i = smoulder.size() - 1; i >= 0; i--) {
             float[] s = smoulder.get(i);
             s[2] -= dt;
@@ -321,6 +325,11 @@ final class Visuals {
             }
             boolean near = s[0] > vx0 - 300 && s[0] < vx1 + 300 && s[1] > vy0 - 300 && s[1] < vy1 + 300;
             if (!near) continue;
+            if (s[4] > 0 && s[2] > 8) {
+                float k = fireNear(s[0] - fcx, s[1] - fcy, fr) * Math.min(1, s[3]);
+                fSum += k;
+                fPan += k * Math.max(-1, Math.min(1, (s[0] - fcx) / fr));
+            }
             if (rnd.nextFloat() < dt * 6 * s[3] * (quality + 1) / 3f)
                 puff(s[0] + rnd.nextFloat() * 10 - 5, s[1] + rnd.nextFloat() * 10 - 5, 0, -6, 4 + rnd.nextFloat() * 4, 5 + rnd.nextFloat() * 3, 0.25f, 3);
             if (s[4] > 0 && s[2] > 8 && rnd.nextFloat() < dt * 8) {
@@ -341,6 +350,9 @@ final class Visuals {
                 float age = w.time - at;
                 if (!on || age > 120 || Fleet.airborne(v)) continue;
                 if (age < 40) {
+                    float k = fireNear(v.x - fcx, v.y - fcy, fr);
+                    fSum += k;
+                    fPan += k * Math.max(-1, Math.min(1, (v.x - fcx) / fr));
                     if (rnd.nextFloat() < dt * 10) groundSpark(v.x + rnd.nextFloat() * 8 - 4, v.y + rnd.nextFloat() * 8 - 4, rnd.nextFloat() * 10 - 5, -25 - rnd.nextFloat() * 20, 0.8f + rnd.nextFloat(), 0xFFFFA040);
                     if (rnd.nextFloat() < dt * 12) groundLight(v.x, v.y, 46 + rnd.nextFloat() * 10, 0.2f, 0.6f);
                 }
@@ -350,6 +362,9 @@ final class Visuals {
                 puff(v.x, v.y, 0, -4, 3, 3, 0.55f, 3);
         }
         if (wrecked.size() > 200) wrecked.clear();
+        fireLoud = Math.min(1, fSum);
+        fireLoud = fSum <= 0 ? 0 : fireLoud;
+        firePan = fSum <= 0 ? 0 : fPan / fSum;
     }
 
     /** Under the people and vehicles: craters, cracks and ripples. */
@@ -560,5 +575,11 @@ final class Visuals {
     /** How much is going on, for the tests. */
     int count() {
         return lights.size() + waves.size() + craters.size() + cracks.size() + smoke.size() + sparks.size() + debris.size() + ripples.size();
+    }
+
+    /** ((1.0) How loud a fire this far from the middle of the screen is (1 right there, 0 out of earshot). */
+    private static float fireNear(float dx, float dy, float r) {
+        float d = (float) Math.sqrt(dx * dx + dy * dy) / (r * 1.6f);
+        return d >= 1 ? 0 : (1 - d) * (1 - d);
     }
 }

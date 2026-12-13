@@ -256,10 +256,7 @@ final class FleetPlayer {
         if (Math.abs(v.speed) > 8) w.runOver(v.x, v.y, v.length() * 0.5f + 2, Math.abs(v.speed), v.angle);
         e.x = v.x;
         e.y = v.y;
-        if (v.soundCd <= 0 && Math.abs(v.speed) > 20) {
-            v.soundCd = 1.2f;
-            w.emit(Sfx.ENGINE, v.x, v.y);
-        }
+        // ((1.0) The engine is the traffic loop now, loudest for the one you drive (GameAudio.ambience).)
         v.cannonCd -= dt;
         if (w.ctrlAttack) {
             if (v.type == TANK) {

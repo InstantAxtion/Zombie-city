@@ -213,6 +213,13 @@ final class Sound {
         }
         // ((19.0) The ambience beds.)
         for (int l = 0; l < Sfx.LOOPS && !released && mixer != null; l++) {
+            if (l >= Sfx.SYNTH_LOOPS) {
+                // ((1.0) A recording, unpacked from the app itself: nothing to make or keep in the cache.)
+                short[] r = Recorded.decode(ctx, Sfx.LOOP_RES[l], Synth.RATE);
+                Mixer m = mixer;
+                if (r != null && m != null) m.setLoopSamples(l, r);
+                continue;
+            }
             File f = new File(ctx.getCacheDir(), "sfx" + AUDIO_VERSION + "_loop" + l + ".wav");
             short[] s = null;
             if (f.exists()) s = readWav(f);

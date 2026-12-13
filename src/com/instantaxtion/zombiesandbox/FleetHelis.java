@@ -388,10 +388,7 @@ final class FleetHelis {
         v.y = Math.max(5, Math.min(city.worldH() - 5, v.y));
         e.x = v.x;
         e.y = v.y;
-        if (v.soundCd <= 0) {
-            v.soundCd = 0.6f;
-            w.emit(Sfx.ROTOR, v.x, v.y);
-        }
+        // ((1.0) The rotor is a steady recorded loop now (GameAudio.ambience), not a stutter of one-shots.)
         v.gunCd -= dt;
         if (v.alt > 0.4f && v.gunCd <= 0) {
             Entity z = w.nearestZombie(v.x, v.y, 210);
@@ -421,10 +418,6 @@ final class FleetHelis {
             return false;
         }
         if (v.state == MUSTER) return heliMuster(v, dt);
-        if (v.soundCd <= 0) {
-            v.soundCd = v.state == SPOOL ? 0.9f : 0.6f;
-            w.emit(Sfx.ROTOR, v.x, v.y);
-        }
         // Rotor wash kicks up dust when it's low.
         if ((v.alt < 0.6f && v.state != SPOOL) || (v.state == SPOOL && v.timer < 3)) {
             if (w.rnd.nextFloat() < dt * 25) {

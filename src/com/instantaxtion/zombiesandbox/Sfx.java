@@ -34,8 +34,12 @@ final class Sfx {
 
     /** ((19.0) The looping beds of ambience, mixed under everything: each follows what's on the screen. */
     static final int LOOP_CITY = 0, LOOP_WIND = 1, LOOP_BIRDS = 2, LOOP_CROWD = 3, LOOP_WATER = 4, LOOP_TENSION = 5;
-    static final int LOOPS = 6;
-    static final String[] LOOP_NAMES = {"City", "Wind", "Birds", "Crowd", "Water", "Tension"};
+    /** ((1.0) The recorded beds (see Recorded): fire, rain, a helicopter's rotor, traffic, night insects, a boat. */
+    static final int LOOP_FIRE = 6, LOOP_RAIN = 7, LOOP_ROTOR = 8, LOOP_ENGINE = 9, LOOP_NIGHT = 10, LOOP_BOAT = 11;
+    /** The beds made in code come first; the rest are recordings. */
+    static final int SYNTH_LOOPS = 6, LOOPS = 12;
+    static final String[] LOOP_NAMES = {"City", "Wind", "Birds", "Crowd", "Water", "Tension", "Fire", "Rain", "Rotor", "Traffic", "Night", "Boat"};
+    static final int[] LOOP_RES = {0, 0, 0, 0, 0, 0, R.raw.amb_fire, R.raw.amb_rain, R.raw.amb_rotor, R.raw.amb_engine, R.raw.amb_night, R.raw.amb_boat};
 
     /** Shortest gap between two plays of the same sound, in seconds, so crowds don't turn into noise. */
     static final float[] MIN_GAP = {0.05f, 0.04f, 0.08f, 0.09f, 0.9f, 1.4f, 0.8f, 0f, 2f, 2f, 2f, 0.1f, 4f, 1.2f, 0.8f,
