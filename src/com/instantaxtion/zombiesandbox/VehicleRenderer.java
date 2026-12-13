@@ -110,7 +110,7 @@ final class VehicleRenderer {
         Country land0 = gv.world.city.country;
         int body = civ ? v.color : v.kind == Fleet.K_RAPID_VAN ? 0xFF59653C : v.kind == Fleet.K_BEARCAT ? 0xFF1A1C20 : v.kind == Fleet.K_COMMAND ? 0xFFE4E6EA : v.kind == Fleet.K_ARMY_POST ? 0xFF4F5A33 : v.recon ? 0xFF9C8A5E
                 : v.kind == Fleet.K_RIOT_VAN ? land0.cruiserBody
-                : truck ? (v.restock ? 0xFFE6E3DA : v.swat ? 0xFF1C2026 : v.guardUnit ? 0xFF8C8260 : v.kind == Fleet.K_APC ? 0xFF46512E : 0xFF4F5A33) : amb ? (v.kind == Fleet.K_ARMD_AMB ? 0xFF5F6B40 : v.kind == Fleet.K_FIRE_ENGINE ? 0xFFC42A22 : 0xFFF2F2F2)
+                : truck ? (v.restock ? 0xFFE6E3DA : v.swat ? 0xFF1C2026 : v.guardUnit ? 0xFF8C8260 : v.kind == Fleet.K_APC ? 0xFF46512E : 0xFF4F5A33) : amb ? (v.kind == Fleet.K_ARMD_AMB ? 0xFF5F6B40 : v.kind == Fleet.K_FIRE_ENGINE ? 0xFFC42A22 : v.kind == Fleet.K_NEWS_VAN ? 0xFFE8EAEE : 0xFFF2F2F2)
                 : v.agency == 1 ? land0.hpBody : v.agency == 2 ? land0.ruralBody : v.agency == 3 ? 0xFF3E5634 : v.agency == 4 ? 0xFF15171A : land0.cruiserBody;
         if (v.burnt) body = 0xFF2B2623;
         else if (v.broken) body = City.darken(body, 0.65f);
@@ -199,6 +199,24 @@ final class VehicleRenderer {
     }
 
     /** ((27.3) From drawVehicle.) The body and the details of each kind: a car's model, the army's vehicles, the police's vans and trucks, the command post, an ambulance, a police car's light bar. */
+    /** ((1.0) The TV news van: the channel's blue band, the windscreen, and the satellite dish up on the roof. */
+    void drawNewsVan(Canvas c, Fleet.Vehicle v, float hl, float hw) {
+        gv.fill.setColor(0xFF2A5CC8);
+        c.drawRect(-hl + 0.8f, -hw + 0.2f, hl - 1.5f, -hw + 1.3f, gv.fill);
+        c.drawRect(-hl + 0.8f, hw - 1.3f, hl - 1.5f, hw - 0.2f, gv.fill);
+        gv.fill.setColor(0xFF1E2A33);
+        c.drawRect(hl * 0.55f, -hw + 1, hl * 0.75f, hw - 1, gv.fill);
+        // The dish, raised and pointed up when they're live.
+        gv.fill.setColor(0xFFBFC4CA);
+        c.drawCircle(-hl * 0.25f, 0, v.state == Fleet.SCENE ? hw * 0.75f : hw * 0.5f, gv.fill);
+        gv.fill.setColor(0xFF8A9098);
+        c.drawCircle(-hl * 0.25f, 0, hw * 0.22f, gv.fill);
+        if (v.state == Fleet.SCENE && ((int) (gv.world.time * 2)) % 2 == 0) {
+            gv.fill.setColor(0xFFFF3030);
+            c.drawCircle(hl * 0.3f, 0, 0.7f, gv.fill);
+        }
+    }
+
     /** ((1.0) A fire engine: the cab up front, the ladder along the roof, the hose reel and lockers down the sides. */
     void drawFireEngine(Canvas c, Fleet.Vehicle v, float hl, float hw) {
         int body = v.broken ? 0xFF7A2420 : 0xFFC42A22;
@@ -427,6 +445,8 @@ final class VehicleRenderer {
             c.drawRect(-hl + 0.8f, -hw + 0.8f, hl * 0.3f, hw - 0.8f, gv.fill);
             gv.fill.setColor(0xFF1E2A33);
             c.drawRect(hl * 0.45f, -hw + 1, hl * 0.7f, hw - 1, gv.fill);
+        } else if (amb && v.kind == Fleet.K_NEWS_VAN) {
+            drawNewsVan(c, v, hl, hw);
         } else if (amb && v.kind == Fleet.K_FIRE_ENGINE) {
             drawFireEngine(c, v, hl, hw);
         } else if (amb) {

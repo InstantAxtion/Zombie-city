@@ -91,6 +91,7 @@ final class FleetAmbulances {
     }
 
     boolean ambulanceStep(Vehicle v, float dt) {
+        if (v.kind == K_NEWS_VAN) return w.news.step(v, dt);
         if (v.state == SCENE && v.kind == K_FIRE_ENGINE) return fireStep(v, dt);
         if (v.state == SCENE) {
             v.speed = 0;

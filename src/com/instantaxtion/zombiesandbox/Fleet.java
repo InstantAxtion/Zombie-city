@@ -88,6 +88,8 @@ final class Fleet {
     static final int K_ARMD_AMB = 17;
     /** ((1.0) A fire engine (type AMBULANCE, from the fire station): see Fires and FleetAmbulances. */
     static final int K_FIRE_ENGINE = 40;
+    /** ((1.0) The TV news van (type AMBULANCE): see News. */
+    static final int K_NEWS_VAN = 41;
 
     /** ((26.1) A mobile command post truck, the police's or the army's. */
     static boolean isPost(Vehicle v) {
@@ -363,7 +365,7 @@ final class Fleet {
             // ((10.51) Only on a call: on the way to one, at the scene, or pulling someone over. Not on the rounds,
             // driving back to the station or parked.)
             if (type == CRUISER) return stopping != null || state == SCENE || (state == DRIVE && (incident != null || !patrol));
-            if (type == AMBULANCE) return state != WAIT;
+            if (type == AMBULANCE) return state != WAIT && kind != K_NEWS_VAN;
             return false;
         }
         /** A parked car's alarm going off (seconds left) after zombies bumped into it. */
@@ -552,6 +554,7 @@ final class Fleet {
                     default: return "Tank: Returning to base";
                 }
             case AMBULANCE:
+                if (v.kind == K_NEWS_VAN) return v.state == SCENE ? "News van: Live on air" : v.state == RETURN ? "News van: Leaving" : "News van: Heading for the story";
                 if (v.kind == K_FIRE_ENGINE) {
                     if (v.broken) return "Fire engine: Broken down";
                     return v.state == SCENE ? "Fire engine: Fighting the fire" : v.state == RETURN ? "Fire engine: Returning" : "Fire engine: Responding";
