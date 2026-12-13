@@ -2,11 +2,19 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "31.5";
-    static final int VERSION_CODE = 315;
+    static final String VERSION = "31.6";
+    static final int VERSION_CODE = 316;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "31.6  -  Smarter units",
+                    "Anyone stuck in one spot (police, soldiers, civilians or the dead) now works their way free, and gives up after a while if they can't.",
+                    "Police and soldiers with nothing to shoot go after zombies close by that they can't see, instead of standing idle.",
+                    "Units with a friend in the way step aside for a clear shot.",
+                    "The city wins more often: fewer bites turn people, better aim at range, and units hold their ground a little longer.",
+                    "People on foot step out of a car's way.",
+            },
             {
                     "31.5  -  Easier to follow",
                     "Event cards: when something big happens somewhere, a card says what and where. Tap Go to see it (Settings: Event cards).",
