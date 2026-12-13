@@ -123,6 +123,8 @@ final class Visuals {
     /** ((1.0) Wrecks burning near the screen this frame: {x, y, how hard (1 just caught, 0 nearly out)}. */
     private final ArrayList<float[]> flames = new ArrayList<float[]>();
     private int flameCount;
+    /** ((1.0) Buildings coming down: {x0, y0, x1, y1, height, seconds since, the city's tallest}. */
+    private final ArrayList<float[]> falls = new ArrayList<float[]>();
 
     private static int mix(int a, int b, float t) {
         t = Math.max(0, Math.min(1, t));
@@ -148,6 +150,8 @@ final class Visuals {
         craters.clear();
         cracks.clear();
         smoke.clear();
+        falls.clear();
+        flameCount = 0;
         sparks.clear();
         debris.clear();
         ripples.clear();
@@ -210,6 +214,14 @@ final class Visuals {
             } else if (t == Sfx.EXPLOSION || t == Sfx.CANNON || t == Sfx.LAUNCHER) {
                 blast(w, x, y, t == Sfx.EXPLOSION ? 1f : 0.6f, vx0, vy0, vx1, vy1);
             } else if (t == Sfx.COLLAPSE) {
+                // ((1.0) The building coming down: its footprint and height, for the roof seen falling (drawAbove).)
+                for (int bi = 0, bn = w.city.buildings.size(); bi < bn; bi++) {
+                    City.Building b = w.city.buildings.get(bi);
+                    if (b.collapsed && x >= b.x0 - 2 && x <= b.x1 + 2 && y >= b.y0 - 2 && y <= b.y1 + 2) {
+                        if (falls.size() < 8) falls.add(new float[]{b.x0, b.y0, b.x1, b.y1, Math.max(20, b.height), 0, w.city.maxHeight});
+                        break;
+                    }
+                }
                 for (int k = 0; k < cap(26); k++) {
                     float a = rnd.nextFloat() * 6.283f, s = 10 + rnd.nextFloat() * 40;
                     puff(x + (float) Math.cos(a) * 15, y + (float) Math.sin(a) * 15, (float) Math.cos(a) * s, (float) Math.sin(a) * s,
@@ -343,6 +355,11 @@ final class Visuals {
                 }
             }
             if (d[9] > 25) debris.remove(i);
+        }
+        for (int i = falls.size() - 1; i >= 0; i--) {
+            float[] f = falls.get(i);
+            f[5] += dt;
+            if (f[5] > 1.6f) falls.remove(i);
         }
         for (int i = ripples.size() - 1; i >= 0; i--) {
             float[] r = ripples.get(i);
@@ -554,6 +571,35 @@ final class Visuals {
                 dst.set(tx - wide * 0.5f, ty - tall * 0.25f, tx + wide * 0.5f, ty + tall * 0.45f);
                 c.drawOval(dst, fill);
             }
+        }
+        // ((1.0) A building coming down: the roof dropping (and breaking up) towards the ground as the walls go, and a
+        // ring of dust rolling out from its foot.)
+        float ccx = (vx0 + vx1) / 2, ccy = (vy0 + vy1) / 2;
+        for (int i = 0, n = falls.size(); i < n; i++) {
+            float[] f = falls.get(i);
+            float t = f[5];
+            if (f[2] < vx0 - 200 || f[0] > vx1 + 200 || f[3] < vy0 - 200 || f[1] > vy1 + 200) continue;
+            float camH = Math.max((vx1 - vx0) * 0.9f, Math.max(260f, f[6] * 1.7f));
+            float fall = Math.min(1, t / 0.9f), h = f[4] * (1 - fall * fall);
+            if (fall < 1) {
+                float sc = camH / (camH - h), shrink = 0.08f * fall;
+                float w0 = f[2] - f[0], h0 = f[3] - f[1];
+                float x0 = ccx + (f[0] + w0 * shrink - ccx) * sc, x1 = ccx + (f[2] - w0 * shrink - ccx) * sc;
+                float y0 = ccy + (f[1] + h0 * shrink - ccy) * sc, y1 = ccy + (f[3] - h0 * shrink - ccy) * sc;
+                fill.setColor(alpha(0xFF6E6A64, 0.85f * (1 - fall * 0.6f)));
+                c.drawRect(x0, y0, x1, y1, fill);
+                // Cracks opening across it as it goes.
+                stroke.setColor(alpha(0xFF2A2826, 0.8f));
+                stroke.setStrokeWidth(1.2f);
+                float mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+                c.drawLine(x0, y0 + (y1 - y0) * 0.3f, mx + (x1 - x0) * 0.1f * fall, my, stroke);
+                c.drawLine(mx, my, x1, y1 - (y1 - y0) * 0.2f, stroke);
+                if (fall > 0.4f) c.drawLine(mx, y0, mx - (x1 - x0) * 0.15f, y1, stroke);
+            }
+            float ring = Math.min(1, t / 1.6f), rr = Math.max(f[2] - f[0], f[3] - f[1]) * (0.6f + 0.9f * ring);
+            stroke.setColor(alpha(0xFFB8AE9C, 0.5f * (1 - ring)));
+            stroke.setStrokeWidth(10 * (1 - ring) + 2);
+            c.drawCircle((f[0] + f[2]) / 2, (f[1] + f[3]) / 2, rr, stroke);
         }
         drawTools(c, vx0, vy0, vx1, vy1);
         // The light, last: glows over the ground and everyone on it.
