@@ -193,7 +193,7 @@ final class ZombieAI {
         // Hunger draws the dead towards the living they can smell nearby.
         // ((1.0) The rain washes the scent out.)
         int dist = w.city.fieldAt(w.city.humanDist, z.x, z.y);
-        if (dist < World.SCENT * (1 - 0.5f * w.climate.rain) && w.movement.followField(z, w.city.humanDist, z.speed)) return;
+        if (dist < World.SCENT * (w.mutation >= 3 ? 1.4f : 1) * (1 - 0.5f * w.climate.rain) && w.movement.followField(z, w.city.humanDist, z.speed)) return;
         if (z.pastLife != null && driftHome(z, dt)) return;
         if (z.leadsHorde) {
             roam(z);
@@ -240,6 +240,11 @@ final class ZombieAI {
     /** Someone in sight: a charge or a lunge, the moan that brings the others, and after them - round by its own angle, over or through what's between - to bite. True when that was their step. */
     private boolean chaseStep(final Entity z, final Entity t, final float dt) {
         if (t != null) {
+            // ((1.0) Evolution, stage 4 on: one that sees someone calls the others.)
+            if (w.mutation >= 4 && w.rnd.nextFloat() < dt * 0.25f) {
+                w.noise(z.x, z.y, 110);
+                w.emit(Sfx.GROAN_DEEP, z.x, z.y);
+            }
             if (w.rnd.nextFloat() < 0.2f) z.frenzy = w.spatial.countZombiesNear(t.x, t.y, 35) >= 3;
             // A brute lowers its head and charges.
             // ((22.6) A bruiser lunges: shorter and more often.)

@@ -52,6 +52,7 @@ final class Director {
         float now = Math.min(1, fell / 4f + Math.min(0.7f, 2.5f * z / (z + h)) + (w.warBalance < 0.3f ? 0.3f : 0));
         stress += (now - stress) * 0.06f;
         phaseT += 1;
+        int was = phase;
         switch (phase) {
             case CALM:
                 phase = BUILD;
@@ -67,8 +68,33 @@ final class Director {
             default:
                 if (phaseT > 50 - level * 8) to(BUILD);
         }
+        if (phase != was) nerve(w, was);
+        // ((1.0) At the peak, panic spreads: people who hadn't heard yet hear it from someone running past.)
+        if (phase == PEAK)
+            for (int i = 0, n = w.entities.size(); i < n; i++) {
+                Entity e = w.entities.get(i);
+                if (!e.dead && e.type == Entity.CIVILIAN && !e.aware && rnd.nextFloat() < 0.04f) e.aware = true;
+            }
         // ((21.1) The sandbox is the player's: nothing comes in that they didn't put there. ((28.2) Only the campaign's
         // missions had stragglers, hordes and sieges from outside, and they're gone.)
+    }
+
+    /**
+     * ((1.0) The city's nerve: how the mood turns is said on the radio, and the people in charge are pushed to act
+     * (a peak brings their next decision forward; a lull gives the units the word to regroup).
+     */
+    private void nerve(World w, int was) {
+        float mx = w.city.worldW() / 2f, my = w.city.worldH() / 2f;
+        if (phase == PEAK) {
+            w.dispatch.say(Dispatch.WHO_POLICE, null, rnd.nextBoolean() ? "Command: We're losing ground across the city. All units, hold where you are!"
+                    : "Command: Every channel's jammed with calls. It's getting away from us.", mx, my);
+            w.decideCd = Math.min(w.decideCd, 3);
+        } else if (phase == RESPITE && was == PEAK) {
+            w.dispatch.say(Dispatch.WHO_POLICE, null, "Command: A lull. All units, regroup, restock and see to the wounded while you can.", mx, my);
+        } else if (phase == BUILD && was == RESPITE) {
+            w.dispatch.say(Dispatch.WHO_INFO, null, rnd.nextBoolean() ? "News: Reports coming in again from all over the city."
+                    : "News: The quiet didn't last. More calls, more sightings.", mx, my);
+        }
     }
 
     private void to(int p) {

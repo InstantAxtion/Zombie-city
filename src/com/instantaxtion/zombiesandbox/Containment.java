@@ -97,7 +97,7 @@ final class Containment {
             Entity e = w.gathered[i];
             if (e.type != Entity.CIVILIAN || e.dead || !e.infected || e.screened) continue;
             e.screened = true;
-            if (w.rnd.nextFloat() < 0.25f || hidesBite(e)) continue;
+            if (w.rnd.nextFloat() < 0.25f * ((w.decisions & World.DEC_STRICT) != 0 ? 0.25f : 1) || hidesBite(e)) continue;
             w.turnedAway++;
             e.refused = true;
             e.task = Dispatch.T_NONE;
@@ -129,7 +129,8 @@ final class Containment {
         if (!e.infected || e.screened) return false;
         e.screened = true;
         // The bite was missed (the army's medics miss fewer than the police).
-        if (w.rnd.nextFloat() < (z.military ? 0.2f : 0.4f)) return false;
+        // ((1.0) Fewer after the no-exceptions order.)
+        if (w.rnd.nextFloat() < (z.military ? 0.2f : 0.4f) * ((w.decisions & World.DEC_STRICT) != 0 ? 0.25f : 1)) return false;
         // ((14.2) Or their family hides it: covered up, and they talk their way through.)
         if (hidesBite(e)) return false;
         String where = z.place;

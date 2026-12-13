@@ -61,14 +61,17 @@ final class Aftermath {
                 w.dispatch.say(Dispatch.WHO_INFO, null, "The infected are back. Recovery efforts suspended.",
                         w.city.worldW() / 2, w.city.worldH() / 2);
             }
-            int stage = Math.min(5, (int) (w.outbreakTime / 180));
+            // ((1.0) The virus changes as it spreads: the stage goes by how many have turned (as a share of the city),
+            // not the clock, and each stage shows itself - see Death.turnType and ZombieAI.)
+            float share = w.turned / (float) Math.max(40, w.startHumans);
+            int stage = share >= 0.5f ? 5 : share >= 0.33f ? 4 : share >= 0.2f ? 3 : share >= 0.1f ? 2 : share >= 0.04f ? 1 : 0;
             if (stage > w.mutation) {
                 w.mutation = stage;
-                String[] lines = {"", "New infections are turning faster and hitting harder.",
-                        "Doctors say the virus is changing. The newly infected are tougher.",
-                        "The infected are getting stronger and quicker.",
-                        "Reports of infected shrugging off gunshots.",
-                        "The virus has fully evolved. Expect the worst."};
+                String[] lines = {"", "New infections are hitting harder and moving quicker.",
+                        "The virus is changing. More of the newly turned are getting up running.",
+                        "They're tracking people by smell now - through walls, round corners.",
+                        "When one of them sees you, it calls the others. Listen for it.",
+                        "Fully evolved. More and more of the risen are big, heavy brutes."};
                 w.dispatch.say(Dispatch.WHO_INFO, null, "Health officials: " + lines[stage] + " (stage " + stage + ")",
                         w.city.worldW() / 2, w.city.worldH() / 2);
             }

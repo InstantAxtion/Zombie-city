@@ -467,7 +467,9 @@ final class World {
     /** ((12.0) Zombies put down by the police, the army and civilians (the rest went to cars, blasts and the like).) */
     final int[] killsBy = new int[3];
     float decideCd = 45;
-    static final int DEC_CURFEW = 1, DEC_QUARANTINE = 2, DEC_GUNS = 4, DEC_GUARD = 8, DEC_CONVOY = 16;
+    static final int DEC_CURFEW = 1, DEC_QUARANTINE = 2, DEC_GUNS = 4, DEC_GUARD = 8, DEC_CONVOY = 16,
+            /** ((1.0) Churches and schools opened as shelters; no exceptions for the bitten at the checkpoints. */
+            DEC_SHELTERS = 32, DEC_STRICT = 64;
 
     void leadersDecide(float dt) {
         war.leadersDecide(dt);

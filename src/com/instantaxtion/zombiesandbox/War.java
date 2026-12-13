@@ -69,8 +69,10 @@ final class War {
         w.decideCd = 30 + w.rnd.nextFloat() * 30;
         int zs = w.zombieCount();
         if (zs < 6) return;
-        float[] wt = new float[5];
-        int[] bit = {World.DEC_CURFEW, World.DEC_QUARANTINE, World.DEC_GUNS, World.DEC_GUARD, World.DEC_CONVOY};
+        float[] wt = new float[7];
+        int[] bit = {World.DEC_CURFEW, World.DEC_QUARANTINE, World.DEC_GUNS, World.DEC_GUARD, World.DEC_CONVOY, World.DEC_SHELTERS, World.DEC_STRICT};
+        wt[5] = w.command == World.CMD_CAUTIOUS ? 2 : 0.7f;
+        wt[6] = !w.dispatch.zones.isEmpty() ? (w.command == World.CMD_HAWK ? 2.5f : w.command == World.CMD_ARMED ? 1 : 0.5f) : 0;
         wt[0] = w.command == World.CMD_CAUTIOUS ? 3 : w.command == World.CMD_ARMED ? 0.3f : 1;
         int worst = worstDistrict(), inWorst = 0;
         if (worst >= 0) {
@@ -95,8 +97,17 @@ final class War {
         int k = 0;
         while (k < wt.length - 1 && (pick -= wt[k]) > 0) k++;
         if (wt[k] <= 0) return;
-        w.decisions |= bit[k];
         float mx = w.city.worldW() / 2f, my = w.city.worldH() / 2f;
+        // ((1.0) The first thing they do shows who's in charge: said on the radio.)
+        if (w.decisions == 0) {
+            String[] who = {"News: City Hall is keeping a steady hand - a bit of everything, nothing rash.",
+                    "News: The Mayor's a hawk. Expect the army in early, and whole districts sealed off.",
+                    "News: The Mayor is playing it safe: keep indoors, keep calm, the Guard is on standby.",
+                    "News: City Hall is slow to move. Critics say the city is on its own for now.",
+                    "News: This is a town that owns its guns, and the Mayor wants people defending their streets."};
+            w.dispatch.say(Dispatch.WHO_INFO, null, who[Math.max(0, Math.min(who.length - 1, w.command))], mx, my);
+        }
+        w.decisions |= bit[k];
         switch (bit[k]) {
             case World.DEC_CURFEW: {
                 w.banner("CURFEW", "Everyone off the streets and into a safe zone until further notice.");
@@ -114,6 +125,24 @@ final class War {
             case World.DEC_GUARD:
                 w.dispatch.say(Dispatch.WHO_INFO, null, "News: The governor isn't waiting: the National Guard is being called out now.", mx, my);
                 callNationalGuard();
+                break;
+            case World.DEC_SHELTERS: {
+                int n = 0;
+                for (int i = 0, m = w.city.buildings.size(); i < m; i++) {
+                    City.Building b = w.city.buildings.get(i);
+                    if (b.collapsed || (b.kind != City.CHURCH && b.kind != City.SCHOOL)) continue;
+                    b.capacity = Math.max(b.capacity, 40);
+                    b.barricade = 100;
+                    b.food = Math.max(b.food, 200);
+                    n++;
+                }
+                if (n > 0) w.dispatch.say(Dispatch.WHO_INFO, null, "News: The Mayor has opened " + n + (n == 1 ? " church and school" : " churches and schools")
+                        + " as shelters, boarded up and stocked with food.", mx, my);
+                break;
+            }
+            case World.DEC_STRICT:
+                w.banner("NO EXCEPTIONS", "Anyone bitten is turned away at the gates. No exceptions.");
+                w.dispatch.say(Dispatch.WHO_MILITARY, null, "Military: New orders at the gates. Everyone is checked, and anyone bitten is turned away. No exceptions.", mx, my);
                 break;
             case World.DEC_CONVOY:
                 // An ammunition run to every police station.

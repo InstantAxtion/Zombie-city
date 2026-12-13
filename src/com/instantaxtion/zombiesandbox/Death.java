@@ -186,7 +186,10 @@ final class Death {
     int turnType(int was) {
         float roll = w.rnd.nextFloat();
         float brute = was == Entity.SOLDIER || was == Entity.COP ? 0.012f : 0.005f;
-        float runners = w.trait[World.TR_RUNNERS] ? 0.22f : 0.05f;
+        // ((1.0) Evolution, stage 2 on: more of them get up running.)
+        float runners = (w.trait[World.TR_RUNNERS] ? 0.22f : 0.05f) + (w.mutation >= 2 ? 0.1f : 0);
+        // ((1.0) Stage 5: more of the big ones.)
+        if (w.mutation >= 5 && was != Entity.DOG && roll > 0.95f) return Entity.BRUISER;
         if (roll < runners) return Entity.RUNNER;
         roll -= runners;
         if (w.trait[World.TR_BRUTES]) brute *= 4;
