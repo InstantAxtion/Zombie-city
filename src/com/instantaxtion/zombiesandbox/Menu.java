@@ -470,6 +470,8 @@ final class Menu {
      * shuffle.
      */
     private void drawBadge(Canvas c, float cx, float cy, float r) {
+        // ((1.0) Before the screen has a size: a gradient with no radius throws.)
+        if (!(r > 0)) return;
         if (r != markR) {
             markR = r;
             markShape = markPath(r);

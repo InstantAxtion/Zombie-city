@@ -333,6 +333,18 @@ final class Hud {
             gv.text.setColor(0xFFD8E8C8);
             c.drawText("Overlay", gv.overlayChip.centerX(), gv.overlayChip.centerY() + 4 * gv.dp, gv.text);
             if (gv.overlays.mode != Overlays.OFF) drawOverlayKey(c, gv.mapChip.right, top - 30 * gv.dp);
+        } else if (!gv.settings.minimap() && gv.world.controlled == null) {
+            // ((1.0) With the minimap off in the settings, Info on its own: there was no way to the tactical map, the hot
+            // spots or the timeline.)
+            gv.text.setTextSize(11.5f * gv.dp);
+            gv.text.setTextAlign(Paint.Align.CENTER);
+            float iw = gv.text.measureText("Info") + 20 * gv.dp;
+            float right = gv.getWidth() - 10 * gv.dp, top = uiFloor() - 40 * gv.dp;
+            gv.infoChip.set(right - iw, top, right, top + 28 * gv.dp);
+            gv.fill.setColor(0xE0202227);
+            c.drawRoundRect(gv.infoChip, 9 * gv.dp, 9 * gv.dp, gv.fill);
+            gv.text.setColor(0xFFC8D8F0);
+            c.drawText("Info", gv.infoChip.centerX(), gv.infoChip.centerY() + 4 * gv.dp, gv.text);
         }
     }
 
@@ -1433,6 +1445,9 @@ final class Hud {
     void drawCard(Canvas c) {
         gv.cardRect.setEmpty();
         if (gv.cards.isEmpty() || gv.world.controlled != null || gv.picker >= 0 || gv.clearMenu) return;
+        // ((1.0) Not over a card that's open (a person, vehicle, zone, base or building): it lay over their Control and
+        // Pin buttons, and a tap on "Go" took control of them. It waits until the card is closed.)
+        if (gv.follow != null || gv.followV != null || (gv.tool == TOOL_PAN && (gv.inspectZ != null || gv.inspectB != null || gv.inspectBase != null))) return;
         World.Moment m = gv.cards.get(0);
         float a = Math.min(1, Math.min(gv.cardTime * 4, (GameView.CARD_SECONDS - gv.cardTime) / 0.6f));
         if (a <= 0) return;

@@ -615,6 +615,7 @@ final class GameView extends View implements Menu.Host {
         // the ground where those people stood in the last one.)
         pinned.clear();
         cards.clear();
+        cardTime = 0;
         inspectB = null;
         inspectZ = null;
         inspectBase = null;
@@ -868,6 +869,7 @@ final class GameView extends View implements Menu.Host {
         lastAction.clear();
         pinned.clear();
         cards.clear();
+        cardTime = 0;
         System.gc();
         loader = new Thread(new Runnable() {
             @Override
@@ -898,6 +900,7 @@ final class GameView extends View implements Menu.Host {
         // the ground where those people stood in the last one.)
         pinned.clear();
         cards.clear();
+        cardTime = 0;
         selection.clear();
         inspectB = null;
         inspectZ = null;
@@ -929,6 +932,7 @@ final class GameView extends View implements Menu.Host {
         // the ground where those people stood in the last one.)
         pinned.clear();
         cards.clear();
+        cardTime = 0;
         inspectB = null;
         inspectZ = null;
         inspectBase = null;
@@ -1507,7 +1511,8 @@ final class GameView extends View implements Menu.Host {
             }
         }
         if (!cards.isEmpty()) {
-            cardTime += dt;
+            // ((1.0) Only while it's on screen: hidden under a person's card or the picker, it ran out unseen.)
+            if (!cardRect.isEmpty()) cardTime += dt;
             if (cardTime > CARD_SECONDS || cards.get(0) == null) {
                 cards.remove(0);
                 cardTime = 0;

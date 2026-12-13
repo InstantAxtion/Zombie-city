@@ -497,7 +497,7 @@ final class Entity {
     transient int[] pathSeen;
     transient int pathRetries;
     /** ((31.6) Where and when Unstick last saw this one move, and how far it has gone in getting them out.) */
-    transient float watchX = Float.NaN, watchY, watchT;
+    transient float watchX = Float.NaN, watchY, watchT, watchSeen = -99;
     transient int watchLvl;
     /** ((31.6) When an armed one with nothing to shoot next looks round for the dead close by.) */
     transient float contactCd;

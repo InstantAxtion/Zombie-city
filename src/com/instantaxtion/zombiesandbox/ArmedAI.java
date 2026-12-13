@@ -711,7 +711,11 @@ final class ArmedAI {
         if (t == null && (e.ammo > 0 || e.reserve > 0) && e != w.controlled && (e.contactCd -= dt) <= 0) {
             e.contactCd = 0.5f;
             Entity z = w.spatial.nearest(e, 140, true, false);
-            if (z != null && w.city.insideOf(z.x, z.y) == w.city.insideOf(e.x, e.y)) {
+            // ((1.0) Only one they could get to: in a straight line, or a short walk round by the streets (the walking
+            // distance to the nearest of the dead). Not one across the water, or the other side of a wall or a fence -
+            // they walked at those and never settled.)
+            if (z != null && w.city.insideOf(z.x, z.y) == w.city.insideOf(e.x, e.y)
+                    && (w.city.passLine(e.x, e.y, z.x, z.y) || w.city.fieldAt(w.city.zombieDist, e.x, e.y) <= 14)) {
                 e.threatX = z.x;
                 e.threatY = z.y;
                 e.fear = Math.max(e.fear, 6);

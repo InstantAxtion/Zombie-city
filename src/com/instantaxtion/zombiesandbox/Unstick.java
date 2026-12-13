@@ -54,7 +54,11 @@ final class Unstick {
                 && !(e.isUndead() && w.spatial.countZombiesNear(e.x, e.y, 18) >= 4)
                 // (Nor someone in a crush of people - a queue at a gate, a crowd at a door - which moves when it moves.)
                 && !(!e.isUndead() && w.spatial.countCiviliansNear(e.x, e.y, 18) >= 5);
-        if (!trying || Float.isNaN(e.watchX) || Math.abs(e.x - e.watchX) > NEAR || Math.abs(e.y - e.watchY) > NEAR) {
+        // ((1.0) Not looked at for a while - aboard a vehicle, off the map, asleep - is a fresh start: out of a patrol car
+        // by the bay they left from, they were "stuck" for the whole ride and hopped and sent off their call at once.)
+        boolean lapsed = w.time - e.watchSeen > 2.5f;
+        e.watchSeen = w.time;
+        if (!trying || lapsed || Float.isNaN(e.watchX) || Math.abs(e.x - e.watchX) > NEAR || Math.abs(e.y - e.watchY) > NEAR) {
             e.watchX = e.x;
             e.watchY = e.y;
             e.watchT = w.time;
@@ -119,14 +123,15 @@ final class Unstick {
                 float tx = e.x + ux * d, ty = e.y + uy * d;
                 if (w.city.circleBlocked(tx, ty, e.radius) || w.city.solidAt(tx, ty)) continue;
                 // (Only where they could have walked: not through a wall into the next street.)
-                if (w.city.los(e.x, e.y, tx, ty)) p = new float[]{tx, ty};
+                // ((1.0) passLine, not los: a fence or a safe zone's wall can be seen through, and they went through it.)
+                if (w.city.passLine(e.x, e.y, tx, ty)) p = new float[]{tx, ty};
             }
         }
         if (p == null) {
             float a = openWay(e);
             if (!Float.isNaN(a)) {
                 float tx = e.x + (float) Math.cos(a) * 14, ty = e.y + (float) Math.sin(a) * 14;
-                if (!w.city.circleBlocked(tx, ty, e.radius)) p = new float[]{tx, ty};
+                if (!w.city.circleBlocked(tx, ty, e.radius) && w.city.passLine(e.x, e.y, tx, ty)) p = new float[]{tx, ty};
             }
         }
         if (p == null) return;
@@ -155,19 +160,22 @@ final class Unstick {
             return;
         }
         if (e.type == Entity.CIVILIAN) {
+            // ((1.0) Every errand, not just the walk: off a pickup they couldn't reach too, and the pickup freed for others.)
+            w.civilianAI.dropTask(e);
             e.errand = null;
             e.taskTimer = 0;
             e.goalCd = 0;
             e.wanderTimer = 0;
             return;
         }
-        // Police and soldiers: off the call they couldn't reach (the call keeps the others), back to choosing.
-        if (e.task == Dispatch.T_RESPOND || e.task == Dispatch.T_MOVE || e.task == Dispatch.T_SEEK) {
-            e.task = Dispatch.T_NONE;
-            e.incident = null;
-            e.onScene = false;
-            e.orderField = null;
-            e.goalCd = 0;
+        // Police and soldiers: off whatever they couldn't get to (the call keeps the others), back to choosing. ((1.0) Any
+        // job but a post they stand or the squad of the one being played; an order from the player said on the radio.)
+        if (e.task == Dispatch.T_NONE || e.task == Dispatch.T_SQUAD) return;
+        if (e.task == Dispatch.T_MOVE && w.time > w.cantReachSaidAt) {
+            w.cantReachSaidAt = w.time + 10;
+            w.dispatch.say(e.type == Entity.SOLDIER ? Dispatch.WHO_MILITARY : Dispatch.WHO_POLICE, e, "Can't get through to there. Standing by.", e.x, e.y);
         }
+        w.dispatch.releaseForResupply(e);
+        e.goalCd = 0;
     }
 }

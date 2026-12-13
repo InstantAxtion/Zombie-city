@@ -134,6 +134,7 @@ final class World {
     final Dispatch dispatch;
     /** ((31.6) The long watch for anyone getting nowhere.) */
     final Unstick unstick = new Unstick(this);
+    float cantReachSaidAt;
     /** ((12.0) For tests and tools: a fixed seed makes a run repeat exactly; -1, the default, is different each game.) */
     static long testSeed = -1;
     final Random rnd = testSeed >= 0 ? new Random(testSeed) : new Random();
