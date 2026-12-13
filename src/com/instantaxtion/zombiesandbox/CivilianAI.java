@@ -48,6 +48,8 @@ final class CivilianAI {
     }
 
     void thinkCivilian(Entity e, float dt) {
+        // ((1.0) Up on a roof, out of reach, waiting for a helicopter: see Refuges.)
+        if (e.roof != null && w.refuges.step(e)) return;
         if (e.fleeTimer > 0 && e != w.controlled && e.leader == null && !w.fleet.shelters.isEmpty() && shelterStep(e)) return;
         // ((12.4) No hiding indoors in an outbreak: a plan to is dropped.)
         if (w.indoors.apocalypse() && e.task == Dispatch.T_HIDE && e != w.controlled) {

@@ -118,8 +118,21 @@ final class BuildingRenderer {
                 float r = Math.max(2.2f, 3.2f / gv.scale);
                 gv.fill.setColor(0xFF101114);
                 c.drawCircle(px, py, r + 0.8f / gv.scale, gv.fill);
-                gv.fill.setColor(ROW_COLORS[e.type == Entity.COP ? 1 : 2]);
+                gv.fill.setColor(e.type == Entity.CIVILIAN ? ROW_COLORS[0] : ROW_COLORS[e.type == Entity.COP ? 1 : 2]);
                 c.drawCircle(px, py, r, gv.fill);
+            }
+            // ((1.0) Someone stranded up there: waving a white cloth over their head.)
+            if (e.type == Entity.CIVILIAN) {
+                float sw = (float) Math.sin(gv.world.time * 6 + e.nameSeed) * 0.6f, hy = py - Math.max(5, 6 / gv.scale);
+                float len = Math.max(4, 5 / gv.scale);
+                gv.stroke.setColor(0xFF6A5A48);
+                gv.stroke.setStrokeWidth(Math.max(0.5f, 0.8f / gv.scale));
+                float tx = px + (float) Math.sin(sw) * len, ty = hy - (float) Math.cos(sw) * len;
+                c.drawLine(px, hy + len * 0.3f, tx, ty, gv.stroke);
+                gv.fill.setColor(0xFFF4F2EA);
+                float fw = Math.max(2.4f, 3 / gv.scale);
+                c.drawRect(tx, ty, tx + fw * (sw > 0 ? 1 : -1) * 0.9f + 0.01f, ty + fw * 0.7f, gv.fill);
+                continue;
             }
             // The mark: a small scope ring with a tick, over them.
             float mr = Math.max(2.4f, 3 / gv.scale), my = py - Math.max(9, 11 / gv.scale);
