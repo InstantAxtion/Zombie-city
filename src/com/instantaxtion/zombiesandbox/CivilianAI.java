@@ -55,7 +55,8 @@ final class CivilianAI {
         if (e.bitPlan != 0 && e.infected && w.zombieAI.bittenStep(e)) return;
         if (e.fleeTimer > 0 && e != w.controlled && e.leader == null && !w.fleet.shelters.isEmpty() && shelterStep(e)) return;
         // ((12.4) No hiding indoors in an outbreak: a plan to is dropped.)
-        if (w.indoors.apocalypse() && e.task == Dispatch.T_HIDE && e != w.controlled) {
+        // ((1.0) Except a survivor group holing up together: see Holdouts.unarmedGroups.)
+        if (w.indoors.apocalypse() && e.task == Dispatch.T_HIDE && e != w.controlled && (e.building == null || e.building.holdout == null)) {
             e.task = Dispatch.T_NONE;
             e.building = null;
         }

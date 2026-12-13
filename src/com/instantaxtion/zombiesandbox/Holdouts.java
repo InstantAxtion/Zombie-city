@@ -59,7 +59,70 @@ final class Holdouts {
         return n;
     }
 
+    private float groupT = 20;
+
+    /**
+     * ((1.0) Unarmed people need not run for ever: a frightened group with no safe zone near, the dead closing in, takes
+     * the nearest building that will hold them and holds out there together - barricading it, sharing what food there
+     * is - as a survivor group like any other.
+     */
+    private void unarmedGroups(float dt) {
+        if ((groupT -= dt) > 0) return;
+        groupT = 20;
+        if (!w.outbreak || w.holdouts.size() >= 8) return;
+        int n = w.entities.size();
+        if (n == 0) return;
+        int start = w.rnd.nextInt(n);
+        for (int c = 0; c < Math.min(n, 300); c++) {
+            Entity e = w.entities.get((start + c) % n);
+            if (e.dead || e.type != Entity.CIVILIAN || e.hasGun || e.task != Dispatch.T_NONE || e == w.controlled || e.ride != null
+                    || e.rig != null || e.roof != null || e.crowdAt != null || e.caravan || e.infected) continue;
+            if (!w.spatial.zombieWithin(e.x, e.y, 160) || w.spatial.zombieWithin(e.x, e.y, 35)) continue;
+            boolean zoneNear = false;
+            for (int k = 0; k < w.dispatch.zones.size() && !zoneNear; k++) {
+                Dispatch.SafeZone z = w.dispatch.zones.get(k);
+                if (z.open && !z.full && World.hypot(z.x - e.x, z.y - e.y) < 600) zoneNear = true;
+            }
+            if (zoneNear) continue;
+            java.util.ArrayList<Entity> group = new java.util.ArrayList<Entity>();
+            for (int k = 0; k < n && group.size() < 10; k++) {
+                Entity o = w.entities.get(k);
+                if (o.dead || o.type != Entity.CIVILIAN || (o.task != Dispatch.T_NONE && o.task != Dispatch.T_HIDE) || o == w.controlled || o.ride != null
+                        || o.rig != null || o.roof != null || o.crowdAt != null || o.caravan || World.hypot(o.x - e.x, o.y - e.y) > 45) continue;
+                group.add(o);
+            }
+            if (group.size() < 4) continue;
+            City.Building best = null;
+            float bd = 90;
+            for (int k = 0, m = w.city.buildings.size(); k < m; k++) {
+                City.Building b = w.city.buildings.get(k);
+                if (b.collapsed || b.holdout != null || b.lurkers > 0 || b.capacity < group.size() || !w.city.enterable(b)) continue;
+                float d = (float) World.hypot(b.doorX - e.x, b.doorY - e.y);
+                if (d < bd && w.spatial.countZombiesNear(b.doorX, b.doorY, 30) == 0) {
+                    bd = d;
+                    best = b;
+                }
+            }
+            if (best == null) continue;
+            World.Holdout h = found(best, false);
+            if (h == null) continue;
+            for (int k = 0; k < group.size(); k++) {
+                Entity o = group.get(k);
+                o.task = Dispatch.T_HIDE;
+                o.building = best;
+                o.leader = null;
+                o.holdout = h;
+                w.stories.note(o, "Holed up with " + (group.size() - 1) + " others at " + w.city.placeName(best.doorX, best.doorY));
+            }
+            w.dispatch.say(Dispatch.WHO_INFO, null, "News: " + group.size() + " people with nowhere to run have barricaded themselves in on "
+                    + w.city.placeName(best.doorX, best.doorY) + ". They're calling themselves " + h.name + ".", best.doorX, best.doorY);
+            w.stats.card("Holding out: " + h.name, best.doorX, best.doorY);
+            return;
+        }
+    }
+
     void updateHoldouts(float dt) {
+        unarmedGroups(dt);
         w.holdoutTimer -= dt;
         boolean tick = w.holdoutTimer <= 0;
         if (tick) w.holdoutTimer = 1;
