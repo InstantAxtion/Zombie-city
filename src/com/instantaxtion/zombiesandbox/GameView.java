@@ -1146,7 +1146,8 @@ final class GameView extends View implements Menu.Host {
                 x += bw + gap;
             }
         }
-        float th = 32 * dp, tgap = (portrait ? 4 : 5) * dp, tw, tx;
+        // ((1.0) 40 tall, not 32: easier to hit.)
+        float th = 40 * dp, tgap = (portrait ? 4 : 5) * dp, tw, tx;
         int nb = TOP_BUTTONS;
         if (portrait) {
             tw = (uw - 16 * dp - tgap * (nb - 1)) / nb;

@@ -291,14 +291,15 @@ final class Hud {
                     my((gv.camY + gv.barTop / gv.scale)), gv.stroke);
             c.restore();
             // ((31.5) And in the top corner, Info: the tactical map, hot spots, timeline, radio log and stats.)
-            gv.infoBtn.set(gv.miniRect.left - 4 * gv.dp, gv.miniRect.top - 4 * gv.dp, gv.miniRect.left + 18 * gv.dp, gv.miniRect.top + 18 * gv.dp);
+            // ((1.0) Tap areas a finger can hit (about 40dp), the icons drawn in the middle of them as before.)
+            gv.infoBtn.set(gv.miniRect.left - 13 * gv.dp, gv.miniRect.top - 13 * gv.dp, gv.miniRect.left + 27 * gv.dp, gv.miniRect.top + 27 * gv.dp);
             drawInfoIcon(c, gv.infoBtn.centerX(), gv.infoBtn.centerY());
             // ((27.5) Halfway down the left edge, the overlays: a tap goes on to the next (heat, reach, off), with its key below the minimap.)
-            gv.overlayBtn.set(gv.miniRect.left - 10 * gv.dp, gv.miniRect.centerY() - 9 * gv.dp, gv.miniRect.left + 8 * gv.dp, gv.miniRect.centerY() + 9 * gv.dp);
+            gv.overlayBtn.set(gv.miniRect.left - 21 * gv.dp, gv.miniRect.centerY() - 20 * gv.dp, gv.miniRect.left + 19 * gv.dp, gv.miniRect.centerY() + 20 * gv.dp);
             drawOverlayIcon(c, gv.overlayBtn.centerX(), gv.overlayBtn.centerY());
             if (gv.overlays.mode != Overlays.OFF) drawOverlayKey(c, gv.miniRect.right, gv.miniRect.bottom + 6 * gv.dp);
             // A little x in the corner closes it.
-            gv.miniX.set(gv.miniRect.right - 16 * gv.dp, gv.miniRect.top - 2 * gv.dp, gv.miniRect.right + 2 * gv.dp, gv.miniRect.top + 16 * gv.dp);
+            gv.miniX.set(gv.miniRect.right - 27 * gv.dp, gv.miniRect.top - 13 * gv.dp, gv.miniRect.right + 13 * gv.dp, gv.miniRect.top + 27 * gv.dp);
             gv.fill.setColor(0xE0101216);
             c.drawCircle(gv.miniX.centerX(), gv.miniX.centerY(), 8 * gv.dp, gv.fill);
             gv.stroke.setColor(0xFFC8CCD2);
