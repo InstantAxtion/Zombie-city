@@ -144,6 +144,8 @@ final class Death {
         // (For one of the dead, who they were: kept in case it gets up again.)
         c.origin = e.isUndead() ? e.origin : e.type;
         c.nameSeed = e.nameSeed;
+        c.home = e.home;
+        c.work = e.work;
         c.vx = e.knockX;
         c.vy = e.knockY;
         c.spin = (e.knockX != 0 || e.knockY != 0) ? (w.rnd.nextFloat() - 0.5f) * 12 : 0;
@@ -256,6 +258,12 @@ final class Death {
                     z.nameSeed = c.nameSeed;
                     Integer by = w.bitBy.get(c.nameSeed);
                     if (by != null) w.victims.put(by, w.victims.containsKey(by) ? w.victims.get(by) + 1 : 1);
+                    // ((1.0) They remember: for a while, with nothing else to go for, they drift back home - or to work.)
+                    City.Building back = c.home != null && w.rnd.nextFloat() < 0.75f ? c.home : c.work != null ? c.work : c.home;
+                    if (back != null && !back.collapsed) {
+                        z.pastLife = back;
+                        z.drift = 240;
+                    }
                     // Freshly turned: fast and hungry for a while.
                     z.fresh = 45;
                     z.speed *= World.freshWalk(z);

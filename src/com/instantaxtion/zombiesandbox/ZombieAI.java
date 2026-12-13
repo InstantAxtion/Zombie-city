@@ -191,8 +191,10 @@ final class ZombieAI {
         }
         if (noiseStep(z)) return;
         // Hunger draws the dead towards the living they can smell nearby.
+        // ((1.0) The rain washes the scent out.)
         int dist = w.city.fieldAt(w.city.humanDist, z.x, z.y);
-        if (dist < World.SCENT && w.movement.followField(z, w.city.humanDist, z.speed)) return;
+        if (dist < World.SCENT * (1 - 0.5f * w.climate.rain) && w.movement.followField(z, w.city.humanDist, z.speed)) return;
+        if (z.pastLife != null && driftHome(z, dt)) return;
         if (z.leadsHorde) {
             roam(z);
             return;
@@ -203,6 +205,24 @@ final class ZombieAI {
             return;
         }
         w.movement.wander(z, z.speed * 0.45f);
+    }
+
+    /** ((1.0) Back to the home (or work) it remembers, to stand at the door; it forgets, in time. */
+    private boolean driftHome(final Entity z, final float dt) {
+        City.Building b = z.pastLife;
+        z.drift -= dt;
+        if (z.drift <= 0 || b.collapsed) {
+            z.pastLife = null;
+            return false;
+        }
+        float d = (float) World.hypot(b.doorX - z.x, b.doorY - z.y);
+        if (d < 12) {
+            w.movement.steer(z, 0, 0, 0);
+            if (w.rnd.nextFloat() < dt * 0.15f) w.emit(Sfx.GROAN, z.x, z.y);
+            return true;
+        }
+        w.wilds.walkToSpot(z, b.doorX, b.doorY, z.speed * 0.6f);
+        return true;
     }
 
     /** Its clocks run down, and now and then it groans. */

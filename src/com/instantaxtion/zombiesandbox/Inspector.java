@@ -282,6 +282,8 @@ final class Inspector {
             if (e.leadsHorde && e.hordeSize > 1) return "Leading a horde of " + e.hordeSize;
             if (e.hordeLeader != null) return "Shambling along with a horde";
             if (e.noiseTimer > 0) return "Heading for a noise";
+            if (e.pastLife != null) return e.pastLife.kind == City.HOUSE || e.pastLife.kind == City.APARTMENT ? "Drifting back to the home it remembers"
+                    : "Drifting back to work" + (e.pastLife.name != null ? " at " + e.pastLife.name : "");
             return "Wandering, hungry";
         }
         String s = doingNow(e);
