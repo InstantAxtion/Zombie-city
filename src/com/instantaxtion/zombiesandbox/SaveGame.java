@@ -22,7 +22,7 @@ final class SaveGame {
     // ((27.5) 80: the calls going on (CallSave), after the vehicles.)
     // ((27.5) 81: each base's raiding (raider base, ground cleared, raids, hold-ups, bases robbed), after the calls.)
     // ((28.0) 82: how many have volunteered so far, police and army, after the raiding (the cap is for the whole game).)
-    private static final int VERSION = 83;
+    private static final int VERSION = 84;
 
     private SaveGame() {
     }
@@ -249,6 +249,7 @@ final class SaveGame {
             out.writeFloat(w.climate.hour);
             out.writeInt(w.climate.weather);
             out.writeFloat(w.climate.weatherT);
+            w.dynamics.write(out);
             out.writeBoolean(w.hospitalLost);
             out.writeInt(w.armedAtStores);
             out.writeBoolean(w.guardCalled);
@@ -821,6 +822,7 @@ final class SaveGame {
             w.climate.hour = in.readFloat();
             w.climate.weather = in.readInt();
             w.climate.weatherT = in.readFloat();
+            w.dynamics.read(in);
             w.hospitalLost = in.readBoolean();
             w.armedAtStores = in.readInt();
             w.guardCalled = in.readBoolean();

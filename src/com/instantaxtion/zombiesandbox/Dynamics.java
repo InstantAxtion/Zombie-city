@@ -358,6 +358,47 @@ final class Dynamics {
         }
     }
 
+    /** ((1.0) Kept in the save: where people died, the last stands, the memorials and the homes nobody came back to. */
+    void write(java.io.DataOutputStream out) throws java.io.IOException {
+        out.writeBoolean(remembered);
+        out.writeInt(gw);
+        out.writeInt(deaths == null ? -1 : deaths.length);
+        if (deaths != null) for (int d : deaths) out.writeInt(d);
+        out.writeInt(stands.size());
+        for (float[] s : stands) {
+            out.writeFloat(s[0]);
+            out.writeFloat(s[1]);
+        }
+        float[][] ms = memorials;
+        out.writeInt(ms.length);
+        for (float[] m : ms) {
+            out.writeFloat(m[0]);
+            out.writeFloat(m[1]);
+            out.writeFloat(m[2]);
+        }
+        java.util.List<City.Building> bs = w.city.buildings;
+        out.writeInt(bs.size());
+        for (int i = 0; i < bs.size(); i++) out.writeShort(Math.min(Short.MAX_VALUE, bs.get(i).lostHere));
+    }
+
+    void read(java.io.DataInputStream in) throws java.io.IOException {
+        remembered = in.readBoolean();
+        gw = in.readInt();
+        int n = in.readInt();
+        deaths = n < 0 ? null : new int[n];
+        for (int i = 0; i < n; i++) deaths[i] = in.readInt();
+        stands.clear();
+        for (int i = 0, m = in.readInt(); i < m; i++) stands.add(new float[]{in.readFloat(), in.readFloat()});
+        float[][] ms = new float[in.readInt()][];
+        for (int i = 0; i < ms.length; i++) ms[i] = new float[]{in.readFloat(), in.readFloat(), in.readFloat()};
+        memorials = ms;
+        java.util.List<City.Building> bs = w.city.buildings;
+        for (int i = 0, m = in.readInt(); i < m; i++) {
+            int v = in.readShort();
+            if (i < bs.size()) bs.get(i).lostHere = v;
+        }
+    }
+
     /** A home where everyone who lived there is gone: no lights at night. */
     static boolean emptyHome(City.Building b) {
         return b.residents > 0 && b.lostHere >= b.residents;

@@ -328,6 +328,17 @@ final class War {
                 if (w.callsLost) w.timeline("The 911 call centre was overrun", c.callCentre.doorX, c.callCentre.doorY);
             }
         }
+        // ((1.0) The works depot: its crews fix the districts' power, phones and water.)
+        if (c.worksDepot != null) {
+            w.worksThreat = threat(c.worksDepot, w.worksThreat);
+            boolean was = w.worksLost;
+            w.worksLost = lost(c.worksDepot, w.worksThreat, w.worksLost);
+            if (w.worksLost != was) {
+                w.dispatch.say(Dispatch.WHO_INFO, null, w.worksLost ? "News: The public works depot has been overrun. There's nobody left to fix the power or the water."
+                        : "News: Public works crews are back at the depot. Repairs can start again.", c.worksDepot.doorX, c.worksDepot.doorY);
+                if (w.worksLost) w.timeline("The works depot was overrun", c.worksDepot.doorX, c.worksDepot.doorY);
+            }
+        }
         City.Building ct = c.courthouse;
         if (ct != null && !ct.collapsed) {
             w.courtThreat = threat(ct, w.courtThreat);

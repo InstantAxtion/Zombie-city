@@ -99,10 +99,10 @@ final class Utilities {
                     waterOut[d] = true;
                     w.dispatch.say(Dispatch.WHO_INFO, null, "No power for the pumps in " + name + ": the taps have run dry. People there are heading out to find water.", ds.cx, ds.cy);
                 }
-                if (outFor[d] > 90 && dead[d] <= 2 && w.rnd.nextFloat() < 0.15f) {
+                if (outFor[d] > 90 && dead[d] <= 2 && !w.worksLost && w.rnd.nextFloat() < 0.15f) {
                     powerOut[d] = false;
                     waterOut[d] = false;
-                    w.dispatch.say(Dispatch.WHO_INFO, null, "Repair crews have the power back on in " + name + ".", ds.cx, ds.cy);
+                    w.dispatch.say(Dispatch.WHO_INFO, null, "Public works crews have the power back on in " + name + ".", ds.cx, ds.cy);
                     w.timeline("Power restored in " + name, ds.cx, ds.cy);
                 }
             }
@@ -114,7 +114,7 @@ final class Utilities {
                 }
             } else {
                 phoneFor[d] += step;
-                if (phoneFor[d] > 60 && calls[d] < 2 && (!powerOut[d] || phoneFor[d] > 240)) {
+                if (phoneFor[d] > (w.worksLost ? 180 : 60) && calls[d] < 2 && (!powerOut[d] || phoneFor[d] > 240)) {
                     phoneOut[d] = false;
                     w.dispatch.say(Dispatch.WHO_INFO, null, "Phones are working again in " + name + ".", ds.cx, ds.cy);
                 }

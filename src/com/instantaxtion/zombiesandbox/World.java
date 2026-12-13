@@ -2344,6 +2344,8 @@ final class World {
     /** ((1.0) How long the dead have held City Hall, the call centre and the courthouse; the courthouse lost. */
     transient float hallThreat, callsThreat, courtThreat, courtSaid;
     transient boolean courtLost;
+    /** ((1.0) The works depot overrun: no crews to repair the power, phones and water (see Utilities). */
+    transient float worksThreat;
     /** Inmates still locked up in the jail, and whether they've broken out. */
     int inmates;
     boolean jailBroken;

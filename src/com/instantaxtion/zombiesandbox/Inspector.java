@@ -537,7 +537,7 @@ final class Inspector {
                         : "The " + g[1] + ": reservists muster here and drive out when the " + g[2] + " calls them up";
                 break;
             }
-            case City.WORKS: role = "The city works depot"; break;
+            case City.WORKS: role = "The city works depot: its crews fix the power, phones and water" + (gv.world.worksLost ? " (overrun)" : ""); break;
         }
         if (role == null) {
             // ((11.5) What the kinds of building are good for.)
