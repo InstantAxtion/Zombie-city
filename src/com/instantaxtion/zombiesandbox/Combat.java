@@ -420,7 +420,8 @@ final class Combat {
         float mx = e.x + ca * e.radius * (soldier ? 2.5f : 2f) - sa * e.radius * 0.3f;
         float my = e.y + sa * e.radius * (soldier ? 2.5f : 2f) + ca * e.radius * 0.3f;
         boolean scoped = e.role == Entity.ROLE_SNIPER || e.role == Entity.ROLE_MARKSMAN || e.weapon == Entity.W_DMR;
-        float hit = accuracy * (1 - (scoped ? 0.1f : 0.4f) * d / range) + (t.type == Entity.BRUTE ? 0.1f : t.type == Entity.GIANT ? 0.2f : 0);
+        // ((31.6) Less lost at range, 0.4 to 0.3 unscoped: the city wins more often.)
+        float hit = accuracy * (1 - (scoped ? 0.1f : 0.3f) * d / range) + (t.type == Entity.BRUTE ? 0.1f : t.type == Entity.GIANT ? 0.2f : 0);
         // ((17.6) Behind cover, half as easy to hit; pinned down by fire, a worse shot.)
         // ((18.4) A police drone overhead marks them: the city's shots at them go true, and cover doesn't hide them.)
         boolean marked = !e.isZombie() && t.isZombie() && w.fieldworks.droneOver(t.x, t.y);

@@ -49,7 +49,11 @@ final class Unstick {
 
     private void watch(Entity e) {
         boolean trying = e.want > 2 && e.ride == null && e.building == null && e != w.controlled && e.type != Entity.DOG
-                && !(e.isArmed() && standing(e)) && e.stun <= 0;
+                && !(e.isArmed() && standing(e)) && e.stun <= 0 && e.busyT <= w.time
+                // (Not one of the dead pressed in a crowd of them: that's a horde at something, not one lost.)
+                && !(e.isUndead() && w.spatial.countZombiesNear(e.x, e.y, 18) >= 4)
+                // (Nor someone in a crush of people - a queue at a gate, a crowd at a door - which moves when it moves.)
+                && !(!e.isUndead() && w.spatial.countCiviliansNear(e.x, e.y, 18) >= 5);
         if (!trying || Float.isNaN(e.watchX) || Math.abs(e.x - e.watchX) > NEAR || Math.abs(e.y - e.watchY) > NEAR) {
             e.watchX = e.x;
             e.watchY = e.y;

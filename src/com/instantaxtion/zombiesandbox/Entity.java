@@ -501,6 +501,8 @@ final class Entity {
     transient int watchLvl;
     /** ((31.6) When an armed one with nothing to shoot next looks round for the dead close by.) */
     transient float contactCd;
+    /** ((31.6) Until when it's meant to be stood where it is - at a wall, a door, a car, feeding: Unstick leaves it be.) */
+    transient float busyT;
     /** ((12.0) When their route was last thrown out for a first corner they couldn't see.) */
     transient float replanAt = -99;
     /** ((12.0) Until when a field that led nowhere from here is left alone, for a planned route instead.) */

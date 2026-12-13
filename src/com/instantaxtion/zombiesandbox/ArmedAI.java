@@ -1669,7 +1669,9 @@ final class ArmedAI {
                             // ((31.0) Map version 51: officers trained to hold together - a little longer before falling back.)
                             + (!soldier ? 1.5f : 0)
                             // ((27.5) On a commander's line, with the others either side: they stand a little longer.)
-                            + (e.lineT > w.time && e.cmdBy != null && !e.cmdBy.dead ? 1.5f : 0);
+                            + (e.lineT > w.time && e.cmdBy != null && !e.cmdBy.dead ? 1.5f : 0)
+                            // ((31.6) Everyone a little steadier: they broke and ran from fights they were winning.)
+                            + 1;
                     if (odds >= nerve - (e.goal == World.A_FALLBACK ? 1.5f : 0))
                         w.armedScore[World.A_FALLBACK] = 0.6f + 0.05f * (odds - nerve) + (stock < 0.4f ? 0.15f : 0) + 0.15f * (World.caution(e) - 0.5f)
                                 + (e.kills > 10 ? -0.05f : 0);

@@ -300,8 +300,8 @@ final class Rides {
     float runOver(float x, float y, float r, float speed, float angle) {
         if (speed < 20) return 0;
         float impact = 0;
-        int cx0 = Math.max(0, (int) ((x - r - 8) / World.CELL)), cx1 = Math.min(w.gw - 1, (int) ((x + r + 8) / World.CELL));
-        int cy0 = Math.max(0, (int) ((y - r - 8) / World.CELL)), cy1 = Math.min(w.gh - 1, (int) ((y + r + 8) / World.CELL));
+        int cx0 = Math.max(0, (int) ((x - r - 16) / World.CELL)), cx1 = Math.min(w.gw - 1, (int) ((x + r + 16) / World.CELL));
+        int cy0 = Math.max(0, (int) ((y - r - 16) / World.CELL)), cy1 = Math.min(w.gh - 1, (int) ((y + r + 16) / World.CELL));
         float fx = (float) Math.cos(angle), fy = (float) Math.sin(angle);
         for (int cy = cy0; cy <= cy1; cy++)
             for (int cx = cx0; cx <= cx1; cx++) {
@@ -310,7 +310,16 @@ final class Rides {
                     Entity o = w.sorted[k];
                     if (o.dead) continue;
                     float ddx = o.x - x, ddy = o.y - y, reach = r + o.radius;
-                    if (ddx * ddx + ddy * ddy > reach * reach) continue;
+                    float d2 = ddx * ddx + ddy * ddy;
+                    // ((31.6) Someone on foot just ahead of it steps out of its way in time, as people do, rather than
+                    // stand there until the bumper pushes them aside: 950 shoves a game on Archipelago.)
+                    if (!o.isZombie() && d2 > reach * reach && d2 < (reach + 8) * (reach + 8) && ddx * fx + ddy * fy > 0
+                            && o.ride == null && o != w.controlled) {
+                        float side = ddx * -fy + ddy * fx >= 0 ? 1 : -1;
+                        w.movement.tryMove(o, -fy * side * 1.5f, fx * side * 1.5f);
+                        continue;
+                    }
+                    if (d2 > reach * reach) continue;
                     // Push sideways out of the lane.
                     float side = ddx * -fy + ddy * fx >= 0 ? 1 : -1;
                     w.movement.tryMove(o, -fy * side * 6 + fx * 3, fx * side * 6 + fy * 3);

@@ -158,19 +158,30 @@ final class ZombieAI {
         }
         if (chaseStep(z, t, dt)) return;
         // At the wall of a safe zone with people inside: claw at it.
-        if (w.dispatch.wallOwner != null && clawWall(z, dt)) return;
+        if (w.dispatch.wallOwner != null && clawWall(z, dt)) {
+            // ((31.6) Meant to be stood there: Unstick leaves it be.)
+            z.busyT = w.time + 2;
+            return;
+        }
         if (lastSeenStep(z)) return;
         if (searchStep(z)) return;
         if (lookAbout(z)) return;
-        if (feedStep(z, dt)) return;
+        if (feedStep(z, dt)) {
+            z.busyT = w.time + 2;
+            return;
+        }
         // ((26.0) A car stopped with people in it close by: at the car, before any door. The dead used to walk past a
         // stopped car full of people to a house further off, so in a street of occupied houses nothing clawed at one.)
         Fleet.Vehicle car = carFor(z, 100);
         if (car != null && Math.abs(car.speed) < World.CLAW_SPEED) {
             goForCar(z, car);
+            z.busyT = w.time + 2;
             return;
         }
-        if (doorStep(z, dt)) return;
+        if (doorStep(z, dt)) {
+            z.busyT = w.time + 2;
+            return;
+        }
         // Cars: chase the ones driving past and claw at the ones that stop.
         // ((26.0) The clawing itself, and the damage, is the vehicle's: see clawAt.)
         if (car != null) {
@@ -274,7 +285,10 @@ final class ZombieAI {
             // Seen through a fence or across the highway barrier: the way round (by smell), not into it.
             if (d > 16 && !w.city.passLine(z.x, z.y, t.x, t.y)) {
                 // Right up against a safe zone's wall with them on the other side: tear at it.
-                if (w.dispatch.wallOwner != null && clawWall(z, dt)) return true;
+                if (w.dispatch.wallOwner != null && clawWall(z, dt)) {
+                    z.busyT = w.time + 2;
+                    return true;
+                }
                 // ((13.4) Just the other side of a fence or a barricade: straight at it, to climb over (see
                 // zombieClimb), rather than all the way round.)
                 if (d < World.CLIMB_REACH && w.movement.climbable(z, t)) {

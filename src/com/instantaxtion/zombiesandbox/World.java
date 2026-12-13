@@ -351,7 +351,8 @@ final class World {
     /** How fast sprinting uses up stamina (per second, out of 1). */
     static float STAMINA_DRAIN = 0.1f;
     /** Balance: how much of a gun's damage counts against zombies, and how likely a bite is to infect. */
-    static float GUN_DAMAGE = 0.2f, BITE_INFECT = 2.2f;
+    // ((31.6) BITE_INFECT 2.2 to 1.9: the city wins more often.)
+    static float GUN_DAMAGE = 0.2f, BITE_INFECT = 1.9f;
     /** Chance any hit on a zombie is a headshot that drops it on the spot. */
     static float HEADSHOT = 0.04f;
     /** ((12.1) Balance) How much of the time police and soldiers land the stopping shot they're trained for. */
