@@ -170,9 +170,9 @@ final class GameView extends View implements Menu.Host {
             "Every inmate breaks out of the prison at once (maps with a prison); the police round them up",
             "The crowd here riots for a couple of minutes: looting, cars set alight, riot police called in",
             "Tap a safe zone, survivor base or police station: an escorted column of trucks brings it ammunition"};
-    static final int BTN_PAUSE = 0, BTN_SPEED = 1, BTN_BRUSH = 2, BTN_CLEAR = 3, BTN_MENU = 4, BTN_TOP = 5;
+    static final int BTN_PAUSE = 0, BTN_SPEED = 1, BTN_BRUSH = 2, BTN_CLEAR = 3, BTN_MENU = 4, BTN_TOP = 5, BTN_WATCH = 6;
     /** ((21.4) The 3D / bird's-eye button went to Settings, View.) */
-    static final int TOP_BUTTONS = 6;
+    static final int TOP_BUTTONS = 7;
     /** ((1.0) Half speed too, for watching a fight closely.) */
     static final float[] SPEEDS = {0.5f, 1, 2, 4, 8};
     static final String[] SPEED_NAMES = {"\u00BDx", "1x", "2x", "4x", "8x"};
@@ -361,7 +361,7 @@ final class GameView extends View implements Menu.Host {
     /** ((1.0) Three tip cards for a new player, one after another; a tap moves on to the next. */
     static final String[] TIPS = {
             "Pick a unit or tool below, then tap the city to place it.  Drag to look around, pinch to zoom.",
-            "Tap anyone or any vehicle to follow it and see what it's doing.  Info (top) has the map, hot spots and stories.",
+            "Tap anyone or any vehicle to follow it, or Watch (top) to jump to the action.  Info has the map, hot spots and stories.",
             "Pause, slow it down or speed it up with the buttons at the top.  It's your sandbox: nothing to win, nothing to lose."};
     static final float TIP_SECONDS = 9;
 
@@ -1389,8 +1389,98 @@ final class GameView extends View implements Menu.Host {
         }
     }
 
+    /** ((1.0) The Watch button: asked for, waiting for the simulation's turn; and how far through the list it's got. */
+    volatile boolean watchAsk;
+    private int watchIdx;
+
+    /**
+     * ((1.0) The Watch button: follows the next thing worth seeing - whoever's doing the most in the biggest fights,
+     * a named horde, people on a roof waving for help, a caravan on the move - or, with nothing going on, someone going
+     * about their day. Pressed again, on to the next. (On the simulation's thread, or with it paused.)
+     */
+    void watchNext() {
+        World w = world;
+        if (w == null || w.controlled != null) return;
+        java.util.ArrayList<Entity> pick = new java.util.ArrayList<Entity>();
+        java.util.ArrayList<String> why = new java.util.ArrayList<String>();
+        java.util.List<World.HotSpot> spots = w.hotSpots(4);
+        for (int s = 0; s < spots.size(); s++) {
+            World.HotSpot h = spots.get(s);
+            Entity best = null, nearZ = null;
+            float bestScore = -1, zd = Float.MAX_VALUE;
+            for (int i = 0, n = w.entities.size(); i < n; i++) {
+                Entity e = w.entities.get(i);
+                if (e.dead) continue;
+                float dx = e.x - h.x, dy = e.y - h.y, d = dx * dx + dy * dy;
+                if (d > 180 * 180) continue;
+                if (e.isZombie()) {
+                    if (d < zd) {
+                        zd = d;
+                        nearZ = e;
+                    }
+                } else if (e.canShoot()) {
+                    float score = e.kills + 1 - d / (180 * 180);
+                    if (score > bestScore) {
+                        bestScore = score;
+                        best = e;
+                    }
+                }
+            }
+            Entity e = best != null ? best : nearZ;
+            if (e != null && !pick.contains(e)) {
+                pick.add(e);
+                why.add("The fight at " + h.place);
+            }
+        }
+        Entity roof = null, caravan = null;
+        for (int i = 0, n = w.entities.size(); i < n; i++) {
+            Entity e = w.entities.get(i);
+            if (e.dead) continue;
+            if (e.hordeName != null && e.leadsHorde && !pick.contains(e)) {
+                pick.add(e);
+                why.add(World.cap(e.hordeName));
+            }
+            if (roof == null && e.roof != null) roof = e;
+            if (caravan == null && e.caravan && e.leader == null && !e.isZombie()) caravan = e;
+        }
+        if (roof != null && !pick.contains(roof)) {
+            pick.add(roof);
+            why.add("Survivors on a roof");
+        }
+        if (caravan != null && !pick.contains(caravan)) {
+            pick.add(caravan);
+            why.add("A caravan of survivors");
+        }
+        if (pick.isEmpty()) {
+            int n = w.entities.size();
+            for (int c = 0; c < 60 && n > 0; c++) {
+                Entity e = w.entities.get(rnd.nextInt(n));
+                if (!e.dead && e.type == Entity.CIVILIAN) {
+                    pick.add(e);
+                    why.add("Someone going about their day");
+                    break;
+                }
+            }
+        }
+        if (pick.isEmpty()) {
+            w.say("Nothing to watch right now");
+            return;
+        }
+        int k = watchIdx++ % pick.size();
+        follow = pick.get(k);
+        followV = null;
+        inspectB = null;
+        inspectZ = null;
+        inspectBase = null;
+        w.say("Watching: " + why.get(k));
+    }
+
     /** ((31.3) The steps themselves: on the simulation's thread, or in turn when it's off. */
     void runSteps(int steps, float step) {
+        if (watchAsk) {
+            watchAsk = false;
+            watchNext();
+        }
         {
             // Never spend much more than about half a frame simulating: when that's used up, what's left of the
             // time goes in one last, longer step (up to a tenth of a second) instead of being lost.

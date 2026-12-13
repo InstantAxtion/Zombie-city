@@ -467,6 +467,11 @@ final class TouchInput {
             case BTN_MENU:
                 gv.menu.open(Menu.PAUSE);
                 break;
+            case BTN_WATCH:
+                // ((1.0) Off to whatever's worth seeing: with the game paused, now; otherwise on the simulation's turn.)
+                if (gv.simPaused && !gv.simBusy) gv.watchNext();
+                else gv.watchAsk = true;
+                break;
         }
     }
 

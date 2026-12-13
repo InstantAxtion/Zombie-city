@@ -1252,7 +1252,7 @@ final class Hud {
         gv.text.setTextSize(12.5f * gv.dp);
         drawStatsPanel(c, lh, d, rows);
         // Top buttons.
-        String[] top = {"", SPEED_NAMES[gv.speedIdx], "Brush " + BRUSHES[gv.brushIdx], "Clear", "Menu", "Kills"};
+        String[] top = {"", SPEED_NAMES[gv.speedIdx], "Brush " + BRUSHES[gv.brushIdx], "Clear", "Menu", "Kills", "Watch"};
         gv.text.setTextSize((gv.portrait ? 11 : 12) * gv.dp);
         gv.text.setTextAlign(Paint.Align.CENTER);
         drawTopButtons(c, top);
