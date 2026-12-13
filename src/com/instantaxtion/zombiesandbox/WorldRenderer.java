@@ -78,9 +78,79 @@ final class WorldRenderer {
             gv.fill.setColor(Hud.fadeCol(0x20FFFFFF, fade));
             c.drawCircle(x - r * 0.3f, y - r * 0.3f, r * 0.35f, gv.fill);
         } else {
-            gv.fill.setColor(Hud.fadeCol(gv.world.dcol[i], fade));
+            int col = gv.world.dcol[i];
+            // ((1.0) Blood: a splatter, not a disc - one of a few stamps (see splat), turned and mirrored by its slot.)
+            if (r * gv.scale > 2.5f && ((col >> 16) & 255) > 2 * ((col >> 8) & 255) + 10) {
+                gv.splatPaint.setColor(Hud.fadeCol(col, fade));
+                c.save();
+                c.translate(x, y);
+                c.rotate((i * 137) % 360);
+                if ((i & 1) == 1) c.scale(-1, 1);
+                gv.oval.set(-r * 1.45f, -r * 1.45f, r * 1.45f, r * 1.45f);
+                c.drawBitmap(splat(i % SPLATS), null, gv.oval, gv.splatPaint);
+                c.restore();
+                return;
+            }
+            gv.fill.setColor(Hud.fadeCol(col, fade));
             c.drawCircle(x, y, r, gv.fill);
         }
+    }
+
+    /** ((1.0) The blood stamps: masks tinted by the paint's colour, made once, the first time they're needed. */
+    private static final int SPLATS = 6;
+    private final android.graphics.Bitmap[] splats = new android.graphics.Bitmap[SPLATS];
+
+    private android.graphics.Bitmap splat(int k) {
+        android.graphics.Bitmap b = splats[k];
+        if (b != null) return b;
+        int n = 64;
+        b = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ALPHA_8);
+        Canvas bc = new Canvas(b);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        java.util.Random r = new java.util.Random(7700 + k * 131L);
+        float c0 = n / 2f;
+        int lumps = 5 + r.nextInt(4);
+        float[] lx = new float[lumps], ly = new float[lumps], lr = new float[lumps];
+        for (int j = 0; j < lumps; j++) {
+            double a = r.nextDouble() * Math.PI * 2;
+            float d = 3 + r.nextFloat() * 8;
+            lx[j] = c0 + (float) Math.cos(a) * d;
+            ly[j] = c0 + (float) Math.sin(a) * d;
+            lr[j] = 7 + r.nextFloat() * 7;
+        }
+        // The pool's rim, darker where it's drying; then the pool itself over the inside of it, so only the outer edge
+        // keeps the dark line.
+        p.setStyle(android.graphics.Paint.Style.STROKE);
+        p.setStrokeWidth(1.6f);
+        p.setAlpha(255);
+        for (int j = 0; j < lumps; j++) bc.drawCircle(lx[j], ly[j], lr[j], p);
+        p.setStyle(android.graphics.Paint.Style.FILL);
+        p.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC));
+        p.setAlpha(205);
+        for (int j = 0; j < lumps; j++) bc.drawCircle(lx[j], ly[j], lr[j] - 0.6f, p);
+        p.setXfermode(null);
+        // Thrown streaks ending in a drop, and spatter round about.
+        p.setStyle(android.graphics.Paint.Style.STROKE);
+        p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+        int streaks = 2 + r.nextInt(3);
+        for (int j = 0; j < streaks; j++) {
+            double a = r.nextDouble() * Math.PI * 2;
+            float l = 17 + r.nextFloat() * 11, ca = (float) Math.cos(a), sa = (float) Math.sin(a);
+            p.setStrokeWidth(2 + r.nextFloat() * 2.5f);
+            bc.drawLine(c0 + ca * 12, c0 + sa * 12, c0 + ca * l, c0 + sa * l, p);
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            bc.drawCircle(c0 + ca * (l + 1.5f), c0 + sa * (l + 1.5f), 2 + r.nextFloat() * 1.5f, p);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+        }
+        p.setStyle(android.graphics.Paint.Style.FILL);
+        int drops = 6 + r.nextInt(8);
+        for (int j = 0; j < drops; j++) {
+            double a = r.nextDouble() * Math.PI * 2;
+            float d = 16 + r.nextFloat() * 13;
+            bc.drawCircle(c0 + (float) Math.cos(a) * d, c0 + (float) Math.sin(a) * d, 0.8f + r.nextFloat() * 1.8f, p);
+        }
+        splats[k] = b;
+        return b;
     }
 
     void drawCloseUps(Canvas c) {
@@ -423,9 +493,27 @@ final class WorldRenderer {
                 gv.fill.setColor(k % 2 == 0 ? 0xFFA38D5E : 0xFF917C50);
                 c.drawCircle(b[0] - 5 + k * 5, b[1] + 3, 3, gv.fill);
             }
+            // ((1.0) A seam tied across each sandbag.)
+            gv.stroke.setColor(0xFF7A6840);
+            gv.stroke.setStrokeWidth(0.4f);
+            for (int k = 0; k < 3; k++) c.drawLine(b[0] - 5 + k * 5, b[1] + 0.6f, b[0] - 5 + k * 5, b[1] + 5.4f, gv.stroke);
             gv.fill.setColor(0xFF8A6238);
             c.drawRect(b[0] - 8, b[1] - 4, b[0] + 8, b[1] - 1.5f, gv.fill);
-            if (b[2] > 110) c.drawRect(b[0] - 7, b[1] - 1, b[0] + 7, b[1] + 1.2f, gv.fill);
+            boolean second = b[2] > 110;
+            if (second) c.drawRect(b[0] - 7, b[1] - 1, b[0] + 7, b[1] + 1.2f, gv.fill);
+            // ((1.0) The grain of the planks and the nails in them; splintered at the end once it's taken a beating.)
+            gv.stroke.setColor(0xFF6E4A2A);
+            gv.stroke.setStrokeWidth(0.3f);
+            c.drawLine(b[0] - 7.5f, b[1] - 3.1f, b[0] + 7.5f, b[1] - 3.3f, gv.stroke);
+            c.drawLine(b[0] - 7.5f, b[1] - 2.3f, b[0] + 3, b[1] - 2.2f, gv.stroke);
+            if (second) c.drawLine(b[0] - 6.5f, b[1] + 0.1f, b[0] + 6.5f, b[1] - 0.1f, gv.stroke);
+            gv.fill.setColor(0xFF3A3A3A);
+            c.drawCircle(b[0] - 7, b[1] - 2.7f, 0.35f, gv.fill);
+            c.drawCircle(b[0] + 7, b[1] - 2.7f, 0.35f, gv.fill);
+            if (b[2] < 140) {
+                gv.fill.setColor(0xFFC8A070);
+                c.drawRect(b[0] + 6.2f, b[1] - 4, b[0] + 8, b[1] - 1.5f, gv.fill);
+            }
             gv.fill.setColor(0xFFE8C547);
             c.drawRect(b[0] - 6, b[1] - 4, b[0] - 3, b[1] - 1.5f, gv.fill);
             c.drawRect(b[0] + 2, b[1] - 4, b[0] + 5, b[1] - 1.5f, gv.fill);
@@ -506,19 +594,63 @@ final class WorldRenderer {
             c.translate(a.x, a.y);
             c.rotate((float) Math.toDegrees(a.angle));
             boolean deer = a.kind == 0;
+            int coat = deer ? 0xFF8A6238 : 0xFFC8682A, id = System.identityHashCode(a);
             gv.fill.setColor(0x33000000);
             gv.oval.set(-4 + 1.5f, -2 + 1.5f, 4 + 1.5f, 2 + 1.5f);
             c.drawOval(gv.oval, gv.fill);
-            gv.fill.setColor(deer ? 0xFF8A6238 : 0xFFC8682A);
+            // ((1.0) Legs going under it as it moves (at a trot, or bounding when it bolts), still when it stands.)
+            float spd = (float) Math.sqrt(a.vx * a.vx + a.vy * a.vy);
+            float gait = spd > 2 ? (float) Math.sin(gv.world.time * (a.flee > 0 ? 22 : 12) + (id & 15)) * Math.min(1, spd / 20f) : 0;
+            gv.stroke.setColor(City.darken(coat, 0.6f));
+            gv.stroke.setStrokeWidth(deer ? 0.75f : 0.65f);
+            float fx = deer ? 2.4f : 1.6f, bx = deer ? -3.2f : -2.4f, lw = deer ? 2.6f : 2.0f, st = gait * (deer ? 1.6f : 1.2f);
+            c.drawLine(fx, -1.2f, fx + st, -lw, gv.stroke);
+            c.drawLine(fx, 1.2f, fx - st, lw, gv.stroke);
+            c.drawLine(bx, -1.2f, bx - st, -lw, gv.stroke);
+            c.drawLine(bx, 1.2f, bx + st, lw, gv.stroke);
+            if (!deer) {
+                // The brush of a tail, swinging, white-tipped.
+                float sw = (float) Math.sin(gv.world.time * 5 + id) * 0.8f + gait * 0.6f;
+                gv.stroke.setColor(coat);
+                gv.stroke.setStrokeWidth(1.4f);
+                c.drawLine(-3.2f, 0, -5.6f, sw, gv.stroke);
+                gv.fill.setColor(0xFFF2E8D8);
+                c.drawCircle(-5.9f, sw, 0.75f, gv.fill);
+            }
+            gv.fill.setColor(coat);
             gv.oval.set(deer ? -4.5f : -3.5f, deer ? -2 : -1.5f, deer ? 3.5f : 2.5f, deer ? 2 : 1.5f);
             c.drawOval(gv.oval, gv.fill);
+            // A paler belly line down the back, the neck, the head.
+            gv.fill.setColor(City.lighten(coat, 0.18f));
+            gv.oval.set(deer ? -3.5f : -2.6f, -0.5f, deer ? 2.5f : 1.8f, 0.5f);
+            c.drawOval(gv.oval, gv.fill);
+            gv.fill.setColor(coat);
             c.drawCircle(deer ? 4.2f : 3.2f, 0, deer ? 1.4f : 1.2f, gv.fill);
             if (deer) {
                 gv.fill.setColor(0xFFF2E8D8);
                 c.drawCircle(-4.3f, 0, 0.8f, gv.fill);
+                // A stag's antlers (some of them), or a doe's ears.
+                gv.stroke.setColor(0xFF6A5236);
+                gv.stroke.setStrokeWidth(0.45f);
+                if ((id & 3) == 0) {
+                    for (int s2 = -1; s2 <= 1; s2 += 2) {
+                        c.drawLine(4.0f, s2 * 0.8f, 3.2f, s2 * 3.2f, gv.stroke);
+                        c.drawLine(3.6f, s2 * 2.0f, 4.6f, s2 * 2.8f, gv.stroke);
+                        c.drawLine(3.3f, s2 * 2.8f, 2.4f, s2 * 3.4f, gv.stroke);
+                    }
+                } else {
+                    gv.fill.setColor(City.darken(coat, 0.8f));
+                    c.drawCircle(3.6f, -1.3f, 0.55f, gv.fill);
+                    c.drawCircle(3.6f, 1.3f, 0.55f, gv.fill);
+                }
+                gv.fill.setColor(0xFF2A2018);
+                c.drawCircle(5.4f, 0, 0.35f, gv.fill);
             } else {
-                gv.fill.setColor(0xFFF2E8D8);
-                c.drawCircle(-4.2f, 0, 0.9f, gv.fill);
+                // Pointed ears and the dark nose.
+                gv.fill.setColor(0xFF3A2418);
+                c.drawCircle(2.9f, -1.1f, 0.5f, gv.fill);
+                c.drawCircle(2.9f, 1.1f, 0.5f, gv.fill);
+                c.drawCircle(4.4f, 0, 0.35f, gv.fill);
             }
             c.restore();
         }
@@ -1804,9 +1936,25 @@ final class WorldRenderer {
         c.drawRect(x - hw, y - hh, x + hw, y + hh, gv.fill);
         gv.fill.setColor(ridge);
         c.drawRect(x - hw, y - hh, x + hw, y - 0.6f, gv.fill);
+        // ((1.0) The shaded slope, the seams of the canvas, the door flap, and the guy ropes out to the pegs.)
+        gv.fill.setColor(City.darken(canvas, 0.85f));
+        c.drawRect(x - hw, y + 0.6f, x + hw, y + hh, gv.fill);
         gv.stroke.setColor(City.darken(canvas, 0.7f));
         gv.stroke.setStrokeWidth(0.7f);
         c.drawLine(x - hw, y, x + hw, y, gv.stroke);
+        gv.stroke.setStrokeWidth(0.35f);
+        for (float sx = x - hw + hw * 0.5f; sx < x + hw - 0.5f; sx += hw * 0.5f) {
+            c.drawLine(sx, y - hh, sx, y - 0.6f, gv.stroke);
+            c.drawLine(sx, y + 0.6f, sx, y + hh, gv.stroke);
+        }
+        gv.fill.setColor(City.darken(canvas, 0.55f));
+        c.drawRect(x + hw - 0.8f, y - hh * 0.55f, x + hw + 0.5f, y + hh * 0.55f, gv.fill);
+        gv.stroke.setColor(0x66E8E0CC);
+        gv.stroke.setStrokeWidth(0.3f);
+        c.drawLine(x - hw, y - hh, x - hw - 2, y - hh - 2, gv.stroke);
+        c.drawLine(x - hw, y + hh, x - hw - 2, y + hh + 2, gv.stroke);
+        c.drawLine(x + hw, y - hh, x + hw + 2, y - hh - 2, gv.stroke);
+        c.drawLine(x + hw, y + hh, x + hw + 2, y + hh + 2, gv.stroke);
     }
 
     /** A leafy canopy: overlapping clumps, shaded underneath and lit on top, each tree a little different. */
@@ -1880,6 +2028,11 @@ final class WorldRenderer {
                     gv.fill.setColor((k + row) % 2 == 0 ? 0xFFB9A57A : 0xFFA8946A);
                     gv.oval.set(b[0] - 8 + k * 5.4f + row * 2.7f, b[1] - row * 4.5f - 1, b[0] - 2.4f + k * 5.4f + row * 2.7f, b[1] - row * 4.5f + 4);
                     c.drawRoundRect(gv.oval, 2, 2, gv.fill);
+                    // ((1.0) Its seam, and the tied end.)
+                    gv.stroke.setColor(0xFF8A7650);
+                    gv.stroke.setStrokeWidth(0.35f);
+                    c.drawLine(gv.oval.left + 0.8f, gv.oval.centerY(), gv.oval.right - 0.8f, gv.oval.centerY(), gv.stroke);
+                    c.drawLine(gv.oval.right - 1.2f, gv.oval.top + 1, gv.oval.right - 1.2f, gv.oval.bottom - 1, gv.stroke);
                 }
             if (left < 0.5f) {
                 gv.fill.setColor(0xFF8A7650);

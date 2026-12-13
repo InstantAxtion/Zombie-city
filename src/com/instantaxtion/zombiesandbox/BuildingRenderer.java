@@ -335,7 +335,8 @@ final class BuildingRenderer {
             c.drawCircle(x, y, r, gv.fill);
             // The canopy sways gently in the breeze.
             float sway = (float) Math.sin(gv.world.time * 1.3f + t[0] * 0.07f + t[1] * 0.05f) * 0.9f * ts;
-            if (gv.realistic && gv.scale > 2.5f) {
+            // ((1.0) The leafy canopy from nearer the usual zoom (was only above 2.5).)
+            if (gv.realistic && gv.scale > 1.6f) {
                 gv.worldRenderer.drawRealTree(c, x, y, r, sway, ts, 1 - see * 0.5f, (int) (t[0] * 7 + t[1] * 13));
                 continue;
             }
@@ -343,6 +344,13 @@ final class BuildingRenderer {
             c.drawCircle(x - 1.5f * ts + sway * 0.6f, y - 1.5f * ts + sway * 0.3f, r * 0.65f, gv.fill);
             gv.fill.setColor(alpha(0xFF4C8A3A, 1 - see * 0.5f));
             c.drawCircle(x - 2.5f * ts + sway, y - 2.5f * ts + sway * 0.5f, r * 0.3f, gv.fill);
+            // ((1.0) A second clump to one side, so the classic trees aren't all the same bullseye.)
+            int sd = (int) (t[0] * 7 + t[1] * 13) & 3;
+            if (sd != 0) {
+                float ox = (sd == 1 ? 1 : -1) * r * 0.45f, oy = (sd == 2 ? 1 : -0.5f) * r * 0.4f;
+                gv.fill.setColor(alpha(0xFF356A28, 1 - see * 0.5f));
+                c.drawCircle(x + ox + sway * 0.5f, y + oy + sway * 0.25f, r * 0.42f, gv.fill);
+            }
         }
     }
 

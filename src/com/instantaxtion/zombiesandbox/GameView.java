@@ -124,6 +124,8 @@ final class GameView extends View implements Menu.Host {
     /** ((24.0) The marks along a jet's or helicopter's side, for drawing: not a new array for each one each frame. */
     static final float[] SIDE_MARKS = {-3.6f, -2.0f, 2.0f, 3.6f};
     final RectF bannerRect = new RectF(), boatRect = new RectF();
+    /** ((1.0) For the blood stamps: their colour from the paint, smoothed when scaled. */
+    final Paint splatPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     final java.util.ArrayList<RectF> hotPool = new java.util.ArrayList<RectF>(), timePool = new java.util.ArrayList<RectF>(),
             tacPool = new java.util.ArrayList<RectF>();
 
