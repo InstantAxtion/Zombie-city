@@ -297,14 +297,55 @@ final class War {
 
     /** Broadcasts get out: the power's on and City Hall (if the city has one) is still running. */
     boolean broadcasting() {
-        return !w.blackout;
+        // ((1.0) And not with City Hall overrun.)
+        return !w.blackout && !w.hallLost;
     }
 
     /** Once a second: what the government buildings are doing, and whether they've fallen. */
     void government() {
-        // ((11.5) The government buildings' work goes on whatever happens to the buildings: road crews board up
-        // shelters through the outbreak; nobody tracks which office has fallen, and the jail has nobody to break out.)
-        // ((16.9) Not boarding up shelters any more: nobody barricades buildings.)
+        // ((1.0) They matter again. City Hall overrun: the broadcasts stop and the Guard is slow to come. The call
+        // centre overrun: most 911 calls ring out (Dispatch.call). The courthouse's armoury restocks police at its door.
+        // Each comes back once it's quiet and people are about again.)
+        City c = w.city;
+        float mx = c.worldW() / 2f, my = c.worldH() / 2f;
+        if (c.cityHall != null) {
+            w.hallThreat = threat(c.cityHall, w.hallThreat);
+            boolean was = w.hallLost;
+            w.hallLost = lost(c.cityHall, w.hallThreat, w.hallLost);
+            if (w.hallLost != was) {
+                w.dispatch.say(Dispatch.WHO_INFO, null, w.hallLost ? "News: City Hall has been overrun. The emergency broadcasts have stopped."
+                        : "News: City Hall is back in our hands. Broadcasts are going out again.", c.cityHall.doorX, c.cityHall.doorY);
+                if (w.hallLost) w.timeline("City Hall was overrun", c.cityHall.doorX, c.cityHall.doorY);
+            }
+        }
+        if (c.callCentre != null) {
+            w.callsThreat = threat(c.callCentre, w.callsThreat);
+            boolean was = w.callsLost;
+            w.callsLost = lost(c.callCentre, w.callsThreat, w.callsLost);
+            if (w.callsLost != was) {
+                w.dispatch.say(Dispatch.WHO_POLICE, null, w.callsLost ? "Dispatch: The emergency call centre is overrun. Most 911 calls will ring out."
+                        : "Dispatch: The call centre is back up. We're taking 911 calls again.", c.callCentre.doorX, c.callCentre.doorY);
+                if (w.callsLost) w.timeline("The 911 call centre was overrun", c.callCentre.doorX, c.callCentre.doorY);
+            }
+        }
+        City.Building ct = c.courthouse;
+        if (ct != null && !ct.collapsed) {
+            w.courtThreat = threat(ct, w.courtThreat);
+            w.courtLost = lost(ct, w.courtThreat, w.courtLost);
+            if (!w.courtLost)
+                for (int i = 0, n = w.spatial.gatherLiving(ct.doorX, ct.doorY, 45); i < n; i++) {
+                    Entity e = w.gathered[i];
+                    if (e.type != Entity.COP || e.dead) continue;
+                    int full = World.fullReserve(e);
+                    if (e.reserve < full / 2) {
+                        e.reserve = full;
+                        if (w.time > w.courtSaid) {
+                            w.courtSaid = w.time + 60;
+                            w.dispatch.chatter(Dispatch.WHO_POLICE, e, "Restocked at the courthouse armoury.", e.x, e.y);
+                        }
+                    }
+                }
+        }
     }
 
     /** How long the dead have held a building (it falls at 15). */

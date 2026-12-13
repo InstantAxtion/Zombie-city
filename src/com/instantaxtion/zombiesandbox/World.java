@@ -55,6 +55,7 @@ final class World {
     final Caravans caravans = new Caravans(this);
     final Stories stories = new Stories(this);
     final Unrest unrest = new Unrest(this);
+    final Hospitals hospitals = new Hospitals(this);
 
     /** ((11.5) The length of (x, y): Math.hypot is careful about overflow we never get near, and many times slower.) */
     static double hypot(double x, double y) {
@@ -1152,6 +1153,7 @@ final class World {
         caravans.update(dt);
         stories.update(dt);
         unrest.update(dt);
+        hospitals.update(dt);
         lifeTimer -= dt;
         if (lifeTimer <= 0) {
             lifeTimer = 1;
@@ -2337,6 +2339,9 @@ final class World {
 
     /** Government buildings overrun (each comes back once it's cleared and people are there again). */
     boolean hallLost, callsLost, worksLost, armoryLost;
+    /** ((1.0) How long the dead have held City Hall, the call centre and the courthouse; the courthouse lost. */
+    transient float hallThreat, callsThreat, courtThreat, courtSaid;
+    transient boolean courtLost;
     /** Inmates still locked up in the jail, and whether they've broken out. */
     int inmates;
     boolean jailBroken;

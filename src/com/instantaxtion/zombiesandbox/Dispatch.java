@@ -708,6 +708,7 @@ final class Dispatch {
         w.utilities.called(caller.x, caller.y);
         if (!w.utilities.phones(caller.x, caller.y) && rnd.nextFloat() < 0.8f) return;
         // With the call centre overrun, most calls just ring out.
+        if (w.callsLost && rnd.nextFloat() < 0.7f) return;
         int count = Math.max(1, w.countZombiesNear(zombie.x, zombie.y, 90));
         // ((1.0) Callers in a panic get it wrong: too many, too few, a "riot", a "shooting".)
         boolean garbled = rnd.nextFloat() < 0.22f;

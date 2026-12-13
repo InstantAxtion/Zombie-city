@@ -275,6 +275,7 @@ final class Death {
                     w.addEntity(z);
                     w.turned++;
                     w.stories.turned(c.nameSeed, c.x, c.y);
+                    w.hospitals.rose(c.x, c.y);
                     w.stats.noteTurn(c.x, c.y);
                     w.effects.bloodBurst(c.x, c.y, 5, 0, 0);
                     w.emit(Sfx.GROAN, c.x, c.y);

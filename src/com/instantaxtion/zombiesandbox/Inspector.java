@@ -517,7 +517,7 @@ final class Inspector {
         String role = null;
         switch (b.kind) {
             case City.POWER: role = gv.world.blackout ? "BLACKOUT: overrun. Clear the zombies out to get the power back." : "Keeps the lights, sirens and broadcasts on"; break;
-            case City.HOSPITAL: role = "A big place to work, and to hide"; break;
+            case City.HOSPITAL: role = "The ER sees to the hurt at its doors; it locks down when the dead come, and sends ambulances out"; break;
             case City.STATION: role = "Police armoury: officers restock here"; break;
             case City.BARRACKS: role = "Army barracks: soldiers restock at the base"; break;
             case City.MARKET: role = "Food and hunting ammo; can become a safe zone"; break;
