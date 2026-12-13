@@ -287,6 +287,7 @@ final class Inspector {
             return "Wandering, hungry";
         }
         if (e.roof != null && e.onTower && e.type == Entity.CIVILIAN) return "Stranded on a roof, waving for help";
+        if (e.caravan) return "Leading a caravan of survivors to a safe zone";
         if (e.crowdAt != null) return e.brokeOut ? "Breaking out of the quarantine" : "In the crowd at the quarantine line";
         String s = doingNow(e);
         // ((11.3) And how they're holding up.) ((12.0) Both, when it's both.)

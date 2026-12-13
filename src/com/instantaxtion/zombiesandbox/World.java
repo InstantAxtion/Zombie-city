@@ -52,6 +52,7 @@ final class World {
     final Refuges refuges = new Refuges(this);
     final Crowds crowds = new Crowds(this);
     final News news = new News(this);
+    final Caravans caravans = new Caravans(this);
 
     /** ((11.5) The length of (x, y): Math.hypot is careful about overflow we never get near, and many times slower.) */
     static double hypot(double x, double y) {
@@ -1144,6 +1145,7 @@ final class World {
         refuges.update(dt);
         crowds.update(dt);
         news.update(dt);
+        caravans.update(dt);
         lifeTimer -= dt;
         if (lifeTimer <= 0) {
             lifeTimer = 1;

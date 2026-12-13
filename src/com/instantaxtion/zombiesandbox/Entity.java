@@ -124,6 +124,8 @@ final class Entity {
     /** ((1.0) In a crowd at the quarantine line: where it's gathering (or, broken through, the way out); see Crowds. */
     transient float[] crowdAt;
     transient boolean brokeOut;
+    /** ((1.0) Leading a caravan of survivors to a safe zone: see Caravans. */
+    transient boolean caravan;
     /** ((27.4) The job a system has this unit on, and which system: see Jobs. Null when nobody has. */
     transient Jobs.Job owner;
     transient float roofX, roofY, roofGX, roofGY, roofCd;

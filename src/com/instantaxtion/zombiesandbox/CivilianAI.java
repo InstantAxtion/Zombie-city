@@ -51,6 +51,7 @@ final class CivilianAI {
         // ((1.0) Up on a roof, out of reach, waiting for a helicopter: see Refuges.)
         if (e.roof != null && w.refuges.step(e)) return;
         if (e.crowdAt != null && w.crowds.step(e, dt)) return;
+        if (e.caravan && w.caravans.step(e, dt)) return;
         if (e.fleeTimer > 0 && e != w.controlled && e.leader == null && !w.fleet.shelters.isEmpty() && shelterStep(e)) return;
         // ((12.4) No hiding indoors in an outbreak: a plan to is dropped.)
         if (w.indoors.apocalypse() && e.task == Dispatch.T_HIDE && e != w.controlled) {
