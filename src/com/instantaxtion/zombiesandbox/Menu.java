@@ -4,6 +4,9 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.view.MotionEvent;
@@ -394,13 +397,13 @@ final class Menu {
     }
 
     /**
-     * ((11.5) The logo: a round badge - a city skyline inside a broken ring, a biohazard trefoil over it - and the
-     * name beside or under it in heavy capitals, the second word in the accent colour.)
+     * The logo: the mark (see drawBadge) over the name in heavy capitals, the second word in the accent colour, on an
+     * underline the outbreak drips from.
      */
     private void drawTitle(Canvas c, float cx, float cy, float maxW) {
         float bob = (float) Math.sin(time * 1.1f) * 1.2f * dp;
-        float badge = Math.min(64 * dp, maxW * 0.16f);
-        float by = cy - badge * 1.45f + bob;
+        float badge = Math.min(58 * dp, maxW * 0.15f);
+        float by = cy - badge * 1.6f + bob;
         drawBadge(c, cx, by, badge);
         text.setTextAlign(Paint.Align.CENTER);
         text.setTextSize(100);
@@ -415,11 +418,18 @@ final class Menu {
         c.drawText(a, left, ty, text);
         text.setColor(ACCENT);
         c.drawText(b, left + wa, ty, text);
-        // The underline, broken like a bite out of it, and the tag line.
+        // The underline, and the outbreak dripping off it under CITY: each drip slowly growing and starting again.
         fill.setColor(ACCENT);
-        float uy = ty + size * 0.2f, uw = wa + wb;
-        c.drawRect(left, uy, left + uw * 0.62f, uy + 3 * dp, fill);
-        c.drawRect(left + uw * 0.7f, uy, left + uw, uy + 3 * dp, fill);
+        float uy = ty + size * 0.2f, uw = wa + wb, th = 3 * dp;
+        c.drawRect(left, uy, left + uw, uy + th, fill);
+        for (int k = 0; k < DRIPS.length; k++) {
+            float dx = left + wa + wb * DRIPS[k][0], full = size * DRIPS[k][1];
+            float grow = (time * 0.18f + DRIPS[k][2]) % 1f, len = th + full * Math.min(1, grow * 1.4f);
+            float dw = th * 1.6f;
+            tmp.set(dx - dw / 2, uy, dx + dw / 2, uy + len);
+            c.drawRoundRect(tmp, dw / 2, dw / 2, fill);
+            c.drawCircle(dx, uy + len - dw * 0.1f, dw * 0.75f, fill);
+        }
         plain.setTextAlign(Paint.Align.CENTER);
         plain.setTextSize(Math.max(11 * dp, size * 0.24f));
         plain.setColor(MUTED);
@@ -427,49 +437,100 @@ final class Menu {
         // ((12.0) Smaller to fit a narrow screen: it ran off both sides.)
         float tagW = plain.measureText(tag);
         if (tagW > maxW) plain.setTextSize(plain.getTextSize() * maxW / tagW);
-        c.drawText(tag, cx, uy + plain.getTextSize() * 1.9f, plain);
+        c.drawText(tag, cx, uy + size * 0.5f + plain.getTextSize() * 1.2f, plain);
     }
 
-    private void drawBadge(Canvas c, float cx, float cy, float r) {
-        fill.setColor(0x55000000);
-        c.drawCircle(cx + 2 * dp, cy + 4 * dp, r, fill);
-        fill.setColor(0xFF141A12);
-        c.drawCircle(cx, cy, r, fill);
-        // The skyline, cut off at the badge's edge.
-        c.save();
-        c.clipRect(cx - r * 0.72f, cy - r * 0.8f, cx + r * 0.72f, cy + r * 0.52f);
-        fill.setColor(0xFF2C3A26);
-        float[][] towers = {{-0.68f, 0.18f, 0.2f}, {-0.48f, -0.22f, 0.18f}, {-0.3f, 0.02f, 0.14f}, {-0.16f, -0.46f, 0.2f},
-                {0.04f, -0.12f, 0.16f}, {0.2f, -0.34f, 0.18f}, {0.38f, 0.0f, 0.14f}, {0.52f, -0.16f, 0.18f}};
-        for (float[] t : towers) c.drawRect(cx + t[0] * r, cy + t[1] * r, cx + (t[0] + t[2]) * r, cy + r * 0.52f, fill);
-        // Lit windows, one or two going on and off.
-        fill.setColor(0xFFB8E07A);
-        for (int k = 0; k < 9; k++) {
-            float wx = cx + (-0.6f + k * 0.14f) * r, wy = cy + (0.25f - (k * 37 % 5) * 0.12f) * r;
-            if (((int) (time * 1.5f) + k) % 7 == 0) continue;
-            c.drawRect(wx, wy, wx + r * 0.04f, wy + r * 0.05f, fill);
+    /** The drips under CITY: where along it, how long at their longest (of the text size), and where in their growing they start. */
+    private static final float[][] DRIPS = {{0.12f, 0.22f, 0f}, {0.47f, 0.38f, 0.45f}, {0.83f, 0.16f, 0.7f}};
+    /** The mark's bite, the dead and the people still out, in units of its half-size: the same as tools/IconGen. */
+    private static final float[][] BITE = {{1.0f, -1.0f, 0.4f}, {0.6f, -0.92f, 0.16f}, {0.84f, -0.78f, 0.16f}, {0.92f, -0.6f, 0.16f}};
+    private static final float[][] DEAD = {{-0.62f, 0.38f}, {-0.44f, 0.6f}, {-0.7f, 0.66f}, {-0.3f, 0.42f}, {-0.52f, 0.2f}, {-0.12f, 0.62f},
+            {-0.08f, 0.3f}, {-0.36f, 0.05f}, {0.12f, 0.5f}, {-0.66f, -0.06f}};
+    private static final float[][] ALIVE = {{0.42f, -0.36f}, {0.62f, -0.12f}, {0.3f, -0.62f}, {0.66f, 0.4f}};
+    private Path markShape, markEdge;
+    private Paint markGlow;
+    private float markR = -1;
+
+    /** The tile's outline about 0, half-size r: a rounded square with a bite out of the top right. */
+    private Path markPath(float r) {
+        Path p = new Path();
+        p.addRoundRect(new RectF(-r, -r, r, r), r * 0.32f, r * 0.32f, Path.Direction.CW);
+        for (float[] b : BITE) {
+            Path o = new Path();
+            o.addCircle(b[0] * r, b[1] * r, b[2] * r, Path.Direction.CW);
+            p.op(o, Path.Op.DIFFERENCE);
         }
+        return p;
+    }
+
+    /**
+     * The mark (and the launcher icon, tools/IconGen): the city from above - three by three blocks between the streets -
+     * with the outbreak spreading green from one corner block, the dead thick round it and a few people still out on
+     * the far side, in a rounded tile with a bite out of its corner. On the menu the spread pulses out and the dead
+     * shuffle.
+     */
+    private void drawBadge(Canvas c, float cx, float cy, float r) {
+        if (r != markR) {
+            markR = r;
+            markShape = markPath(r);
+            markEdge = markPath(r * 0.965f);
+            markGlow = new Paint(Paint.ANTI_ALIAS_FLAG);
+            markGlow.setShader(new RadialGradient(-0.5f * r, 0.5f * r, r * 1.25f, new int[]{0xB07CE04A, 0x447CE04A, 0x007CE04A},
+                    new float[]{0, 0.45f, 1}, Shader.TileMode.CLAMP));
+        }
+        c.save();
+        c.translate(cx, cy);
+        c.save();
+        c.translate(2 * dp, 4 * dp);
+        fill.setColor(0x55000000);
+        c.drawPath(markShape, fill);
         c.restore();
-        // The ground line.
-        fill.setColor(ACCENT);
-        c.drawRect(cx - r * 0.72f, cy + r * 0.52f, cx + r * 0.72f, cy + r * 0.58f, fill);
-        // The trefoil: three blades round a hub, slowly turning.
-        float tr = r * 0.36f, ty = cy - r * 0.3f;
-        tmp.set(cx - tr, ty - tr, cx + tr, ty + tr);
-        float spin = time * 12;
-        fill.setColor(ACCENT);
-        for (int k = 0; k < 3; k++) c.drawArc(tmp, spin + k * 120, 60, true, fill);
-        fill.setColor(0xFF141A12);
-        c.drawCircle(cx, ty, tr * 0.38f, fill);
-        fill.setColor(ACCENT);
-        c.drawCircle(cx, ty, tr * 0.2f, fill);
-        // The ring, broken at the bottom right like something got through.
-        stroke.setStrokeWidth(r * 0.12f);
-        tmp.set(cx - r * 0.9f, cy - r * 0.9f, cx + r * 0.9f, cy + r * 0.9f);
-        c.drawArc(tmp, 70, 300, false, stroke);
+        c.save();
+        c.clipPath(markShape);
+        fill.setColor(0xFF10150F);
+        c.drawRect(-r, -r, r, r, fill);
+        // The streets, two each way.
+        fill.setColor(0xFF3A4342);
+        float rw = 0.14f * r;
+        for (int k = -1; k <= 1; k += 2) {
+            c.drawRect(k * 0.34f * r - rw / 2, -r, k * 0.34f * r + rw / 2, r, fill);
+            c.drawRect(-r, k * 0.34f * r - rw / 2, r, k * 0.34f * r + rw / 2, fill);
+        }
+        // The blocks, a roof or two on each.
+        float bs = 0.54f * r;
+        for (int bx = -1; bx <= 1; bx++)
+            for (int by = -1; by <= 1; by++) {
+                float x0 = (bx * 0.68f - 0.27f) * r, y0 = (by * 0.68f - 0.27f) * r;
+                fill.setColor(0xFF1A2318);
+                tmp.set(x0, y0, x0 + bs, y0 + bs);
+                c.drawRoundRect(tmp, r * 0.04f, r * 0.04f, fill);
+                fill.setColor(0xFF2C3A27);
+                boolean two = ((bx + 2) * 3 + by) % 2 == 0;
+                c.drawRect(x0 + bs * 0.12f, y0 + bs * 0.12f, x0 + bs * (two ? 0.46f : 0.88f), y0 + bs * 0.62f, fill);
+                if (two) c.drawRect(x0 + bs * 0.54f, y0 + bs * 0.12f, x0 + bs * 0.88f, y0 + bs * 0.88f, fill);
+            }
+        // The outbreak, and its edge pulsing out from the corner block.
+        c.drawRect(-r, -r, r, r, markGlow);
+        float ox = -0.5f * r, oy = 0.5f * r, pulse = (time * 0.3f) % 1f;
+        stroke.setStrokeWidth(r * 0.035f);
         stroke.setColor(0x887CE04A);
-        stroke.setStrokeWidth(r * 0.05f);
-        c.drawArc(tmp, 22, 30, false, stroke);
+        c.drawCircle(ox, oy, r * 0.78f, stroke);
+        stroke.setColor(((int) (0x88 * (1 - pulse)) << 24) | 0x7CE04A);
+        c.drawCircle(ox, oy, r * (0.3f + 1.1f * pulse), stroke);
+        float dr = r * 0.055f;
+        fill.setColor(0xFFA6F06E);
+        for (int k = 0; k < DEAD.length; k++) {
+            float jx = (float) Math.sin(time * 0.9f + k * 1.7f) * r * 0.025f, jy = (float) Math.cos(time * 0.7f + k * 2.3f) * r * 0.025f;
+            c.drawCircle(DEAD[k][0] * r + jx, DEAD[k][1] * r + jy, dr, fill);
+        }
+        fill.setColor(0xFFF2D58A);
+        for (float[] p : ALIVE) c.drawCircle(p[0] * r, p[1] * r, dr, fill);
+        c.restore();
+        // The edge.
+        stroke.setColor(ACCENT);
+        stroke.setStrokeWidth(r * 0.07f);
+        c.drawPath(markEdge, stroke);
+        c.restore();
     }
 
     private void drawMain(Canvas c, int w, int h) {

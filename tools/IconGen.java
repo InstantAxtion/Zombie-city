@@ -5,8 +5,9 @@ import java.io.File;
 import javax.imageio.ImageIO;
 
 /**
- * Draws the launcher icon at every density. (11.5) The same badge as the menu's logo: a night skyline inside a ring
- * broken where something got through, a biohazard trefoil over the towers, all in the game's toxic green on near-black.
+ * Draws the launcher icon at every density. The same mark as the menu's logo (Menu.drawBadge): the city from above -
+ * three by three blocks between the streets - with the outbreak spreading green from one corner block, the dead as
+ * dots thick round it and a few people still out on the far side, in a rounded tile with a bite out of its corner.
  */
 public class IconGen {
     public static void main(String[] args) throws Exception {
@@ -21,7 +22,22 @@ public class IconGen {
         if (args.length > 1) ImageIO.write(draw(512), "png", new File(args[1]));
     }
 
-    static final Color ACCENT = new Color(0x7CE04A), DARK = new Color(0x0C0F13), TOWER = new Color(0x26331F);
+    static final Color ACCENT = new Color(0x7CE04A), BASE = new Color(0x10150F), ROAD = new Color(0x3A4342),
+            BLOCK = new Color(0x1A2318), ROOF = new Color(0x2C3A27), PERSON = new Color(0xF2D58A), DEAD = new Color(0xA6F06E);
+
+    /** The tile's outline in units of its half-size, centred on 0: a rounded square with a bite out of the top right. */
+    static Area shape(double cx, double cy, double r) {
+        Area a = new Area(new RoundRectangle2D.Double(cx - r, cy - r, r * 2, r * 2, r * 0.64, r * 0.64));
+        for (double[] b : BITE) a.subtract(new Area(new Ellipse2D.Double(cx + (b[0] - b[2]) * r, cy + (b[1] - b[2]) * r, b[2] * 2 * r, b[2] * 2 * r)));
+        return a;
+    }
+
+    /** The bite: x, y, radius (the same numbers as Menu.BITE). */
+    static final double[][] BITE = {{1.0, -1.0, 0.4}, {0.6, -0.92, 0.16}, {0.84, -0.78, 0.16}, {0.92, -0.6, 0.16}};
+    /** The dead (x, y) and the people still out (the same as Menu.DEAD and Menu.ALIVE). */
+    static final double[][] DEAD_AT = {{-0.62, 0.38}, {-0.44, 0.6}, {-0.7, 0.66}, {-0.3, 0.42}, {-0.52, 0.2}, {-0.12, 0.62},
+            {-0.08, 0.3}, {-0.36, 0.05}, {0.12, 0.5}, {-0.66, -0.06}};
+    static final double[][] ALIVE_AT = {{0.42, -0.36}, {0.62, -0.12}, {0.3, -0.62}, {0.66, 0.4}};
 
     static BufferedImage draw(int s) {
         BufferedImage img = new BufferedImage(s, s, BufferedImage.TYPE_INT_ARGB);
@@ -29,51 +45,47 @@ public class IconGen {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         g.scale(s / 96.0, s / 96.0);
-        // The tile: near-black, a faint green glow rising from the bottom.
-        RoundRectangle2D tile = new RoundRectangle2D.Double(2, 2, 92, 92, 26, 26);
+        double cx = 48, cy = 48, r = 44;
+        Area tile = shape(cx, cy, r);
         g.setClip(tile);
-        g.setPaint(new GradientPaint(0, 0, new Color(0x161B20), 0, 96, DARK));
-        g.fillRect(0, 0, 96, 96);
-        g.setPaint(new RadialGradientPaint(new Point2D.Double(48, 110), 70, new float[]{0, 1},
-                new Color[]{new Color(0x447CE04A, true), new Color(0x007CE04A, true)}));
-        g.fillRect(0, 0, 96, 96);
-        double cx = 48, cy = 48, r = 34;
-        // The skyline inside the ring.
-        Shape inner = new Ellipse2D.Double(cx - r + 6, cy - r + 6, (r - 6) * 2, (r - 6) * 2);
-        g.setClip(inner);
-        g.setColor(TOWER);
-        double[][] towers = {{-0.72, 0.16, 0.2}, {-0.5, -0.22, 0.18}, {-0.3, 0.02, 0.14}, {-0.15, -0.5, 0.2},
-                {0.06, -0.12, 0.16}, {0.22, -0.36, 0.18}, {0.4, 0.0, 0.14}, {0.54, -0.18, 0.2}};
-        for (double[] t : towers) g.fill(new Rectangle2D.Double(cx + t[0] * r, cy + t[1] * r, t[2] * r, r * 0.52 - t[1] * r));
-        g.setColor(new Color(0xB8E07A));
-        for (int k = 0; k < 9; k++) {
-            double wx = cx + (-0.62 + k * 0.14) * r, wy = cy + (0.26 - (k * 37 % 5) * 0.12) * r;
-            if (k % 3 == 1) continue;
-            g.fill(new Rectangle2D.Double(wx, wy, r * 0.05, r * 0.06));
+        g.setColor(BASE);
+        g.fill(tile);
+        // The streets: two each way, dividing it into three by three blocks.
+        g.setColor(ROAD);
+        double rw = 0.14;
+        for (int k = -1; k <= 1; k += 2) {
+            g.fill(new Rectangle2D.Double(cx + (k * 0.34 - rw / 2) * r, cy - r, rw * r, r * 2));
+            g.fill(new Rectangle2D.Double(cx - r, cy + (k * 0.34 - rw / 2) * r, r * 2, rw * r));
         }
-        g.setClip(tile);
-        // The street line under it.
+        // The blocks, a roof or two on each.
+        for (int bx = -1; bx <= 1; bx++)
+            for (int by = -1; by <= 1; by++) {
+                double x0 = cx + (bx * 0.68 - 0.27) * r, y0 = cy + (by * 0.68 - 0.27) * r, bs = 0.54 * r;
+                g.setColor(BLOCK);
+                g.fill(new RoundRectangle2D.Double(x0, y0, bs, bs, r * 0.08, r * 0.08));
+                g.setColor(ROOF);
+                boolean two = ((bx + 2) * 3 + by) % 2 == 0;
+                g.fill(new Rectangle2D.Double(x0 + bs * 0.12, y0 + bs * 0.12, bs * (two ? 0.34 : 0.76), bs * 0.5));
+                if (two) g.fill(new Rectangle2D.Double(x0 + bs * 0.54, y0 + bs * 0.12, bs * 0.34, bs * 0.76));
+            }
+        // The outbreak, spreading from the bottom-left block.
+        double ox = cx - 0.5 * r, oy = cy + 0.5 * r;
+        g.setPaint(new RadialGradientPaint(new Point2D.Double(ox, oy), (float) (r * 1.25), new float[]{0, 0.45f, 1},
+                new Color[]{new Color(0xB07CE04A, true), new Color(0x447CE04A, true), new Color(0x007CE04A, true)}));
+        g.fill(tile);
+        g.setColor(new Color(0x887CE04A, true));
+        g.setStroke(new BasicStroke((float) (r * 0.035)));
+        g.draw(new Ellipse2D.Double(ox - r * 0.78, oy - r * 0.78, r * 1.56, r * 1.56));
+        double dr = r * 0.055;
+        g.setColor(DEAD);
+        for (double[] d : DEAD_AT) g.fill(new Ellipse2D.Double(cx + d[0] * r - dr, cy + d[1] * r - dr, dr * 2, dr * 2));
+        g.setColor(PERSON);
+        for (double[] d : ALIVE_AT) g.fill(new Ellipse2D.Double(cx + d[0] * r - dr, cy + d[1] * r - dr, dr * 2, dr * 2));
+        // The edge.
+        g.setClip(null);
         g.setColor(ACCENT);
-        g.fill(new Rectangle2D.Double(cx - r * 0.78, cy + r * 0.52, r * 1.56, r * 0.07));
-        // The trefoil: three blades round a hub, a dark gap between hub and blades.
-        double tx = cx, ty = cy - r * 0.3, tr = r * 0.4;
-        Area tref = new Area();
-        for (int k = 0; k < 3; k++)
-            tref.add(new Area(new Arc2D.Double(tx - tr, ty - tr, tr * 2, tr * 2, 60 + k * 120, 60, Arc2D.PIE)));
-        tref.subtract(new Area(new Ellipse2D.Double(tx - tr * 0.36, ty - tr * 0.36, tr * 0.72, tr * 0.72)));
-        g.setColor(DARK);
-        g.setStroke(new BasicStroke((float) (r * 0.08), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.draw(tref);
-        g.setColor(ACCENT);
-        g.fill(tref);
-        g.fill(new Ellipse2D.Double(tx - tr * 0.2, ty - tr * 0.2, tr * 0.4, tr * 0.4));
-        // The ring, broken at the bottom right; a scrap of it flung off.
-        g.setStroke(new BasicStroke((float) (r * 0.13), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        Rectangle2D ring = new Rectangle2D.Double(cx - r, cy - r, r * 2, r * 2);
-        g.draw(new Arc2D.Double(ring, -20, 300, Arc2D.OPEN));
-        g.setColor(new Color(0x997CE04A, true));
-        g.setStroke(new BasicStroke((float) (r * 0.06), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.draw(new Arc2D.Double(new Rectangle2D.Double(cx - r * 1.08, cy - r * 1.08, r * 2.16, r * 2.16), -58, 24, Arc2D.OPEN));
+        g.setStroke(new BasicStroke((float) (r * 0.07), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(shape(cx, cy, r - r * 0.035));
         g.dispose();
         return img;
     }
