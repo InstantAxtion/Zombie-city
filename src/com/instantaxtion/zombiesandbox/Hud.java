@@ -1055,29 +1055,29 @@ final class Hud {
             // ((12.0) Cut to fit once, not a letter at a time again every frame it's up.)
             String body = gv.feedFit.get(m);
             if (body == null || gv.feedFitW.get(m) != maxText) {
-                body = m.text;
-                if (gv.text.measureText(body) > maxText) {
-                    // (A first guess from the widths, then letter by letter from there.)
-                    int guess = Math.max(4, (int) (body.length() * maxText / gv.text.measureText(body)));
-                    if (guess < body.length()) body = body.substring(0, guess);
-                    while (body.length() > 4 && gv.text.measureText(body + "...") > maxText) body = body.substring(0, body.length() - 1);
-                    body = body + "...";
-                }
+                // ((1.0) Onto a second line if it's long (it was cut short with "...", and the end of a radio call lost).)
+                java.util.List<String> two = wrap2(m.text, maxText);
+                body = two.size() > 1 ? two.get(0) + "\n" + two.get(1) : two.get(0);
                 gv.feedFit.put(m, body);
                 gv.feedFitW.put(m, maxText);
             }
-            float lw = whoW + gv.text.measureText(body) + 16 * gv.dp;
+            int nl = body.indexOf('\n');
+            String l1 = nl < 0 ? body : body.substring(0, nl), l2 = nl < 0 ? null : body.substring(nl + 1);
+            float rh = l2 == null ? lineH : lineH * 1.72f;
+            if (y + rh > limit) break;
+            float lw = whoW + Math.max(gv.text.measureText(l1), l2 == null ? 0 : gv.text.measureText(l2)) + 16 * gv.dp;
             RectF r = gv.feedLines[gv.feedCount];
-            r.set(gv.feedRect.right - lw, y, gv.feedRect.right, y + lineH);
+            r.set(gv.feedRect.right - lw, y, gv.feedRect.right, y + rh);
             if (gv.portrait || underStats) r.offsetTo(left, y);
             gv.fill.setColor(alpha(0xC8000000, a));
             c.drawRoundRect(r, 7 * gv.dp, 7 * gv.dp, gv.fill);
             gv.text.setColor(alpha(m.color, a));
             c.drawText(who, r.left + 8 * gv.dp, y + lineH * 0.68f, gv.text);
             gv.text.setColor(alpha(0xFFFFFFFF, a));
-            c.drawText(body, r.left + 8 * gv.dp + whoW, y + lineH * 0.68f, gv.text);
+            c.drawText(l1, r.left + 8 * gv.dp + whoW, y + lineH * 0.68f, gv.text);
+            if (l2 != null) c.drawText(l2, r.left + 8 * gv.dp + whoW, y + lineH * 1.4f, gv.text);
             gv.feedMsgs[gv.feedCount++] = m;
-            y += lineH + gap;
+            y += rh + gap;
             gv.feedBottom = y;
         }
     }
@@ -1171,15 +1171,16 @@ final class Hud {
                 c.drawText(fitText(msg, inside ? right - left - 20 * gv.dp : 260 * gv.dp), tx, ty, gv.text);
             }
             float bx0 = left + 10 * gv.dp, bx1 = right - 10 * gv.dp, by = top + 15 * gv.dp, split = bx0 + (bx1 - bx0) * b;
-            gv.fill.setColor(0xFF4F7BE0);
+            // ((1.0) The living in the civilians' colour (it was the police's blue).)
+            gv.fill.setColor(GameView.ROW_COLORS[0]);
             c.drawRect(bx0, by, split, by + bh * 0.6f, gv.fill);
             gv.fill.setColor(0xFF6FB03A);
             c.drawRect(split, by, bx1, by + bh * 0.6f, gv.fill);
             gv.fill.setColor(0xFFFFFFFF);
             c.drawRect(split - 1.5f * gv.dp, by - 3 * gv.dp, split + 1.5f * gv.dp, by + bh * 0.6f + 3 * gv.dp, gv.fill);
-            gv.text.setTextSize(10 * gv.dp);
+            gv.text.setTextSize(11 * gv.dp);
             gv.text.setTextAlign(Paint.Align.LEFT);
-            gv.text.setColor(0xFFB8C8F0);
+            gv.text.setColor(0xFFF6D3A0);
             // ((17.3) The two always add up to 100, and say it as it is: not held at 97 and 3.)
             int pp = Math.round(Math.max(0, Math.min(1, gv.world.warBalance)) * 100);
             c.drawText("PEOPLE " + pp + "%", bx0, top + 11 * gv.dp, gv.text);
