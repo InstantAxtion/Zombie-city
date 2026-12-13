@@ -40,6 +40,13 @@ final class Unrest {
         }
     }
 
+    /** ((1.0) Refugees from a fallen zone arrive: the crowding and fear come with them. */
+    void push(Dispatch.SafeZone z, float amount) {
+        float[] m = mood.get(z);
+        if (m == null) mood.put(z, m = new float[2]);
+        m[0] = Math.min(1, m[0] + amount);
+    }
+
     /** A few of those sheltering slip out of a gate and head home. */
     private void slipOut(Dispatch.SafeZone z, float[] m) {
         int want = 1 + w.rnd.nextInt(3), gone = 0;

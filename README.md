@@ -39,6 +39,14 @@ on the phone, so the APK contains no audio files.
 
 ## What happens in the city
 
+- **Day, night and weather**: a day passes in 24 minutes. Rain, storms, fog and heatwaves change how far
+  everyone sees and hears, and how fast they tire. Districts can lose power, phones and water.
+- **The city's own stories**: building fires and fire engines, survivors on rooftops waving for a helicopter,
+  crowds at the quarantine line, a TV news crew, survivor caravans, hospitals that lock down, groups that hole up.
+  Big hordes get names; dogs and pigeons warn of them; car alarms and church bells draw the dead; groups under
+  siege plead on the radio; safe zones can fall one after another; and afterwards, memorials and dark windows
+  where nobody came home. The Survivors page (Info) follows the lives of a few people.
+
 - **Vehicles**: cruisers bring backup officers, army trucks bring reserve squads, and a helicopter
   gives limited air support. Vehicles drive on the roads and run over zombies. Cars take damage from
   zombies, crashes, gunfire and blasts, smoke when damaged and break down at zero.

@@ -295,6 +295,10 @@ final class Entity {
     transient int squadSlot;
     /** (14.2) One of a gang of armed looters (its leader has no leader). */
     boolean raider;
+    /** ((1.0) A horde big enough to be named (its leader carries the name), and the last stand said on the radio: see Dynamics.) */
+    String hordeName;
+    int hordeSaid;
+    boolean lastStandSaid;
     /**
      * ((17.1) Inside a building: the one they mean to spend time in (on an errand, at work or home, or hiding) and for
      * how long; how long they've been on the way there; where in it they're making for; and the way through its rooms.

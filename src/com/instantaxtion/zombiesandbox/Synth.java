@@ -108,6 +108,7 @@ final class Synth {
             case Sfx.STING_DREAD: out = dread(r, variant); break;
             case Sfx.STING_RELIEF: out = relief(variant); break;
             case Sfx.THUNDER: out = thunder(r); break;
+            case Sfx.BELL: out = bell(variant); break;
             default: out = click(); break;
         }
         if (variant > 0) out = vary(out, 1 + (r.nextFloat() - 0.5f) * (Sfx.gun(id) ? 0.12f : 0.18f));
@@ -806,6 +807,26 @@ final class Synth {
             }
             float c = t < crack + 0.25f && t > crack ? (w - lp) * (float) Math.exp(-(t - crack) * 18) * 0.8f : 0;
             o[i] = lp2 * 14 * env * (0.4f + swell) + c;
+        }
+        return o;
+    }
+
+    /** ((1.0) A church bell: a struck bronze tone, its partials out of tune with each other (hum, prime, tierce,
+     * quint, nominal), the high ones dying first. */
+    private static float[] bell(int variant) {
+        float dur = 3.2f, f0 = variant == 0 ? 196f : 174.6f;
+        int n = (int) (dur * RATE);
+        float[] o = new float[n];
+        float[] ratio = {0.5f, 1f, 1.183f, 1.506f, 2f, 2.514f, 2.662f, 3.011f};
+        float[] amp = {0.55f, 0.6f, 0.45f, 0.25f, 0.5f, 0.2f, 0.15f, 0.12f};
+        float[] decay = {0.7f, 1.0f, 1.3f, 1.8f, 1.5f, 2.6f, 3.0f, 3.4f};
+        for (int i = 0; i < n; i++) {
+            float t = i / (float) RATE, v = 0;
+            for (int k = 0; k < ratio.length; k++)
+                v += amp[k] * (float) Math.exp(-t * decay[k]) * (float) Math.sin(2 * Math.PI * f0 * ratio[k] * t * (1 + 0.0007f * k));
+            // The clapper's strike.
+            if (t < 0.02f) v += (float) Math.sin(2 * Math.PI * 3100 * t) * (1 - t / 0.02f) * 0.4f;
+            o[i] = v * Math.min(1, t / 0.003f) * 0.38f;
         }
         return o;
     }

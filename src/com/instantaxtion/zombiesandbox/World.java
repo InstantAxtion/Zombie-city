@@ -56,6 +56,7 @@ final class World {
     final Stories stories = new Stories(this);
     final Unrest unrest = new Unrest(this);
     final Hospitals hospitals = new Hospitals(this);
+    final Dynamics dynamics = new Dynamics(this);
 
     /** ((11.5) The length of (x, y): Math.hypot is careful about overflow we never get near, and many times slower.) */
     static double hypot(double x, double y) {
@@ -1154,6 +1155,7 @@ final class World {
         stories.update(dt);
         unrest.update(dt);
         hospitals.update(dt);
+        dynamics.update(dt);
         lifeTimer -= dt;
         if (lifeTimer <= 0) {
             lifeTimer = 1;
@@ -2802,6 +2804,9 @@ final class World {
         int stash, runs, said, count;
         float x, y;
         boolean gone;
+        /** ((1.0) Seconds until the next plea on the radio, and the goodbye said: see Dynamics.) */
+        float pleaCd;
+        boolean lastStand;
     }
 
     final java.util.ArrayList<Holdout> holdouts = new java.util.ArrayList<Holdout>();

@@ -29,8 +29,10 @@ final class Sfx {
             // ((1.0) The music's turns: a hit of dread as a fight breaks out, a chord of relief when it's over.)
             STING_DREAD = 65, STING_RELIEF = 66,
             // ((1.0) The weather.)
-            THUNDER = 67;
-    static final int COUNT = 68;
+            THUNDER = 67,
+            // ((1.0) A church bell rung by those holed up inside.)
+            BELL = 68;
+    static final int COUNT = 69;
 
     /** ((19.0) The mixer's groups, each with its own level: the guns, blasts, the voices of the living and the dead,
      * vehicles, everything else in the world, the radio, the menus and stings. */
@@ -181,6 +183,10 @@ final class Sfx {
         PRIORITY[THUNDER] = 7;
         MAX_VOICES[THUNDER] = 2;
         ECHO[THUNDER] = 0.5f;
+        VARIANTS[BELL] = 2;
+        PRIORITY[BELL] = 6;
+        MAX_VOICES[BELL] = 2;
+        ECHO[BELL] = 0.45f;
         VARIANTS[BUZZ] = 1;
         MAX_VOICES[BUZZ] = 1;
         REPEATS[BUZZ] = true;
@@ -200,6 +206,7 @@ final class Sfx {
             case ROAR: return 2.4f;
             case TRAIN_HORN: return 3.4f;
             case THUNDER: return 99f;
+            case BELL: return 3.6f;
             case DOOR: case MINE_BEEP: return 0.55f;
             case SHUFFLE: return 0.8f;
             case WIRE: return 0.7f;

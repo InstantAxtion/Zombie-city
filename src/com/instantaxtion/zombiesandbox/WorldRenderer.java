@@ -407,6 +407,7 @@ final class WorldRenderer {
 
         drawBarricades(c, vx0, vy0, vx1, vy1);
         drawPickups(c, vx0, vy0, vx1, vy1);
+        drawMemorials(c, vx0, vy0, vx1, vy1);
         // Deer and foxes.
         drawAnimals(c, vx0, vy0, vx1, vy1);
         for (int i = 0, n = gv.world.city.buildings.size(); i < n; i++) {
@@ -521,6 +522,40 @@ final class WorldRenderer {
             gv.fill.setColor(0xFFE8C547);
             c.drawRect(b[0] - 6, b[1] - 4, b[0] - 3, b[1] - 1.5f, gv.fill);
             c.drawRect(b[0] + 2, b[1] - 4, b[0] + 5, b[1] - 1.5f, gv.fill);
+        }
+    }
+
+    /** ((1.0) Flowers, photographs and candles left where many died (once it's over): the candles glow after dark. */
+    void drawMemorials(Canvas c, float vx0, float vy0, float vx1, float vy1) {
+        float[][] ms = gv.world.dynamics.memorials;
+        for (float[] m : ms) {
+            if (m[0] < vx0 - 30 || m[0] > vx1 + 30 || m[1] < vy0 - 30 || m[1] > vy1 + 30) continue;
+            int n = 6 + Math.min(10, (int) m[2] / 2);
+            for (int k = 0; k < n; k++) {
+                int h = (int) (m[0] * 13 + m[1] * 7) + k * 2654435;
+                float a = k * 2.39996f, r = 3 + (k % 5) * 2.2f;
+                float x = m[0] + (float) Math.cos(a) * r, y = m[1] + (float) Math.sin(a) * r * 0.7f;
+                if ((h & 3) == 0) {
+                    // A photograph propped up.
+                    gv.fill.setColor(0xFFF2EEE4);
+                    c.drawRect(x - 2, y - 2.5f, x + 2, y + 2.5f, gv.fill);
+                    gv.fill.setColor(0xFF6B7A8A);
+                    c.drawRect(x - 1.3f, y - 1.8f, x + 1.3f, y + 1f, gv.fill);
+                } else if ((h & 3) == 1) {
+                    // A candle.
+                    gv.fill.setColor(0xFFF4F0E0);
+                    c.drawRect(x - 0.8f, y - 2.2f, x + 0.8f, y + 1, gv.fill);
+                    gv.fill.setColor(0xFFFFC040);
+                    c.drawCircle(x, y - 2.8f, 0.8f, gv.fill);
+                } else {
+                    // Flowers.
+                    int[] fc = {0xFFE8E8F0, 0xFFE04A5A, 0xFFF2C94C, 0xFFB57EDC};
+                    gv.fill.setColor(0xFF3E7A3A);
+                    c.drawRect(x - 0.4f, y - 1, x + 0.4f, y + 2.5f, gv.fill);
+                    gv.fill.setColor(fc[(h >>> 4) & 3]);
+                    c.drawCircle(x, y - 1.4f, 1.6f, gv.fill);
+                }
+            }
         }
     }
 
@@ -1444,7 +1479,7 @@ final class WorldRenderer {
             if (b.collapsed || b.x1 < vx0 || b.x0 > vx1 || b.y1 < vy0 || b.y0 > vy1) continue;
             if (b.kind == City.TOWER || b.kind == City.SPIRE || b.kind == City.KIOSK) continue;
             float cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
-            if (!w.utilities.powered(cx, cy)) continue;
+            if (!w.utilities.powered(cx, cy) || Dynamics.emptyHome(b)) continue;
             int lit = (b.seed & 7);
             boolean busy = !b.occupants.isEmpty() || b.kind == City.HOSPITAL || b.kind == City.STATION || b.kind == City.FIRE_STATION;
             if (late && !busy && lit < 6) continue;
@@ -1466,6 +1501,10 @@ final class WorldRenderer {
             for (int k = 1; k <= 3; k++) v.glowAt(c, ve.x + ca * (10 + k * 11), ve.y + sa * (10 + k * 11), 9 + k * 6, Visuals.G_WHITE, 0.32f * dark);
             v.glowAt(c, ve.x - ca * 10, ve.y - sa * 10, 8, Visuals.G_RED, 0.5f * dark);
         }
+        // ((1.0) The candles at the memorials.)
+        for (float[] m : w.dynamics.memorials)
+            if (m[0] > vx0 - 40 && m[0] < vx1 + 40 && m[1] > vy0 - 40 && m[1] < vy1 + 40)
+                v.glowAt(c, m[0], m[1], 22, Visuals.G_FIRE, 0.45f * dark);
         v.drawLights(c, vx0, vy0, vx1, vy1);
     }
 
