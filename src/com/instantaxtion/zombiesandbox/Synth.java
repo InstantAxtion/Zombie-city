@@ -101,6 +101,10 @@ final class Synth {
             case Sfx.FLARE: out = flare(r); break;
             case Sfx.WIRE: out = wire(r); break;
             case Sfx.ROAR: out = roar(r); break;
+            case Sfx.DOOR: out = door(r); break;
+            case Sfx.MINE_BEEP: out = beeps(new float[]{2350, 2350, 3100}, 0.045f, 0.07f); break;
+            case Sfx.TRAIN_HORN: out = trainHorn(); break;
+            case Sfx.SHUFFLE: out = shuffle(r); break;
             default: out = click(); break;
         }
         if (variant > 0) out = vary(out, 1 + (r.nextFloat() - 0.5f) * (Sfx.gun(id) ? 0.12f : 0.18f));
@@ -775,6 +779,82 @@ final class Synth {
                     * (float) Math.exp(-t * 9);
             float scrape = (w - lp) * (float) Math.exp(-t * 22) * 0.8f;
             o[i] = ring * 0.5f + scrape;
+        }
+        return o;
+    }
+
+    /** ((1.0) A door: the latch, a short creak, and the thump as it swings to. */
+    private static float[] door(Random r) {
+        float dur = 0.55f, creakAt = 0.03f, creakLen = 0.16f + r.nextFloat() * 0.12f, shutAt = creakAt + creakLen + 0.04f;
+        int n = (int) (dur * RATE);
+        float[] o = new float[n];
+        float f0 = 420 + r.nextFloat() * 260, ph = 0, lp = 0;
+        for (int i = 0; i < n; i++) {
+            float t = i / (float) RATE, w = r.nextFloat() * 2 - 1;
+            // The latch: two quick metal clicks.
+            float latch = (float) Math.sin(TAU * 2900 * t) * (float) Math.exp(-t * 260) + (t > 0.018f ? (float) Math.sin(TAU * 2300 * (t - 0.018f)) * (float) Math.exp(-(t - 0.018f) * 300) * 0.6f : 0);
+            // The hinge: a rough, wavering squeak, stick-slip.
+            float c = 0;
+            if (t > creakAt && t < creakAt + creakLen) {
+                float u = (t - creakAt) / creakLen;
+                ph += TAU * f0 * (1 + 0.35f * u + 0.06f * (float) Math.sin(TAU * 31 * t)) / RATE;
+                float saw = (float) (ph / TAU - Math.floor(ph / TAU)) * 2 - 1;
+                c = saw * (float) Math.sin(Math.PI * u) * (0.5f + 0.5f * (float) Math.abs(Math.sin(TAU * 47 * t))) * 0.22f;
+            }
+            // The door swinging to against the frame: a low knock with a little rattle.
+            float k = 0;
+            if (t > shutAt) {
+                float s = t - shutAt;
+                lp += (w - lp) * 0.15f;
+                k = ((float) Math.sin(TAU * 95 * s) * 0.9f + lp * 1.5f) * (float) Math.exp(-s * 28);
+            }
+            o[i] = latch * 0.35f + c + k;
+        }
+        return o;
+    }
+
+    /** ((1.0) A train's departure horn: a low, hoarse three-note chord, held, from a long way off. */
+    private static float[] trainHorn() {
+        float dur = 2.1f;
+        int n = (int) (dur * RATE);
+        float[] o = new float[n];
+        float[] f = {277.2f, 349.2f, 415.3f};
+        for (int i = 0; i < n; i++) {
+            float t = i / (float) RATE;
+            // Two blasts: a short one, then a long one.
+            float env = t < 0.45f ? Math.min(1, t / 0.05f) * Math.min(1, (0.45f - t) / 0.06f)
+                    : t > 0.65f ? Math.min(1, (t - 0.65f) / 0.08f) * Math.min(1, (dur - t) / 0.3f) : 0;
+            float s = 0;
+            for (int k = 0; k < f.length; k++) {
+                float ph = f[k] * t * (1 + 0.002f * k);
+                // A reedy tone: the odd harmonics, rolled off.
+                for (int hm = 1; hm <= 7; hm += 2) s += (float) Math.sin(TAU * ph * hm) / (hm * hm * 0.6f + 0.4f);
+            }
+            o[i] = s * env * 0.22f;
+        }
+        return o;
+    }
+
+    /** ((1.0) The dead on the move: many feet dragging and scuffing, out of step, and a breath of moaning under it. */
+    private static float[] shuffle(Random r) {
+        float dur = 1.6f;
+        int n = (int) (dur * RATE);
+        float[] o = new float[n];
+        int steps = 9 + r.nextInt(5);
+        for (int k = 0; k < steps; k++) {
+            float at = r.nextFloat() * (dur - 0.35f), len = 0.12f + r.nextFloat() * 0.18f, g = 0.4f + r.nextFloat() * 0.6f, lp = 0, k2 = 0.08f + r.nextFloat() * 0.12f;
+            for (int i = 0; i < len * RATE; i++) {
+                float t = i / (float) RATE, w = r.nextFloat() * 2 - 1;
+                lp += (w - lp) * k2;
+                // A scrape: swells and fades, rough.
+                o[(int) (at * RATE) + i] += lp * 3f * g * (float) Math.sin(Math.PI * t / len) * (0.6f + 0.4f * r.nextFloat());
+            }
+        }
+        float ph = 0, f0 = 70 + r.nextFloat() * 20;
+        for (int i = 0; i < n; i++) {
+            float t = i / (float) RATE;
+            ph += TAU * f0 * (1 + 0.04f * (float) Math.sin(TAU * 1.3f * t)) / RATE;
+            o[i] += (float) Math.sin(ph) * 0.08f * (float) Math.sin(Math.PI * t / dur);
         }
         return o;
     }

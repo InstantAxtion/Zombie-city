@@ -23,8 +23,10 @@ final class Sfx {
             // ((20.0) The new tools.)
             FLARE = 58,
             // ((21.0) Razor wire, and an alpha's roar.)
-            WIRE = 59, ROAR = 60;
-    static final int COUNT = 61;
+            WIRE = 59, ROAR = 60,
+            // ((1.0) Doors, a mine arming, a train's horn, a horde's feet.)
+            DOOR = 61, MINE_BEEP = 62, TRAIN_HORN = 63, SHUFFLE = 64;
+    static final int COUNT = 65;
 
     /** ((19.0) The mixer's groups, each with its own level: the guns, blasts, the voices of the living and the dead,
      * vehicles, everything else in the world, the radio, the menus and stings. */
@@ -48,7 +50,9 @@ final class Sfx {
             0.08f, 0.06f, 0.6f, 0.9f, 0.2f,
             0.05f, 0.05f, 0.12f, 0.25f, 0.3f, 0.12f, 0.1f, 0.3f, 0.5f, 1.6f,
             // (19.0)
-            0.08f, 0.1f, 0.12f, 1f, 1f, 1f, 0.15f, 1f, 0.4f, 3f, 0.3f, 0.5f, 0.04f, 2f, 0.5f, 0.6f, 3f};
+            0.08f, 0.1f, 0.12f, 1f, 1f, 1f, 0.15f, 1f, 0.4f, 3f, 0.3f, 0.5f, 0.04f, 2f, 0.5f, 0.6f, 3f,
+            // (1.0)
+            0.35f, 0.25f, 5f, 1.6f};
     /** Background sounds that get on the nerves when they loop; these fade and space out with repetition. */
     static final boolean[] REPEATS = new boolean[COUNT];
 
@@ -146,6 +150,23 @@ final class Sfx {
         PRIORITY[ROAR] = 8;
         MAX_VOICES[ROAR] = 2;
         ECHO[ROAR] = 0.5f;
+        // ((1.0))
+        VARIANTS[DOOR] = 3;
+        PRIORITY[DOOR] = 2;
+        MAX_VOICES[DOOR] = 2;
+        REPEATS[DOOR] = true;
+        VARIANTS[MINE_BEEP] = 1;
+        PRIORITY[MINE_BEEP] = 5;
+        MAX_VOICES[MINE_BEEP] = 1;
+        ECHO[MINE_BEEP] = 0.05f;
+        VARIANTS[TRAIN_HORN] = 1;
+        PRIORITY[TRAIN_HORN] = 7;
+        MAX_VOICES[TRAIN_HORN] = 1;
+        ECHO[TRAIN_HORN] = 0.6f;
+        VARIANTS[SHUFFLE] = 3;
+        PRIORITY[SHUFFLE] = 1;
+        MAX_VOICES[SHUFFLE] = 2;
+        REPEATS[SHUFFLE] = true;
         VARIANTS[BUZZ] = 1;
         MAX_VOICES[BUZZ] = 1;
         REPEATS[BUZZ] = true;
@@ -153,8 +174,8 @@ final class Sfx {
         java.util.Arrays.fill(BUS, BUS_WORLD);
         for (int id = 0; id < COUNT; id++) if (gun(id)) BUS[id] = BUS_GUNS;
         for (int id : new int[] {EXPLOSION, CANNON, COLLAPSE, LAUNCHER, DEBRIS, CRASH}) BUS[id] = BUS_BLASTS;
-        for (int id : new int[] {BITE, GROAN, GROAN_DEEP, SCREAM, SHRIEK, SPIT, BARK, PANIC, ROAR}) BUS[id] = BUS_VOICES;
-        for (int id : new int[] {SIREN, AMB_SIREN, ROTOR, ENGINE, JET, HORN, BUZZ}) BUS[id] = BUS_VEHICLES;
+        for (int id : new int[] {BITE, GROAN, GROAN_DEEP, SCREAM, SHRIEK, SPIT, BARK, PANIC, ROAR, SHUFFLE}) BUS[id] = BUS_VOICES;
+        for (int id : new int[] {SIREN, AMB_SIREN, ROTOR, ENGINE, JET, HORN, BUZZ, TRAIN_HORN}) BUS[id] = BUS_VEHICLES;
         for (int id : new int[] {RADIO, PHONE, SQUELCH, MIL_RADIO}) BUS[id] = BUS_RADIO;
         for (int id : new int[] {CLICK, CASH, CHIME, STAR, STING_WIN, STING_LOSE, STING_ALERT, ERROR, TAP, WHINE}) BUS[id] = BUS_UI;
     }
@@ -163,6 +184,9 @@ final class Sfx {
     static float carry(int type) {
         switch (type) {
             case ROAR: return 2.4f;
+            case TRAIN_HORN: return 3.4f;
+            case DOOR: case MINE_BEEP: return 0.55f;
+            case SHUFFLE: return 0.8f;
             case WIRE: return 0.7f;
             case EXPLOSION: case CANNON: case COLLAPSE: return 3.2f;
             case PANIC: case DEBRIS: return 1.4f;
@@ -211,7 +235,8 @@ final class Sfx {
             "Ambulance", "Engine", "Jet", "Spit", "Burst", "Alarm", "Shield", "Shotgun", "Revolver", "Glass", "Pounding", "Hunting rifle",
             "SMG", "Carbine", "Marksman rifle", "Reload", "Dry fire", "Ricochet", "Melee", "Launcher", "Climb", "Heartbeat",
             "Cash", "Objective", "Star", "Victory sting", "Defeat sting", "Alert sting", "Error", "Drone",
-            "Debris", "Ringing ears", "Squelch", "Army radio", "Tap", "Crowd panic", "Flare", "Razor wire", "Alpha roar"};
+            "Debris", "Ringing ears", "Squelch", "Army radio", "Tap", "Crowd panic", "Flare", "Razor wire", "Alpha roar",
+            "Door", "Mine armed", "Train horn", "Shuffling dead"};
 
     /** ((19.0) A sound of the menus and the mission, not of the world: never placed, muffled or echoed. */
     static boolean ui(int id) {

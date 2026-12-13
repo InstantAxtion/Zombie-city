@@ -135,6 +135,8 @@ final class World {
     /** ((31.6) The long watch for anyone getting nowhere.) */
     final Unstick unstick = new Unstick(this);
     float cantReachSaidAt;
+    /** ((1.0) When a door was last heard (see Indoors.door). */
+    transient float doorSoundAt = -99;
     /** ((12.0) For tests and tools: a fixed seed makes a run repeat exactly; -1, the default, is different each game.) */
     static long testSeed = -1;
     final Random rnd = testSeed >= 0 ? new Random(testSeed) : new Random();

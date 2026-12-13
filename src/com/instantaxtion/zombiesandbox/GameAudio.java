@@ -246,6 +246,17 @@ final class GameAudio {
         if (fleeing >= 8 && gv.rnd.nextFloat() < 0.15f) gv.sound.play(Sfx.PANIC, Math.min(0.5f, fleeing * 0.02f), (gv.rnd.nextFloat() - 0.5f) * 0.6f, 0.2f);
         gv.sound.setLoop(Sfx.LOOP_WATER, wWater * 0.5f, 0, 0.1f);
         gv.sound.setLoop(Sfx.LOOP_TENSION, Math.max(0, gv.intensity - 0.45f) * 0.35f, 0, 0.3f);
+        // ((1.0) A pack of the dead on the screen: their feet dragging, more often the more there are.)
+        int dead = 0;
+        float deadX = 0;
+        for (int i = 0, n = gv.onScreen.size(); i < n; i++) {
+            Entity e = gv.onScreen.get(i);
+            if (e.dead || !e.isZombie()) continue;
+            dead++;
+            deadX += e.x - cx;
+        }
+        if (dead >= 6 && gv.rnd.nextFloat() < Math.min(0.5f, dead * 0.012f) * (1 - zoomOut * 0.7f))
+            gv.sound.play(Sfx.SHUFFLE, Math.min(0.32f, 0.08f + dead * 0.006f), Math.max(-0.8f, Math.min(0.8f, deadX / dead / (vw * 0.6f))), 0.25f);
         // ((1.0) Now and then, somewhere off: a horn in traffic, a dog in the quiet of the parks.)
         float side = (gv.rnd.nextFloat() - 0.5f) * 1.6f;
         if (cars > 0 && gv.rnd.nextFloat() < 0.012f * (1 - zoomOut * 0.5f)) gv.sound.play(Sfx.HORN, 0.05f + gv.rnd.nextFloat() * 0.07f, side, 0.85f);

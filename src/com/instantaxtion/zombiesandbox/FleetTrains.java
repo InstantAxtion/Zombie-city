@@ -88,7 +88,7 @@ final class FleetTrains {
             }
             if (v.timer <= 0 || w.countZombiesNear(mid, v.y, 80) > 2) {
                 v.state = DRIVE;
-                w.emit(Sfx.HORN, v.x, v.y);
+                w.emit(Sfx.TRAIN_HORN, v.x, v.y);
             }
             return false;
         }

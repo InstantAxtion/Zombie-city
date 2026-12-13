@@ -365,6 +365,7 @@ final class Indoors {
     }
 
     void enterBuilding(Entity e, City.Building b) {
+        door(b);
         // ((16.14) Nobody vanishes in. (17.1) They walk in, and hide there.)
         if (World.WALK_IN && e != w.controlled) {
             beginStay(e, b, 35 + w.rnd.nextFloat() * 45, true);
@@ -441,7 +442,15 @@ final class Indoors {
         return w.outbreak || w.aftermath == World.AFTER_FALLEN;
     }
 
+    /** ((1.0) A door goes as someone passes through it (not every time in a rush: one bang covers a crowd). */
+    private void door(City.Building b) {
+        if (w.time - w.doorSoundAt < 0.3f) return;
+        w.doorSoundAt = w.time;
+        w.emit(Sfx.DOOR, b.doorX, b.doorY);
+    }
+
     void leaveBuilding(Entity o, City.Building b, boolean panic) {
+        door(b);
         // (Never refused: they were already one of the population before they went in.)
         float[] p = w.city.findWalkable(b.doorX + w.rnd.nextFloat() * 10 - 5, b.doorY + w.rnd.nextFloat() * 10 - 5);
         if (p == null) p = new float[]{b.doorX, b.doorY};

@@ -34,6 +34,8 @@ final class Fieldworks {
             float[] m = w.mines.get(i);
             if (m[2] > 0) {
                 m[2] -= dt;
+                // ((1.0) A beep as it arms.)
+                if (m[2] <= 0) w.emit(Sfx.MINE_BEEP, m[0], m[1]);
                 continue;
             }
             if (!tick && (w.lodFrame + i) % 3 != 0) continue;
