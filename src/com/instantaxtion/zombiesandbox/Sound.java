@@ -123,6 +123,8 @@ final class Sound {
     }
 
     /** The audio thread: mixes a block, hands it over (waiting while the output has enough), again. */
+    private int mixFaults;
+
     private void pump() {
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
         float[] buf = new float[BLOCK * 2];
@@ -139,6 +141,12 @@ final class Sound {
             if (released) return;
             try {
                 mixer.render(buf, BLOCK);
+            } catch (RuntimeException e) {
+                // ((1.0) A bad block is a moment of silence, not silence for good: the audio thread used to end here.)
+                java.util.Arrays.fill(buf, 0);
+                if (++mixFaults > 50) return;
+            }
+            try {
                 if (track.write(buf, 0, buf.length, AudioTrack.WRITE_BLOCKING) < 0) return;
             } catch (Exception e) {
                 return;
@@ -349,6 +357,8 @@ final class Sound {
         updateMusic();
     }
 
+    private MediaPlayer preparing;
+
     private void updateMusic() {
         if (released) return;
         int target = musicVol > 0 && wantTrack >= 0 && trackPaths[wantTrack] != null ? wantTrack : -1;
@@ -361,14 +371,46 @@ final class Sound {
             playingTrack = -1;
             if (target >= 0) {
                 try {
-                    MediaPlayer mp = new MediaPlayer();
+                    // ((1.0) Got ready off the main thread: prepare() held up a frame at every change of music.)
+                    final MediaPlayer mp = new MediaPlayer();
+                    final int t = target;
                     mp.setAudioAttributes(musicAttrs);
                     mp.setDataSource(trackPaths[target]);
                     mp.setLooping(true);
-                    mp.prepare();
-                    player = mp;
+                    if (preparing != null) release(preparing);
+                    preparing = mp;
+                    mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+                        @Override
+                        public void onPrepared(MediaPlayer p) {
+                            if (released || preparing != p) {
+                                if (preparing != p) release(p);
+                                return;
+                            }
+                            preparing = null;
+                            if (player != null) release(player);
+                            player = p;
+                            playingTrack = t;
+                            fadeIn = fading != null ? 0 : 1;
+                            applyMusic();
+                        }
+                    });
+                    mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+                        @Override
+                        public boolean onError(MediaPlayer p, int what, int extra) {
+                            if (preparing == p) {
+                                // (It won't play: made again, and played when it's ready.)
+                                preparing = null;
+                                release(p);
+                                if (playingTrack == t) playingTrack = -1;
+                                trackPaths[t] = null;
+                                if (!released) rebuildMusic(t);
+                                return true;
+                            }
+                            return false;
+                        }
+                    });
+                    mp.prepareAsync();
                     playingTrack = target;
-                    fadeIn = fading != null ? 0 : 1;
                 } catch (Exception e) {
                     // ((12.0) It won't play: made again, and played when it's ready.)
                     trackPaths[target] = null;
@@ -410,7 +452,8 @@ final class Sound {
             float want = 1 - 0.45f * Math.min(1, loud / 0.6f);
             duck += (want - duck) * (want < duck ? 0.5f : 0.06f);
             applyMusic();
-            main.postDelayed(this, 50);
+            // ((1.0) Not while the app is away: it ran twenty times a second in the background.)
+            if (!paused) main.postDelayed(this, 50);
         }
     };
 
@@ -446,6 +489,8 @@ final class Sound {
             paused = false;
             lock.notifyAll();
         }
+        main.removeCallbacks(musicTick);
+        if (!released) main.postDelayed(musicTick, 50);
         applyMusic();
     }
 
@@ -455,6 +500,8 @@ final class Sound {
             lock.notifyAll();
         }
         main.removeCallbacks(musicTick);
+        if (preparing != null) release(preparing);
+        preparing = null;
         if (player != null) release(player);
         if (fading != null) release(fading);
         player = fading = null;

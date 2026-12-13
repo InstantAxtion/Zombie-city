@@ -1526,7 +1526,8 @@ final class GameView extends View implements Menu.Host {
             }
         }
         sound.playTrack(inGame || menu.screen == Menu.PAUSE ? mood : Synth.TRACK_MENU);
-        if (world.alarmTime > 0) sound.play(Sfx.ALARM, 0.7f, 0);
+        // ((1.0) Not while the game is paused: the alarm's clock only runs with the game, so it rang on every few seconds.)
+        if (world.alarmTime > 0 && !simPaused) sound.play(Sfx.ALARM, 0.7f, 0);
         // ((19.5) The city's bangs as things to see too, before they're played and cleared; and the effects a frame on.)
         {
             float vw0 = getWidth() / scale, vh0 = getHeight() / scale;
@@ -1535,7 +1536,7 @@ final class GameView extends View implements Menu.Host {
         }
         audio.playSounds(inGame ? 1f : 0.35f);
         if (inGame) {
-            audio.heartbeat(dt, 1f);
+            if (!simPaused) audio.heartbeat(dt, 1f);
             audio.distantSounds(dt, 1f);
         }
         if (world.dispatch.messageCount != lastMessageCount) {

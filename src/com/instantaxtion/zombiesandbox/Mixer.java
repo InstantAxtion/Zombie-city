@@ -25,7 +25,7 @@ final class Mixer {
     private final float step0;
     private final Random rnd = new Random();
     /** The takes of each sound: [id][take], 16-bit mono at Synth.RATE. Set from a loading thread. */
-    private final short[][][] samples = new short[Sfx.COUNT][][];
+    private final java.util.concurrent.atomic.AtomicReferenceArray<short[][]> samples = new java.util.concurrent.atomic.AtomicReferenceArray<short[][]>(Sfx.COUNT);
 
     private static final class Voice {
         boolean on, tail;
@@ -74,19 +74,21 @@ final class Mixer {
         float gain, target, pan, panTarget, muffle, lp;
     }
 
-    private final Loop[] loops = new Loop[Sfx.LOOPS];
+    // ((1.0) Handed over from the synth thread to the audio thread: through an atomic array, so the audio thread never
+    // sees a bed half set up (and threw, and the effects went silent for good).)
+    private final java.util.concurrent.atomic.AtomicReferenceArray<Loop> loops = new java.util.concurrent.atomic.AtomicReferenceArray<Loop>(Sfx.LOOPS);
     private float ambience = 1;
 
     void setLoopSamples(int loop, short[] data) {
         Loop l = new Loop();
         l.data = data;
         l.pos = loop * 7919 % Math.max(1, data.length);
-        loops[loop] = l;
+        loops.set(loop, l);
     }
 
     /** How loud an ambience bed should be (0 off), where (-1 left to 1 right), and how muffled (0 to 1). */
     void setLoop(int loop, float gain, float pan, float muffle) {
-        Loop l = loops[loop];
+        Loop l = loops.get(loop);
         if (l == null) return;
         l.target = Math.max(0, Math.min(1, gain));
         l.panTarget = Math.max(-1, Math.min(1, pan));
@@ -132,11 +134,11 @@ final class Mixer {
 
     /** The takes of a sound, once they're made. */
     void setSamples(int id, short[][] takes) {
-        samples[id] = takes;
+        samples.set(id, takes);
     }
 
     boolean ready(int id) {
-        return samples[id] != null;
+        return samples.get(id) != null;
     }
 
     void setMaster(float v) {
@@ -183,7 +185,7 @@ final class Mixer {
     }
 
     private void start(int id, float gain, float pan, float dist, float pitch) {
-        short[][] takes = samples[id];
+        short[][] takes = samples.get(id);
         if (takes == null || takes.length == 0 || gain <= 0.001f) return;
         gain *= bus[Sfx.BUS[id]];
         if (gain <= 0.001f) return;
@@ -334,7 +336,8 @@ final class Mixer {
     /** ((19.0) The ambience beds, under everything (and under the echo: they're everywhere already). */
     private void mixLoops(float[] out, int frames) {
         float glide = 1 - (float) Math.exp(-frames / (0.6 * rate));
-        for (Loop l : loops) {
+        for (int li = 0; li < loops.length(); li++) {
+            Loop l = loops.get(li);
             if (l == null) continue;
             float tg = l.target * ambience * master;
             l.gain += (tg - l.gain) * glide;
