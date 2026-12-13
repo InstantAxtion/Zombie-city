@@ -295,10 +295,18 @@ final class EntityRenderer {
             gv.stroke.setStrokeWidth(r * 0.38f);
             c.drawLine(r * 0.5f, r * 0.3f, e.type == Entity.SOLDIER ? r * 2.5f : r * 2f, r * 0.3f, gv.stroke);
         } else if (e.isUndead()) {
-            // (Arms out in front.)
+            // (Arms out in front.) ((1.0) Two of them now, reaching and wavering, rather than one paddle.)
+            float sw = gv.scale > 1.3f ? (float) Math.sin(e.phase) * r * 0.18f : 0;
             gv.stroke.setColor(e.skin);
-            gv.stroke.setStrokeWidth(r * 1.3f);
-            c.drawLine(r * 0.2f, 0, r * 1.4f, 0, gv.stroke);
+            gv.stroke.setStrokeWidth(r * 0.5f);
+            c.drawLine(r * 0.2f, -r * 0.5f, r * 1.45f + sw, -r * 0.42f, gv.stroke);
+            c.drawLine(r * 0.2f, r * 0.5f, r * 1.45f - sw, r * 0.42f, gv.stroke);
+        } else if (gv.scale > 1.3f) {
+            // ((1.0) Hands swinging as they walk, so a street of people reads as walking, not sliding.)
+            float sw = (float) Math.sin(e.phase) * r * 0.45f * Math.min(1, (e.vx * e.vx + e.vy * e.vy) / 400f);
+            gv.fill.setColor(e.skin);
+            c.drawCircle(-sw, -r * 0.88f, r * 0.3f, gv.fill);
+            c.drawCircle(sw, r * 0.88f, r * 0.3f, gv.fill);
         }
         gv.fill.setColor(e.head);
         c.drawCircle(r * 0.08f, 0, r * 0.56f, gv.fill);
