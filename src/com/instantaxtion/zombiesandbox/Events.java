@@ -214,6 +214,30 @@ final class Events {
         return true;
     }
 
+    /** ((1.0) A riot inside a safe zone, among those sheltering there (see Unrest). */
+    boolean zoneRiot(Dispatch.SafeZone z) {
+        if (w.riot != null) return false;
+        float until = w.time + World.RIOT_TIME;
+        int n = 0;
+        for (int i = 0, c = w.entities.size(); i < c && n < 24; i++) {
+            Entity e = w.entities.get(i);
+            if (e.dead || e.type != Entity.CIVILIAN || e.infected || e == w.controlled || e.zone != z || w.rnd.nextFloat() < 0.4f) continue;
+            rioter(e, z.x, z.y, until);
+            n++;
+        }
+        if (n < 4) return false;
+        w.riot = new float[]{z.x, z.y, until};
+        w.riotCars = w.riotLoots = w.riotHeld = 0;
+        w.riots++;
+        w.emit(Sfx.PANIC, z.x, z.y);
+        w.dispatch.say(z.military ? Dispatch.WHO_MILITARY : Dispatch.WHO_POLICE, null, (z.military ? "Military" : "Police") + ": A riot has broken out inside "
+                + z.place + "! They're tearing the place apart!", z.x, z.y, true);
+        w.stats.timeline("A riot broke out inside " + z.place, z.x, z.y);
+        w.stats.card("Riot inside " + z.place, z.x, z.y);
+        callRiotPolice(z.x, z.y);
+        return true;
+    }
+
     void rioter(Entity e, float x, float y, float until) {
         e.riotUntil = until - w.rnd.nextFloat() * 15;
         e.riotCd = w.rnd.nextFloat();

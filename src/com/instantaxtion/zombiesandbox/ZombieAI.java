@@ -1160,11 +1160,52 @@ final class ZombieAI {
         if (!t.infected && t.type != Entity.DOG && w.rnd.nextFloat() < chance) {
             t.infected = true;
             t.infectTimer = w.war.turnTime(8 + w.rnd.nextFloat() * 10);
+            if (t.type == Entity.CIVILIAN && t != w.controlled) bittenChoice(t);
         }
         // ((27.5) For their card: the bite that infected them, or one they got away with.)
         w.history(t, t.infected && !was ? "bitten - infected" : t.hp < t.maxHp * 0.35f ? "badly bitten" : "bitten");
         if (z.type == Entity.BRUTE) w.movement.tryMove(t, nx * 4, ny * 4);
         else if (z.type == Entity.BRUISER) w.movement.tryMove(t, nx * 2, ny * 2);
+    }
+
+    /**
+     * ((1.0) Someone bitten, who knows what it means: most keep it to themselves; some run home to their family while
+     * they still can; a few walk off alone, away from everyone.
+     */
+    private void bittenChoice(Entity t) {
+        float r = w.rnd.nextFloat();
+        if (r < 0.3f && t.home != null && !t.home.collapsed && World.hypot(t.home.doorX - t.x, t.home.doorY - t.y) < 900) {
+            t.bitPlan = 1;
+            t.infectTimer += 12;
+            w.stories.note(t, "Was bitten, and ran home to their family");
+        } else if (r < 0.42f) {
+            float a = w.rnd.nextFloat() * World.TAU;
+            float[] g = w.city.findWalkable(t.x + (float) Math.cos(a) * 220, t.y + (float) Math.sin(a) * 220);
+            if (g == null) return;
+            t.bitPlan = 2;
+            t.bitTo = g;
+            t.infectTimer += 8;
+            w.stories.note(t, "Was bitten, and walked off alone so as not to hurt anyone");
+        } else w.stories.note(t, "Was bitten, and told no one");
+    }
+
+    /** ((1.0) The bitten on their way home, or away from everyone. True while it's their step. */
+    boolean bittenStep(Entity e) {
+        if (e.bitPlan == 1) {
+            City.Building h = e.home;
+            if (h == null || h.collapsed) {
+                e.bitPlan = 0;
+                return false;
+            }
+            w.wilds.walkToSpot(e, h.doorX, h.doorY, World.hypot(h.doorX - e.x, h.doorY - e.y) > 40 ? e.runSpeed : e.speed);
+            return true;
+        }
+        if (e.bitPlan == 2 && e.bitTo != null) {
+            if (World.hypot(e.bitTo[0] - e.x, e.bitTo[1] - e.y) < 8) w.movement.steer(e, 0, 0, 0);
+            else w.wilds.walkToSpot(e, e.bitTo[0], e.bitTo[1], e.speed);
+            return true;
+        }
+        return false;
     }
 
     /** Shoves a zombie back and stuns it; armed units also hit it with their weapon. */

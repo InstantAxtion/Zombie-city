@@ -126,6 +126,9 @@ final class Entity {
     transient boolean brokeOut;
     /** ((1.0) Leading a caravan of survivors to a safe zone: see Caravans. */
     transient boolean caravan;
+    /** ((1.0) Bitten: 1 running home to family, 2 walking off alone (and where to); see ZombieAI.bittenChoice. */
+    transient int bitPlan;
+    transient float[] bitTo;
     /** ((27.4) The job a system has this unit on, and which system: see Jobs. Null when nobody has. */
     transient Jobs.Job owner;
     transient float roofX, roofY, roofGX, roofGY, roofCd;
