@@ -27,8 +27,33 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         recordCrashes();
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // ((1.0) Kept on by the game view only while a game is going (GameView.keepAwake), not on the menus.)
+        // ((1.0) Drawn edge to edge, into a cut-out in the screen too; the controls are kept clear of it by the insets.)
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30 ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
+        if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         game = new GameView(this);
+        if (Build.VERSION.SDK_INT >= 28) game.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets in) {
+                applyInsets(in);
+                return in;
+            }
+        });
+        // ((1.0) Back by the system's own back gesture (Android 13 on; from Android 16 onBackPressed isn't called).)
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    new android.window.OnBackInvokedCallback() {
+                        @Override
+                        public void onBackInvoked() {
+                            if (!game.onBack()) moveTaskToBack(true);
+                        }
+                    });
+        }
         // ((31.3) The simulation on a thread of its own, alongside the drawing.)
         game.threadedSim = true;
         game.codePrompt = new GameView.CodePrompt() {
@@ -237,7 +262,38 @@ public class MainActivity extends Activity {
         if (hasFocus) hideSystemUi();
     }
 
+    /** ((1.0) The cut-out and the gesture bar, as edges for the game's controls to keep clear of. */
+    private void applyInsets(android.view.WindowInsets in) {
+        int l = 0, t = 0, r = 0, b = 0;
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.graphics.Insets c = in.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.displayCutout());
+            android.graphics.Insets g = in.getInsets(android.view.WindowInsets.Type.mandatorySystemGestures());
+            l = c.left;
+            t = c.top;
+            r = c.right;
+            b = Math.max(c.bottom, g.bottom);
+        } else {
+            android.view.DisplayCutout c = in.getDisplayCutout();
+            if (c != null) {
+                l = c.getSafeInsetLeft();
+                t = c.getSafeInsetTop();
+                r = c.getSafeInsetRight();
+                b = c.getSafeInsetBottom();
+            }
+        }
+        game.setInsets(l, t, r, b);
+    }
+
     private void hideSystemUi() {
+        // ((1.0) The bars hidden the current way, brought back by a swipe from the edge.)
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowInsetsController wc = getWindow().getInsetsController();
+            if (wc != null) {
+                wc.hide(android.view.WindowInsets.Type.systemBars());
+                wc.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                return;
+            }
+        }
         getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                         | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION

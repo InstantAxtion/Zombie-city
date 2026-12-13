@@ -35,7 +35,7 @@ tasks.named('preBuild') { dependsOn(stripManifest) }
 
 android {
     namespace = 'com.instantaxtion.zombiesandbox'
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = 'com.instantaxtion.zombiesandbox'
@@ -55,6 +55,14 @@ android {
 
     // The same key as build.sh, so an APK from either installs over the other.
     signingConfigs {
+        upload {
+            if (System.getenv('UPLOAD_KEYSTORE')) {
+                storeFile = file(System.getenv('UPLOAD_KEYSTORE'))
+                storePassword = System.getenv('UPLOAD_KS_PASS')
+                keyAlias = System.getenv('UPLOAD_KEY_ALIAS') ?: 'upload'
+                keyPassword = System.getenv('UPLOAD_KEY_PASS') ?: System.getenv('UPLOAD_KS_PASS')
+            }
+        }
         shared {
             storeFile = file('keystore/debug.keystore')
             storePassword = 'android'
@@ -68,7 +76,9 @@ android {
             signingConfig = signingConfigs.shared
         }
         release {
-            signingConfig = signingConfigs.shared
+            // ((1.0) For the Play Store (./gradlew bundleRelease makes the .aab): your own upload key, given outside the
+            // repository - UPLOAD_KEYSTORE, UPLOAD_KS_PASS, UPLOAD_KEY_ALIAS, UPLOAD_KEY_PASS. Without them, the debug key.)
+            signingConfig = System.getenv('UPLOAD_KEYSTORE') ? signingConfigs.upload : signingConfigs.shared
             // No R8: saved games read some classes' fields by name (VehicleSave), which renaming would break, and
             // the game has no libraries for shrinking to cut.
             minifyEnabled = false

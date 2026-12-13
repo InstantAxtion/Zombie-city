@@ -139,9 +139,9 @@ final class Hud {
             float size = gv.portrait ? Math.min(gv.getWidth() - gv.statsRect.right - 18 * gv.dp, 120 * gv.dp) : Math.min(130 * gv.dp, gv.getHeight() * 0.3f);
             if (gv.portrait && size < 70 * gv.dp) size = 90 * gv.dp;
             if (gv.portrait && size >= 70 * gv.dp && gv.getWidth() - gv.statsRect.right - 18 * gv.dp >= 70 * gv.dp)
-                gv.miniRect.set(gv.getWidth() - 10 * gv.dp - size, gv.statsRect.top, gv.getWidth() - 10 * gv.dp, gv.statsRect.top + size);
+                gv.miniRect.set(gv.getWidth() - gv.insetR - 10 * gv.dp - size, gv.statsRect.top, gv.getWidth() - gv.insetR - 10 * gv.dp, gv.statsRect.top + size);
             else {
-                gv.miniRect.set(gv.getWidth() - 10 * gv.dp - size, uiFloor() - 10 * gv.dp - size, gv.getWidth() - 10 * gv.dp, uiFloor() - 10 * gv.dp);
+                gv.miniRect.set(gv.getWidth() - gv.insetR - 10 * gv.dp - size, uiFloor() - 10 * gv.dp - size, gv.getWidth() - gv.insetR - 10 * gv.dp, uiFloor() - 10 * gv.dp);
                 // ((12.0) Down there it's where a card opens: hidden while one is, rather than poking out round it.)
                 if (gv.picker < 0 && (gv.follow != null || gv.followV != null || (gv.tool == TOOL_PAN && (gv.inspectZ != null || gv.inspectB != null || gv.inspectBase != null))
                         // ((12.0) Or over the open stats panel, with big text on a narrow screen.)
@@ -313,7 +313,7 @@ final class Hud {
             gv.text.setTextSize(11.5f * gv.dp);
             gv.text.setTextAlign(Paint.Align.CENTER);
             float mw = gv.text.measureText("Map") + 20 * gv.dp;
-            float right = gv.getWidth() - 10 * gv.dp, top = uiFloor() - 40 * gv.dp;
+            float right = gv.getWidth() - gv.insetR - 10 * gv.dp, top = uiFloor() - 40 * gv.dp;
             gv.mapChip.set(right - mw, top, right, top + 28 * gv.dp);
             gv.fill.setColor(0xE0202227);
             c.drawRoundRect(gv.mapChip, 9 * gv.dp, 9 * gv.dp, gv.fill);
@@ -339,7 +339,7 @@ final class Hud {
             gv.text.setTextSize(11.5f * gv.dp);
             gv.text.setTextAlign(Paint.Align.CENTER);
             float iw = gv.text.measureText("Info") + 20 * gv.dp;
-            float right = gv.getWidth() - 10 * gv.dp, top = uiFloor() - 40 * gv.dp;
+            float right = gv.getWidth() - gv.insetR - 10 * gv.dp, top = uiFloor() - 40 * gv.dp;
             gv.infoChip.set(right - iw, top, right, top + 28 * gv.dp);
             gv.fill.setColor(0xE0202227);
             c.drawRoundRect(gv.infoChip, 9 * gv.dp, 9 * gv.dp, gv.fill);
@@ -1236,7 +1236,7 @@ final class Hud {
             String line = "People " + (gv.world.humanCount() + gv.world.hiding + gv.world.riding + gv.world.visiting) + "   Zombies " + gv.world.zombieCount()
                     + phase + "   " + World.clock(secs0);
             // (Short of the buttons along the top in landscape.)
-            float room = (gv.portrait ? gv.getWidth() - 10 * gv.dp : gv.topRects[0].left - 8 * gv.dp) - gv.statsRect.left - 24 * gv.dp;
+            float room = (gv.portrait ? gv.getWidth() - gv.insetR - 10 * gv.dp : gv.topRects[0].left - 8 * gv.dp) - gv.statsRect.left - 24 * gv.dp;
             String clock = "   " + World.clock(secs0);
             if (gv.text.measureText(line) > room) line = line.substring(0, line.length() - clock.length());
             if (gv.text.measureText(line) > room && !phase.isEmpty()) line = line.substring(0, line.length() - phase.length());

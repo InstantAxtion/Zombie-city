@@ -19,7 +19,39 @@ public class IconGen {
             dir.mkdirs();
             ImageIO.write(draw(sizes[i]), "png", new File(dir, "ic_launcher.png"));
         }
+        // ((1.0) The round icon for launchers that ask for one, and the adaptive icon's front layer (on Android 8 and
+        // later the launcher cuts the shape itself, over the background colour in values/ic_launcher_bg.xml).
+        for (int i = 0; i < dirs.length; i++) {
+            File dir = new File(res, "mipmap-" + dirs[i]);
+            ImageIO.write(round(sizes[i]), "png", new File(dir, "ic_launcher_round.png"));
+            ImageIO.write(foreground(sizes[i] * 108 / 48), "png", new File(dir, "ic_launcher_fg.png"));
+        }
         if (args.length > 1) ImageIO.write(draw(512), "png", new File(args[1]));
+    }
+
+    /** The mark inside the adaptive icon's safe zone (the middle 66 of its 108). */
+    static BufferedImage foreground(int s) {
+        BufferedImage img = new BufferedImage(s, s, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = img.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        int m = Math.round(s * 64f / 108f);
+        g.drawImage(draw(m * 2), (s - m) / 2, (s - m) / 2, m, m, null);
+        g.dispose();
+        return img;
+    }
+
+    /** On a dark disc, for launchers that use round icons. */
+    static BufferedImage round(int s) {
+        BufferedImage img = new BufferedImage(s, s, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = img.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.setColor(new Color(0x0C0F13));
+        g.fill(new Ellipse2D.Double(s * 0.02, s * 0.02, s * 0.96, s * 0.96));
+        int m = Math.round(s * 0.7f);
+        g.drawImage(draw(m * 2), (s - m) / 2, (s - m) / 2, m, m, null);
+        g.dispose();
+        return img;
     }
 
     static final Color ACCENT = new Color(0x7CE04A), BASE = new Color(0x10150F), ROAD = new Color(0x3A4342),

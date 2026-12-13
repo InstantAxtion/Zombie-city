@@ -200,6 +200,18 @@ final class GameView extends View implements Menu.Host {
      */
     final java.util.ArrayList<World.Moment> cards = new java.util.ArrayList<World.Moment>();
     float cardTime;
+    /** ((1.0) The edges kept clear for a cut-out in the screen and the gesture bar, in pixels (MainActivity sets them). */
+    float insetL, insetT, insetR, insetB;
+    long lastTouchMs;
+
+    void setInsets(float l, float t, float r, float b) {
+        if (l == insetL && t == insetT && r == insetR && b == insetB) return;
+        insetL = l;
+        insetT = t;
+        insetR = r;
+        insetB = b;
+        if (getWidth() > 0) onSizeChanged(getWidth(), getHeight(), getWidth(), getHeight());
+    }
     final RectF cardRect = new RectF();
     static final float CARD_SECONDS = 7f;
 
@@ -1080,18 +1092,20 @@ final class GameView extends View implements Menu.Host {
         int perRow = portrait ? (n + 1) / 2 : n;
         int rows = (n + perRow - 1) / perRow;
         float gap = 5 * dp, rowH = 56 * dp;
-        barTop = h - rows * rowH - 8 * dp;
+        // ((1.0) Clear of the gesture bar and any cut-out in the screen (see setInsets).)
+        barTop = h - insetB - rows * rowH - 8 * dp;
         if (toolsFolded) {
             // Folded away: just a thin strip to bring the tools back.
-            barTop = h - 30 * dp;
+            barTop = h - insetB - 30 * dp;
             for (int i = 0; i < toolRects.length; i++) toolRects[i].setEmpty();
             rows = 0;
         }
         foldTab.set(w / 2f - 30 * dp, barTop - 16 * dp, w / 2f + 30 * dp, barTop);
-        float bw = Math.min(104 * dp, (w - 16 * dp - gap * (perRow - 1)) / perRow);
+        float uw = w - insetL - insetR;
+        float bw = Math.min(104 * dp, (uw - 16 * dp - gap * (perRow - 1)) / perRow);
         for (int r = 0; r < rows; r++) {
             int first = r * perRow, count = Math.min(perRow, n - first);
-            float x = (w - (bw * count + gap * (count - 1))) / 2;
+            float x = insetL + (uw - (bw * count + gap * (count - 1))) / 2;
             float top = barTop + 6 * dp + r * rowH;
             for (int k = first; k < first + count; k++) {
                 toolRects[shown[k]].set(x, top, x + bw, top + rowH - 6 * dp);
@@ -1101,24 +1115,25 @@ final class GameView extends View implements Menu.Host {
         float th = 32 * dp, tgap = (portrait ? 4 : 5) * dp, tw, tx;
         int nb = TOP_BUTTONS;
         if (portrait) {
-            tw = (w - 16 * dp - tgap * (nb - 1)) / nb;
-            tx = 8 * dp;
+            tw = (uw - 16 * dp - tgap * (nb - 1)) / nb;
+            tx = insetL + 8 * dp;
         } else {
-            tw = Math.min(62 * dp, (w * 0.5f - tgap * (nb - 1)) / nb);
-            tx = w - 10 * dp - tw * nb - tgap * (nb - 1);
+            tw = Math.min(62 * dp, (uw * 0.5f - tgap * (nb - 1)) / nb);
+            tx = w - insetR - 10 * dp - tw * nb - tgap * (nb - 1);
         }
         for (int i = 0; i < nb; i++) {
-            topRects[i].set(tx, 8 * dp, tx + tw, 8 * dp + th);
+            topRects[i].set(tx, insetT + 8 * dp, tx + tw, insetT + 8 * dp + th);
             tx += tw + tgap;
         }
         float lh = 17 * dp;
         if (portrait) {
-            float top = 10 * dp + th + 8 * dp;
-            statsRect.set(10 * dp, top, 10 * dp + Math.min(260 * dp, w - 20 * dp), top + lh * 12 + 12 * dp + GRAPH_H * dp);
-            feedRect.set(10 * dp, statsRect.bottom + 8 * dp, w - 10 * dp, statsRect.bottom + 8 * dp + 4 * 24 * dp);
+            float top = insetT + 10 * dp + th + 8 * dp, l = insetL + 10 * dp;
+            statsRect.set(l, top, l + Math.min(260 * dp, uw - 20 * dp), top + lh * 12 + 12 * dp + GRAPH_H * dp);
+            feedRect.set(l, statsRect.bottom + 8 * dp, w - insetR - 10 * dp, statsRect.bottom + 8 * dp + 4 * 24 * dp);
         } else {
-            statsRect.set(10 * dp, 10 * dp, 200 * dp, 10 * dp + lh * 15 + 12 * dp + GRAPH_H * dp);
-            feedRect.set(topRects[0].left, topRects[0].bottom + 8 * dp, w - 10 * dp, topRects[0].bottom + 8 * dp + 4 * 24 * dp);
+            float l = insetL + 10 * dp;
+            statsRect.set(l, insetT + 10 * dp, l + 190 * dp, insetT + 10 * dp + lh * 15 + 12 * dp + GRAPH_H * dp);
+            feedRect.set(topRects[0].left, topRects[0].bottom + 8 * dp, w - insetR - 10 * dp, topRects[0].bottom + 8 * dp + 4 * 24 * dp);
         }
         if (oldw == 0) {
             centerCamera();
@@ -1526,6 +1541,10 @@ final class GameView extends View implements Menu.Host {
             }
         }
         sound.playTrack(inGame || menu.screen == Menu.PAUSE ? mood : Synth.TRACK_MENU);
+        // ((1.0) The screen kept awake only while a game is going, or for a few minutes after the last touch while it's
+        // paused or on a menu: it stayed on for good, all night if left on the pause screen.)
+        boolean awake = inGame && !simPaused || android.os.SystemClock.uptimeMillis() - lastTouchMs < 180000;
+        if (awake != getKeepScreenOn()) setKeepScreenOn(awake);
         // ((1.0) Not while the game is paused: the alarm's clock only runs with the game, so it rang on every few seconds.)
         if (world.alarmTime > 0 && !simPaused) sound.play(Sfx.ALARM, 0.7f, 0);
         // ((19.5) The city's bangs as things to see too, before they're played and cleared; and the effects a frame on.)
@@ -1984,6 +2003,7 @@ final class GameView extends View implements Menu.Host {
 
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
+        lastTouchMs = android.os.SystemClock.uptimeMillis();
         // ((22.6) A touch that goes wrong is ignored rather than closing the game.)
         try {
             return touchInput.touch(ev);

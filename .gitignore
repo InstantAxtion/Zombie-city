@@ -7,3 +7,7 @@ local.properties
 .idea/
 *.iml
 .kotlin/
+
+# ((1.0) Release signing keys never go in the repository.
+*.jks
+upload*.keystore
