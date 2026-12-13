@@ -2028,7 +2028,7 @@ final class WorldRenderer {
     /** ((31.3) How many of the dead and the townspeople in view before they're drawn as a crowd (see drawWorld). */
     static final int CROWD = 250;
     // (The dead in four drab, torn colours with grey-green heads; the townspeople in four brighter ones with skin-toned heads.)
-    private static final int[] CROWD_BODY = {0xFF5E5A4A, 0xFF4E5E6A, 0xFF6A4A44, 0xFF56604A, 0xFF3A6EA8, 0xFFB04A4A, 0xFFD0A040, 0xFF5A8A5A},
+    private static final int[] CROWD_BODY = {0xFF5E5A4A, 0xFF4E5E6A, 0xFF6A4A44, 0xFF56604A, 0xFF3A6EA8, 0xFFB04A4A, 0xFFD0A040, 0xFF8A5A9A},
             CROWD_HEAD = {0xFF9DB07E, 0xFF9DB07E, 0xFF8FA173, 0xFF8FA173, 0xFFE0BC96, 0xFFC99A74, 0xFFE0BC96, 0xFF8E6448};
 
     /** ((31.3) One of the crowd: their body and, a little ahead the way they face, their head. */

@@ -174,7 +174,9 @@ final class GameView extends View implements Menu.Host {
     static final int[] SPEEDS = {1, 2, 4, 8};
     static final int[] BRUSHES = {1, 10, 25, 50};
     static final int[] SHOP_AWNINGS = {0xFFD83A3A, 0xFF2E7D4F, 0xFF2E5FB0, 0xFFE8A21C, 0xFF8A2E6B};
-    static final int[] ROW_COLORS = {0xFFF0AD4E, 0xFF4F7BE0, 0xFF8FA05A, 0xFF7CC24E};
+    // ((1.0) The military in sand, not olive: two greens side by side (soldiers and the dead) were hard to tell apart for
+    // anyone, and all but the same for the colour-blind.)
+    static final int[] ROW_COLORS = {0xFFF0AD4E, 0xFF4F7BE0, 0xFFD9D2BC, 0xFF7CC24E};
     static final String[] ROW_LABELS = {"Civilians", "Cops", "Military", "Zombies"};
 
     World world;
@@ -203,6 +205,7 @@ final class GameView extends View implements Menu.Host {
     /** ((1.0) The edges kept clear for a cut-out in the screen and the gesture bar, in pixels (MainActivity sets them). */
     float insetL, insetT, insetR, insetB;
     long lastTouchMs;
+    int pinchIdA, pinchIdB;
 
     void setInsets(float l, float t, float r, float b) {
         if (l == insetL && t == insetT && r == insetR && b == insetB) return;
@@ -746,6 +749,7 @@ final class GameView extends View implements Menu.Host {
 
     @Override
     public boolean saveGame() {
+        waitForSave();
         return saveSlots.saveSlot(0);
     }
 
@@ -1051,6 +1055,8 @@ final class GameView extends View implements Menu.Host {
     volatile boolean released;
 
     void release() {
+        // (Not with the autosave still writing out the city it's about to free.)
+        waitForSave();
         released = true;
         sound.release();
         chunks.clear();
@@ -1065,6 +1071,7 @@ final class GameView extends View implements Menu.Host {
     }
 
     void resume() {
+        waitForSave();
         sound.resume();
         running = true;
         lastFrame = System.nanoTime();
@@ -1072,9 +1079,36 @@ final class GameView extends View implements Menu.Host {
     }
 
     void pause() {
-        saveGame();
+        // ((1.0) The autosave on the way out made on a thread of its own: on a big map it took long enough on the main
+        // thread for Android to call the game frozen. Nothing moves the city while the app is away, and coming back
+        // waits for it to finish (waitForSave).)
+        joinSim();
         sound.pause();
         running = false;
+        if (hasGame && world != null) {
+            waitForSave();
+            Thread t = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    saveSlots.saveSlot(0);
+                }
+            }, "autosave");
+            saver = t;
+            t.start();
+        }
+    }
+
+    private volatile Thread saver;
+
+    void waitForSave() {
+        Thread t = saver;
+        if (t == null) return;
+        try {
+            t.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        saver = null;
     }
 
     @Override

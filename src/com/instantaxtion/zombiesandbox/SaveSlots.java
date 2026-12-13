@@ -37,7 +37,8 @@ final class SaveSlots {
         return slot == 0 ? saveFile() : new java.io.File(gv.getContext().getFilesDir(), "save" + slot + ".dat");
     }
 
-    public boolean saveSlot(int slot) {
+    // ((1.0) One at a time: the autosave runs on a thread of its own, and SaveGame keeps its working state in statics.)
+    public synchronized boolean saveSlot(int slot) {
         if (!gv.hasGame || gv.world == null) return false;
         gv.slotKnown[slot] = false;
         try {

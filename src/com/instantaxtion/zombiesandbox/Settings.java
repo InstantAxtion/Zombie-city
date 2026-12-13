@@ -17,7 +17,7 @@ final class Settings implements OptionSet {
             // ((31.5) Cards for the big moments, tap one to go there.)
             "Event cards"};
     private static final String[][] VALUES = {VOLUME, VOLUME, {"Bird's-eye", "3D"}, ON_OFF, ON_OFF, ON_OFF, ON_OFF,
-            {"Auto", "2500", "5000", "8000", "12000"}, ON_OFF, ON_OFF, {"Small", "Normal", "Large"}, ON_OFF, ON_OFF,
+            {"Auto", "2500", "5000", "8000", "12000"}, ON_OFF, ON_OFF, {"Small", "Normal", "Large", "Huge"}, ON_OFF, ON_OFF,
             {"Classic", "Realistic"}, ON_OFF, {"1", "2", "3", "4"}, {"Normal", "Heavy"},
             VOLUME, VOLUME, VOLUME, ON_OFF, {"Full", "Night"}, ON_OFF, ON_OFF,
             {"Low", "Medium", "High", "Ultra"}, ON_OFF, ON_OFF, ON_OFF};
@@ -33,13 +33,27 @@ final class Settings implements OptionSet {
      * ((21.4) The settings offered, by index: the rest stay as they come (FPS, radio, name tags, radio lines,
      * destruction, the extra volumes and sound options, screen effects and colour grading).
      */
-    private static final int[] SHOWN = {0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 13, 24, 14, 27};
+    // ((1.0) And the accessibility ones back: sound captions, mono audio and the dynamic range could never be turned on
+    // (hidden settings come back to their defaults), and Show FPS for anyone who wants to see it.)
+    private static final int[] SHOWN = {0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 13, 24, 14, 27, 22, 20, 21, 6};
 
     private final SharedPreferences prefs;
     private final int[] v = DEFAULTS.clone();
 
     Settings(Context context) {
         prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE);
+        // ((1.0) The phone's own text size counts too.)
+        fontScale = Math.max(1f, Math.min(1.5f, context.getResources().getConfiguration().fontScale));
+        // ((1.0) A new player isn't pointed at thirty-odd versions of patch notes: on a fresh install they count as read.)
+        if (!prefs.contains("notesSeen")) {
+            boolean fresh = true;
+            try {
+                android.content.pm.PackageInfo pi = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+                fresh = pi.firstInstallTime == pi.lastUpdateTime;
+            } catch (Exception ignored) {
+            }
+            if (fresh) prefs.edit().putInt("notesSeen", PatchNotes.VERSION_CODE).apply();
+        }
         for (int i = 0; i < v.length; i++) {
             int saved = prefs.getInt(KEYS[i], DEFAULTS[i]);
             v[i] = saved >= 0 && saved < VALUES[i].length && shown(i) ? saved : DEFAULTS[i];
@@ -84,7 +98,8 @@ final class Settings implements OptionSet {
     boolean radio() { return v[8] == 1; }
     boolean minimap() { return v[9] == 1; }
     /** How big the buttons and text are compared to normal. */
-    float uiScale() { return v[10] == 0 ? 0.85f : v[10] == 2 ? 1.2f : 1f; }
+    float uiScale() { return (v[10] == 0 ? 0.85f : v[10] == 2 ? 1.2f : v[10] == 3 ? 1.4f : 1f) * fontScale; }
+    private final float fontScale;
     /** Battery saver: 30 frames a second, and fewer still while paused. */
     boolean batterySaver() { return v[11] == 1; }
     /** Names above people when zoomed right in. */

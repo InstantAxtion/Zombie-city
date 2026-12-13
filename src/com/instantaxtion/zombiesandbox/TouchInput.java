@@ -221,8 +221,9 @@ final class TouchInput {
             case MotionEvent.ACTION_POINTER_DOWN:
                 if (gv.mode != MODE_UI && ev.getPointerCount() >= 2) {
                     gv.mode = MODE_GESTURE;
-                    gv.follow = null;
-                    gv.followV = null;
+                    // ((1.0) A pinch is a zoom, not a spawn: the tap that started it is dropped. And whoever's being
+                    // followed stays followed (the wheel and the keys kept them; a pinch let go).)
+                    pendingTap = false;
                     startPinch(ev);
                 }
                 return true;
@@ -247,6 +248,7 @@ final class TouchInput {
                 }
                 return true;
             case MotionEvent.ACTION_CANCEL:
+                pendingTap = false;
                 gv.mode = MODE_NONE;
                 return true;
         }
@@ -489,11 +491,16 @@ final class TouchInput {
         } else if (gv.tool == TOOL_ERASE) {
             if (!gv.world.dispatch.removeZoneAt(wx, wy)) gv.world.erase(wx, wy, 22);
         } else {
-            spawnBrush(wx, wy);
+            // ((1.0) Not on the finger landing: on it lifting, or once it moves (a stroke). The first finger of a pinch
+            // dropped a crowd before the second came down.)
+            pendingTap = true;
         }
         gv.lastSpawnX = wx;
         gv.lastSpawnY = wy;
     }
+
+    /** ((1.0) A spawn tap waiting to see if it's a tap, a stroke or the start of a pinch. */
+    boolean pendingTap;
 
     /** One Build stroke: each tile once per drag. */
     void buildAt(float wx, float wy) {
@@ -540,6 +547,10 @@ final class TouchInput {
                 gv.lastSpawnY = wy;
             }
         } else if (gv.tool != TOOL_BOMB && gv.tool != TOOL_ZONE && gv.tool != TOOL_ORDER && gv.tool != TOOL_EVENT && gv.tool != TOOL_BUILD && gv.tool != TOOL_SQUAD) {
+            if (pendingTap && gv.dragged) {
+                pendingTap = false;
+                spawnBrush(gv.lastSpawnX, gv.lastSpawnY);
+            }
             float ddx = wx - gv.lastSpawnX, ddy = wy - gv.lastSpawnY;
             float spacing = BRUSHES[gv.brushIdx] > 1 ? 22 : 12;
             if (ddx * ddx + ddy * ddy > spacing * spacing) {
@@ -553,6 +564,10 @@ final class TouchInput {
     }
 
     void worldUp(float x, float y) {
+        if (pendingTap) {
+            pendingTap = false;
+            spawnBrush(gv.lastSpawnX, gv.lastSpawnY);
+        }
         if (gv.tool == TOOL_ORDER) {
             if (!gv.boxing) orderTap(gv.worldX(x), gv.worldY(y));
             else {
@@ -850,6 +865,8 @@ final class TouchInput {
             else if (b < 0) b = i;
         }
         if (a < 0 || b < 0) return;
+        gv.pinchIdA = ev.getPointerId(a);
+        gv.pinchIdB = ev.getPointerId(b);
         float x0 = ev.getX(a), y0 = ev.getY(a), x1 = ev.getX(b), y1 = ev.getY(b);
         gv.pinchDist = (float) World.hypot(x1 - x0, y1 - y0);
         gv.pinchMidX = (x0 + x1) / 2;
@@ -857,7 +874,14 @@ final class TouchInput {
     }
 
     void doPinch(MotionEvent ev) {
-        float x0 = ev.getX(0), y0 = ev.getY(0), x1 = ev.getX(1), y1 = ev.getY(1);
+        // ((1.0) The two fingers the pinch started with, by their ids: by position in the list, a third finger lifting
+        // swapped one for another and the zoom jumped.)
+        int a = ev.findPointerIndex(gv.pinchIdA), b = ev.findPointerIndex(gv.pinchIdB);
+        if (a < 0 || b < 0) {
+            startPinch(ev);
+            return;
+        }
+        float x0 = ev.getX(a), y0 = ev.getY(a), x1 = ev.getX(b), y1 = ev.getY(b);
         float d = (float) World.hypot(x1 - x0, y1 - y0);
         float mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
         float wx = gv.worldX(gv.pinchMidX), wy = gv.worldY(gv.pinchMidY);
