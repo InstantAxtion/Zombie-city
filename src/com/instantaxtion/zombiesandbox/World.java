@@ -132,6 +132,8 @@ final class World {
 
     final City city;
     final Dispatch dispatch;
+    /** ((31.6) The long watch for anyone getting nowhere.) */
+    final Unstick unstick = new Unstick(this);
     /** ((12.0) For tests and tools: a fixed seed makes a run repeat exactly; -1, the default, is different each game.) */
     static long testSeed = -1;
     final Random rnd = testSeed >= 0 ? new Random(testSeed) : new Random();
@@ -1115,6 +1117,7 @@ final class World {
 
     /** What happens every second or few: the city's life, the peak head counts, and new pilots joining. */
     private void slowClocks(final float dt) {
+        unstick.update(dt);
         lifeTimer -= dt;
         if (lifeTimer <= 0) {
             lifeTimer = 1;

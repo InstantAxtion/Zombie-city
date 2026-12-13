@@ -496,6 +496,9 @@ final class Entity {
     transient float pathBest = Float.MAX_VALUE, pathStall;
     transient int[] pathSeen;
     transient int pathRetries;
+    /** ((31.6) Where and when Unstick last saw this one move, and how far it has gone in getting them out.) */
+    transient float watchX = Float.NaN, watchY, watchT;
+    transient int watchLvl;
     /** ((12.0) When their route was last thrown out for a first corner they couldn't see.) */
     transient float replanAt = -99;
     /** ((12.0) Until when a field that led nowhere from here is left alone, for a planned route instead.) */
