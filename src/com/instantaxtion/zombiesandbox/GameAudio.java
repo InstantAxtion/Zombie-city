@@ -224,10 +224,6 @@ final class GameAudio {
         gv.sound.setLoop(Sfx.LOOP_BOAT, boat * 0.4f, boatPan, 0.5f * (1 - boat));
         gv.sound.setLoop(Sfx.LOOP_ENGINE, Math.max(engine * 0.45f, traffic), enginePan, engine > 0 ? 0.3f * (1 - engine) : 0.55f);
         gv.sound.setLoop(Sfx.LOOP_FIRE, gv.vfx.fireLoud * 0.5f * (1 - zoomOut * 0.5f), gv.vfx.firePan, 0.25f * zoomOut);
-        // ((1.0) Now and then, somewhere off: a horn in traffic, a dog in the quiet of the parks.)
-        float side = (gv.rnd.nextFloat() - 0.5f) * 1.6f;
-        if (cars > 0 && gv.rnd.nextFloat() < 0.012f * (1 - zoomOut * 0.5f)) gv.sound.play(Sfx.HORN, 0.05f + gv.rnd.nextFloat() * 0.07f, side, 0.85f);
-        else if (wTrees > 0.3f && calm > 0.5f && gv.rnd.nextFloat() < 0.005f) gv.sound.play(Sfx.BARK, 0.04f + gv.rnd.nextFloat() * 0.05f, side, 0.9f);
         gv.sound.setLoop(Sfx.LOOP_RAIN, 0, 0, 0);
         gv.sound.setLoop(Sfx.LOOP_NIGHT, 0, 0, 0);
         int trees = 0, water = 0, samples = 0;
@@ -250,6 +246,10 @@ final class GameAudio {
         if (fleeing >= 8 && gv.rnd.nextFloat() < 0.15f) gv.sound.play(Sfx.PANIC, Math.min(0.5f, fleeing * 0.02f), (gv.rnd.nextFloat() - 0.5f) * 0.6f, 0.2f);
         gv.sound.setLoop(Sfx.LOOP_WATER, wWater * 0.5f, 0, 0.1f);
         gv.sound.setLoop(Sfx.LOOP_TENSION, Math.max(0, gv.intensity - 0.45f) * 0.35f, 0, 0.3f);
+        // ((1.0) Now and then, somewhere off: a horn in traffic, a dog in the quiet of the parks.)
+        float side = (gv.rnd.nextFloat() - 0.5f) * 1.6f;
+        if (cars > 0 && gv.rnd.nextFloat() < 0.012f * (1 - zoomOut * 0.5f)) gv.sound.play(Sfx.HORN, 0.05f + gv.rnd.nextFloat() * 0.07f, side, 0.85f);
+        else if (wTrees > 0.3f && calm > 0.5f && gv.rnd.nextFloat() < 0.005f) gv.sound.play(Sfx.BARK, 0.04f + gv.rnd.nextFloat() * 0.05f, side, 0.9f);
     }
 
     void playSounds(float master) {
