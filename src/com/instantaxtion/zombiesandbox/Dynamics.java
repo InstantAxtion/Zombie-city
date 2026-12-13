@@ -65,7 +65,75 @@ final class Dynamics {
             standT = 3;
             lastStands();
         }
+        if ((mobT -= dt) <= 0) {
+            mobT = 10;
+            mobilise();
+        }
         aftermath();
+    }
+
+    // ---- The whole city answers a serious outbreak ----
+
+    private float mobT = 8;
+    private boolean mobSaid;
+
+    /**
+     * Once the outbreak is serious (the city on its highest alert, or the dead a tenth as many as the living), nobody
+     * carries on as if nothing were happening: word spreads among those who hadn't heard, and police and soldiers left
+     * standing about far from any fight walk to the nearest one.
+     */
+    private void mobilise() {
+        if (!w.outbreak || w.aftermath != World.AFTER_NONE) {
+            mobSaid = false;
+            return;
+        }
+        int dead = w.zombieCount(), living = w.humanCount();
+        if (w.alert < 3 && dead < Math.max(60, living / 10)) return;
+        if (!mobSaid) {
+            mobSaid = true;
+            if (w.war.broadcasting())
+                w.dispatch.say(Dispatch.WHO_INFO, null, "Emergency broadcast: The outbreak has spread across the city. Everyone, get indoors or to a safe zone now. "
+                        + "All police and military units are to engage.", w.city.worldW() / 2, w.city.worldH() / 2);
+            w.stats.card("The whole city is mobilising", w.city.worldW() / 2, w.city.worldH() / 2);
+        }
+        java.util.List<World.HotSpot> spots = w.hotSpots(6);
+        int sent = 0;
+        for (int i = 0, n = w.entities.size(); i < n; i++) {
+            Entity e = w.entities.get(i);
+            if (e.dead || e == w.controlled) continue;
+            // Word gets round.
+            if (e.type == Entity.CIVILIAN && !e.aware && w.rnd.nextFloat() < 0.08f) {
+                e.aware = true;
+                continue;
+            }
+            if (sent >= 12 || spots.isEmpty() || (e.type != Entity.COP && e.type != Entity.SOLDIER) || e.task != Dispatch.T_NONE) continue;
+            if (e.ammo + e.reserve <= 0 || e.hp < e.maxHp * 0.4f || e.role == Entity.ROLE_PILOT || e.role == Entity.ROLE_SAR) continue;
+            if (w.ops.jobs.keeps(e, Jobs.P_POST) || e.ride != null || e.rig != null) continue;
+            // (Not those waiting at a station or base: they go out by car or truck, when dispatch sends them.)
+            City.Facility f = w.city.nearestFacility(e.type == Entity.COP ? City.FACILITY_POLICE : City.FACILITY_BASE, e.x, e.y);
+            if (f != null && World.hypot(f.x - e.x, f.y - e.y) < f.r + 60) continue;
+            World.HotSpot best = null;
+            float bd = Float.MAX_VALUE;
+            for (int k = 0; k < spots.size(); k++) {
+                World.HotSpot h = spots.get(k);
+                float d = (float) World.hypot(h.x - e.x, h.y - e.y);
+                if (d < bd) {
+                    bd = d;
+                    best = h;
+                }
+            }
+            if (best == null || bd < 500 || bd > 1600) continue;
+            float ox = (e.x - best.x) / bd, oy = (e.y - best.y) / bd;
+            float[] p = w.city.findWalkable(best.x + ox * 120, best.y + oy * 120);
+            if (p == null) continue;
+            Dispatch.release(e);
+            e.task = Dispatch.T_MOVE;
+            e.patrolWalk = true;
+            e.orderField = w.city.walkField16(p[0], p[1]);
+            e.postX = p[0];
+            e.postY = p[1];
+            sent++;
+        }
     }
 
     // ---- Named hordes ----

@@ -562,6 +562,8 @@ final class SaveGame {
     private static void writeEntity(DataOutputStream out, Entity e, Dispatch d) throws IOException {
         out.writeInt(e.type);
         float[] at = moved != null ? moved.get(e) : null;
+        // ((1.0) Up on a roof (which isn't kept): saved at the building's door, back on the ground.)
+        if (at == null && e.roof != null) at = new float[]{e.roof.doorX, e.roof.doorY};
         out.writeFloat(at != null ? at[0] : e.x);
         out.writeFloat(at != null ? at[1] : e.y);
         out.writeFloat(e.angle);
