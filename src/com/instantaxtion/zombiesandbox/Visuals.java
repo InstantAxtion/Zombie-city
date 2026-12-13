@@ -404,6 +404,12 @@ final class Visuals {
                     puff(v.x, v.y, 0, -8, 5 + rnd.nextFloat() * 3, 6 + rnd.nextFloat() * 3, age < 40 ? 0.1f : 0.4f, 3.5f);
             } else if (on && v.maxHp > 0 && v.hp < v.maxHp * 0.4f && v.type != Fleet.TRAIN && rnd.nextFloat() < dt * 4)
                 puff(v.x, v.y, 0, -4, 3, 3, 0.55f, 3);
+            else if (on && quality >= 2 && !Fleet.airborne(v) && v.type != Fleet.TRAIN && v.type != Fleet.BOAT && v.type != Fleet.JET && v.type != Fleet.HELI
+                    && Math.abs(v.speed) > 3 && rnd.nextFloat() < dt * (v.type == Fleet.TANK || v.type == Fleet.TRUCK ? 3f : 1.2f)) {
+                // ((1.0) Exhaust: a faint puff from the back as it drives, more from the heavy ones.)
+                float ca = (float) Math.cos(v.angle), sa = (float) Math.sin(v.angle), back = v.type == Fleet.TANK ? 11 : 8;
+                puff(v.x - ca * back + sa * 2, v.y - sa * back - ca * 2, -ca * 6, -sa * 6, 1.6f, 1.4f, v.type == Fleet.TANK ? 0.2f : 0.6f, 2.5f);
+            }
         }
         if (wrecked.size() > 200) wrecked.clear();
         fireLoud = Math.min(1, fSum);

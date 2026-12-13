@@ -274,7 +274,23 @@ final class Menu {
             case SOUNDS: drawSounds(c, w, h); break;
             case REPLAY: drawReplay(c, w, h, dt); break;
         }
+        // ((1.0) A new page comes in: its buttons rise into place as it fades up from the dark.)
+        if (screen != shownScreen) {
+            shownScreen = screen;
+            enterT = 0;
+        }
+        enterT = Math.min(1, enterT + Math.min(dt, 0.05f) / 0.22f);
+        float ease = 1 - (1 - enterT) * (1 - enterT) * (1 - enterT);
+        if (ease < 1) {
+            c.save();
+            c.translate(0, (1 - ease) * 14 * dp);
+        }
         for (Button b : buttons) drawButton(c, b);
+        if (ease < 1) {
+            c.restore();
+            fill.setColor(((int) ((1 - ease) * 0.85f * 255) << 24) | (BG & 0xFFFFFF));
+            c.drawRect(0, 0, w, h, fill);
+        }
         // (Run into the end of the list: stop there.)
         if (flung >= 0 && scroll != flung) flingV = 0;
     }
@@ -298,8 +314,28 @@ final class Menu {
         return btn;
     }
 
+    /** ((1.0) The page last drawn, and how far into its entrance (0 to 1). */
+    private int shownScreen = -1;
+    private float enterT = 1;
+
     private void drawButton(Canvas c, Button b) {
         if (b.invisible) return;
+        // ((1.0) Held down: pressed in a little, and darker, so a tap is felt before it's lifted.)
+        boolean down = pressed && !dragging && b.r.contains(downX, downY);
+        if (down) {
+            c.save();
+            c.scale(0.96f, 0.96f, b.r.centerX(), b.r.centerY());
+        }
+        drawButtonFace(c, b);
+        if (down) {
+            fill.setColor(0x30000000);
+            float rr = Math.min(14 * dp, b.r.height() / 2);
+            c.drawRoundRect(b.r, rr, rr, fill);
+            c.restore();
+        }
+    }
+
+    private void drawButtonFace(Canvas c, Button b) {
         // ((11.5) Flat, rounded, modern: the main action in the accent colour, the rest dark cards with a fine edge.)
         float r = Math.min(14 * dp, b.r.height() / 2);
         if (b.primary) {
