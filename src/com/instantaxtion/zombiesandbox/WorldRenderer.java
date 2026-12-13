@@ -988,6 +988,15 @@ final class WorldRenderer {
                     c.drawCircle(tx, ty, 1.6f + k * 0.4f, gv.fill);
                 }
             }
+            else {
+                // ((1.0) A thrown grenade's faint wisp of a trail, along its arc.)
+                for (int k = 1; k <= 4; k++) {
+                    float tt = Math.max(0, t - k * 0.04f);
+                    float tx = g.sx + (g.tx - g.sx) * tt, ty = g.sy + (g.ty - g.sy) * tt - (float) Math.sin(tt * Math.PI) * 22;
+                    gv.fill.setColor(alpha(0xFFCFCBC2, 0.28f - k * 0.06f));
+                    c.drawCircle(tx, ty, 0.9f + k * 0.35f, gv.fill);
+                }
+            }
             gv.fill.setColor(0x55000000);
             c.drawCircle(x, y, g.shell ? 2.4f : 1.6f, gv.fill);
             gv.fill.setColor(0xFF2F3A1E);

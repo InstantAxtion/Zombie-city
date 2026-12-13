@@ -381,6 +381,22 @@ final class BuildingRenderer {
     void drawGunGlow(Canvas c, City.Building b, float x0, float y0, float x1, float y1) {
         int k = (int) (gv.world.time * 30) + b.seed;
         float w = x1 - x0, h = y1 - y0;
+        // ((1.0) The windows along the walls lit up by the shooting inside, flickering on and off with it.)
+        int slot = (int) (gv.world.time * 14);
+        for (int side = 0; side < 4; side++) {
+            float len = side < 2 ? w : h;
+            int wins = Math.max(1, Math.min(6, (int) (len / 9)));
+            for (int q = 0; q < wins; q++) {
+                int hh = (b.seed * 31 + side * 7 + q * 13 + slot * 5) * 1103515245;
+                if (((hh >>> 20) & 3) != 0) continue;
+                float t = (q + 0.5f) / wins;
+                float wx = side < 2 ? x0 + t * w : side == 2 ? x0 + 1.2f : x1 - 1.2f;
+                float wy = side >= 2 ? y0 + t * h : side == 0 ? y0 + 1.2f : y1 - 1.2f;
+                gv.fill.setColor(0x66FFC864);
+                if (side < 2) c.drawRect(wx - 2, wy - 0.9f, wx + 2, wy + 0.9f, gv.fill);
+                else c.drawRect(wx - 0.9f, wy - 2, wx + 0.9f, wy + 2, gv.fill);
+            }
+        }
         for (int n = 0; n < 2; n++) {
             int side = (k + n * 3) & 3;
             float t = ((k * 37 + n * 101) % 100) / 100f;
@@ -414,6 +430,21 @@ final class BuildingRenderer {
             gv.stroke.setStrokeWidth(0.8f);
             float ex = x0 + u * w + (((hsh >>> 4) & 15) - 7.5f) * 1.6f, ey = y0 + v * h + (((hsh >>> 12) & 15) - 7.5f) * 1.6f;
             c.drawLine(x0 + u * w, y0 + v * h, Math.max(x0, Math.min(x1, ex)), Math.max(y0, Math.min(y1, ey)), gv.stroke);
+        }
+        if (dmg > 0.7f) {
+            // ((1.0) Burning inside: flames licking out of a few of the windows, flickering.)
+            int fires = 1 + (int) ((dmg - 0.7f) * 10);
+            for (int q = 0; q < fires; q++) {
+                int hh = (b.seed * 53 + q * 97) * 1103515245;
+                int side = (hh >>> 28) & 3;
+                float t = 0.15f + ((hh >>> 12) & 255) / 255f * 0.7f;
+                float fx = side < 2 ? x0 + t * w : side == 2 ? x0 : x1, fy = side >= 2 ? y0 + t * h : side == 0 ? y0 : y1;
+                float fl = 0.7f + 0.3f * (float) Math.sin(gv.world.time * (11 + q * 3) + q);
+                gv.fill.setColor(alpha(0xFFFF6A1A, a * 0.8f));
+                c.drawCircle(fx, fy, 2.6f * fl, gv.fill);
+                gv.fill.setColor(alpha(0xFFFFD45A, a * 0.9f));
+                c.drawCircle(fx, fy, 1.2f * fl, gv.fill);
+            }
         }
         // ((1.0) By the time passed, not per frame: a faster screen made more smoke.)
         if (dmg > 0.6f && gv.rnd.nextFloat() < 9f * gv.frameDt) {
