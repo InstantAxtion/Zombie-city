@@ -253,7 +253,10 @@ final class EntityRenderer {
                 c.translate(-r * 0.35f * h, 0);
                 c.rotate(((e.nameSeed & 1) == 0 ? 14 : -14) * h);
             }
-            if (spd > 4) {
+            if (crawling(e)) {
+                // ((1.0) Low to the ground and stretched out along it.)
+                c.scale(1.12f, 0.86f);
+            } else if (spd > 4) {
                 // Walking: a bob in the stride; the dead lurch from side to side.
                 float bob = (float) Math.sin(e.phase * 2);
                 if (e.isUndead() && e.type != Entity.RUNNER) c.rotate((float) Math.sin(e.phase * 0.5f + (e.nameSeed & 7)) * 9);
@@ -303,7 +306,14 @@ final class EntityRenderer {
 
     /** ((27.3) From drawEntity.) Close up: legs, body, arms and what they carry, and the head, by kind of person or zombie. */
     void drawBody(Canvas c, Entity e, float r, float now, float spd, boolean anim) {
-        if (gv.scale > 1.9f) {
+        if (gv.scale > 1.9f && crawling(e)) {
+            // ((1.0) A crawler's legs dragged behind it, together.)
+            gv.fill.setColor(City.darken(e.skin, 0.5f));
+            gv.oval.set(-r * 1.7f, -r * 0.45f, -r * 0.4f, -r * 0.05f);
+            c.drawOval(gv.oval, gv.fill);
+            gv.oval.set(-r * 1.6f, r * 0.05f, -r * 0.4f, r * 0.42f);
+            c.drawOval(gv.oval, gv.fill);
+        } else if (gv.scale > 1.9f) {
             // Legs stepping out in front and behind as they walk.
             float step = (float) Math.sin(e.phase) * r * 0.55f;
             gv.fill.setColor(e.isUndead() ? City.darken(e.skin, 0.55f) : e.type == Entity.SOLDIER ? 0xFF2E3320 : 0xFF26282C);
@@ -396,6 +406,11 @@ final class EntityRenderer {
         drawUniformDetails(c, e, r);
     }
 
+    /** ((1.0) One of the ordinary dead hurt badly enough to crawl (as its drag marks already showed: see Effects). */
+    static boolean crawling(Entity e) {
+        return e.type == Entity.ZOMBIE && e.hp < e.maxHp * 0.25f && e.hp > 0;
+    }
+
     /** ((27.3) From drawBody.) The arms: the dead's reaching out; the living's by what they hold - a gun up when aiming, a melee swing, hands empty. */
     void drawArms(Canvas c, Entity e, float r, float now, float spd, boolean anim) {
         if (e.isUndead()) {
@@ -433,6 +448,15 @@ final class EntityRenderer {
                 gv.fill.setColor(City.darken(e.skin, 0.8f));
                 c.drawCircle(r * 1.45f + sw, -r * 0.8f, r * 0.36f, gv.fill);
                 c.drawCircle(r * 1.45f - sw, r * 0.8f, r * 0.36f, gv.fill);
+            } else if (crawling(e)) {
+                // ((1.0) Too broken to walk: dragging itself along, one hand over the other, clawing at the ground.)
+                float claw = (float) Math.sin(e.phase * 0.7f) * r * 0.6f;
+                gv.stroke.setStrokeWidth(r * 0.42f);
+                c.drawLine(r * 0.2f, -r * 0.6f, r * 1.45f + claw, -r * 0.75f, gv.stroke);
+                c.drawLine(r * 0.2f, r * 0.6f, r * 1.45f - claw, r * 0.75f, gv.stroke);
+                gv.fill.setColor(City.darken(e.skin, 0.7f));
+                c.drawCircle(r * 1.5f + claw, -r * 0.78f, r * 0.22f, gv.fill);
+                c.drawCircle(r * 1.5f - claw, r * 0.78f, r * 0.22f, gv.fill);
             } else {
                 gv.stroke.setStrokeWidth(r * 0.42f);
                 c.drawLine(r * 0.1f, -r * 0.72f, r * 1.55f + sw, -r * 0.55f, gv.stroke);
@@ -524,10 +548,19 @@ final class EntityRenderer {
                 c.drawRect(r * 1.0f, r * 0.45f, r * 1.9f, r * 0.55f, gv.fill);
             }
         } else {
-            float sw = (float) Math.sin(e.phase) * r * 0.55f;
+            // ((1.0) Arms swinging against the legs (each hand goes forward with the other foot), sleeves and all, more
+            // the faster they go; at a run, bent and pumping.)
+            float pace = Math.min(1, spd / 25f), sw = (float) Math.sin(e.phase) * r * (0.35f + 0.3f * pace) * Math.max(0.25f, pace);
+            float out = spd > 40 ? r * 0.82f : r * 0.95f;
+            if (anim && gv.scale > 1.9f) {
+                gv.stroke.setColor(City.darken(e.body, 0.8f));
+                gv.stroke.setStrokeWidth(r * 0.3f);
+                c.drawLine(0, -r * 0.72f, -sw * 0.8f, -out, gv.stroke);
+                c.drawLine(0, r * 0.72f, sw * 0.8f, out, gv.stroke);
+            }
             gv.fill.setColor(e.skin);
-            c.drawCircle(sw, -r * 0.95f, r * 0.28f, gv.fill);
-            c.drawCircle(-sw, r * 0.95f, r * 0.28f, gv.fill);
+            c.drawCircle(-sw, -out, r * 0.28f, gv.fill);
+            c.drawCircle(sw, out, r * 0.28f, gv.fill);
         }
     }
 
