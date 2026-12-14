@@ -14,7 +14,7 @@ final class SurvivorBases {
     private SurvivorBases() {
     }
 
-    static final int MAX_BASES = 4;
+    static final int MAX_BASES = Platform.big(4, 8);
     /** The work a wall section, and each later upgrade of the whole wall (to sandbags, to concrete), takes. */
     static final float SECTION_WORK = 1, SANDBAG_WORK = 70, CONCRETE_WORK = 150;
     static final String[] TIER_NAMES = {"wooden", "sandbagged", "concrete"};

@@ -21,7 +21,7 @@ final class Fires {
         }
     }
 
-    static final int MAX = 24, ENGINES = 2;
+    static final int MAX = Platform.big(24, 60), ENGINES = Platform.big(2, 4);
     private final World w;
     final ArrayList<Fire> list = new ArrayList<Fire>();
     /** For the screen (made fresh each update; the view only reads it): {middle x, y, heat, x0, y0, x1, y1} a fire. */

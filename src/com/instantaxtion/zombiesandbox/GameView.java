@@ -176,7 +176,7 @@ final class GameView extends View implements Menu.Host {
     /** ((1.0) Half speed too, for watching a fight closely.) */
     static final float[] SPEEDS = {0.5f, 1, 2, 4, 8};
     static final String[] SPEED_NAMES = {"\u00BDx", "1x", "2x", "4x", "8x"};
-    static final int[] BRUSHES = {1, 10, 25, 50};
+    static final int[] BRUSHES = Platform.DESKTOP ? new int[]{1, 10, 25, 50, 100, 250} : new int[]{1, 10, 25, 50};
     static final int[] SHOP_AWNINGS = {0xFFD83A3A, 0xFF2E7D4F, 0xFF2E5FB0, 0xFFE8A21C, 0xFF8A2E6B};
     // ((1.0) The military in sand, not olive: two greens side by side (soldiers and the dead) were hard to tell apart for
     // anyone, and all but the same for the colour-blind.)
@@ -1858,7 +1858,7 @@ final class GameView extends View implements Menu.Host {
     final java.util.ArrayList<RectF> hotRows = new java.util.ArrayList<RectF>();
     float hotAt = -99;
     World hotWorld;
-    static final int HOT_MAX = 8;
+    static final int HOT_MAX = Platform.big(8, 16);
 
     // ------------------------------------------------------------------ (14.4) the outbreak's timeline
 
@@ -1998,7 +1998,7 @@ final class GameView extends View implements Menu.Host {
      * and laid over it; the last few dozen are kept.
      */
     static final float CHUNK = 192;
-    static final int MAX_CHUNKS = 44;
+    static final int MAX_CHUNKS = Platform.big(44, 120);
     /** How fine the close-ups being drawn are (pixels per world unit), or 0 when there are none. */
     int closeRes;
     final java.util.concurrent.ConcurrentHashMap<Long, android.graphics.Bitmap> chunks =

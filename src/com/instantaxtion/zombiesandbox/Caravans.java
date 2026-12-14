@@ -26,7 +26,7 @@ final class Caravans {
         }
     }
 
-    static final int MAX = 2;
+    static final int MAX = Platform.big(2, 4);
     private final World w;
     final ArrayList<Caravan> list = new ArrayList<Caravan>();
     private float tick = 20;

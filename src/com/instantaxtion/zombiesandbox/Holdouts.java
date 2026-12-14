@@ -17,7 +17,7 @@ final class Holdouts {
 
     /** People in a building become a group: named after their street. */
     World.Holdout found(City.Building b, boolean announce) {
-        if (b.holdout != null || b.collapsed || b.capacity == 0 || w.holdouts.size() >= 8) return b.holdout;
+        if (b.holdout != null || b.collapsed || b.capacity == 0 || w.holdouts.size() >= Platform.big(8, 16)) return b.holdout;
         World.Holdout h = new World.Holdout();
         h.b = b;
         h.x = b.doorX;
@@ -69,7 +69,7 @@ final class Holdouts {
     private void unarmedGroups(float dt) {
         if ((groupT -= dt) > 0) return;
         groupT = 20;
-        if (!w.outbreak || w.holdouts.size() >= 8) return;
+        if (!w.outbreak || w.holdouts.size() >= Platform.big(8, 16)) return;
         int n = w.entities.size();
         if (n == 0) return;
         int start = w.rnd.nextInt(n);

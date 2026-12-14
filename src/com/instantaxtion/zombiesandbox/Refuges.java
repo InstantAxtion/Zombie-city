@@ -25,7 +25,7 @@ final class Refuges {
         }
     }
 
-    static final int MAX = 6, PER_ROOF = 8;
+    static final int MAX = Platform.big(6, 12), PER_ROOF = Platform.big(8, 14);
     private final World w;
     final ArrayList<Refuge> list = new ArrayList<Refuge>();
     private float tick;

@@ -15,7 +15,7 @@ import java.util.ArrayList;
 final class Defences {
     /** What a coil of wire can take, how slow the dead are in it, and what it does to them each second. */
     static final float WIRE_HP = 400, WIRE_SLOW = 0.3f, WIRE_HURT = 8, WIRE_WEAR = 12;
-    static final int MAX_WIRE = 600;
+    static final int MAX_WIRE = Platform.big(600, 1500);
     /** How much tougher a nest's sandbags are than a barricade. */
     static final float SANDBAG_HP = 520;
 

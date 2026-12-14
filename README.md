@@ -368,6 +368,27 @@ traffic come and go.
 A person killed by a zombie gets up again as a zombie a few seconds later. Bites can also infect: an
 infected person glows green and turns within about 12–26 seconds, even if they escape.
 
+## Desktop version
+
+The same game for Windows, macOS and Linux: `release/ZombieCitySandbox-desktop.jar`. It needs Java 11 or newer;
+double-click the jar, or run `java -jar ZombieCitySandbox-desktop.jar`. Build it with `desktop/build-desktop.sh`
+(needs a JDK and ffmpeg).
+
+- **Controls:** the left mouse button is your finger. The mouse wheel zooms. Right-drag (or Ctrl+drag) pinches.
+  The keyboard works as on a phone with a keyboard. F11 or Alt+Enter toggles full screen. Esc goes back.
+- **Bigger limits:**
+  - Max population goes up to 50000. Auto allows three times as many, and never fewer than 10000.
+  - Brushes go up to 250.
+  - Effects: more particles, tracers, marks, smoke and splats.
+  - More fires and fire engines at once, more caravans, convoys, refuges, holdouts, survivor bases, gangs, air
+    strikes and 911 calls.
+  - The squad you lead can be bigger.
+  - More map tiles are kept sharp in memory.
+- **Saves and settings** are kept in `%APPDATA%\ZombieCitySandbox` on Windows,
+  `~/Library/Application Support/ZombieCitySandbox` on macOS, and `~/.zombiecitysandbox` on Linux.
+  Screenshots go to your Pictures folder.
+- **UI size:** set it with `java -Dzcs.scale=1.5 -jar ZombieCitySandbox-desktop.jar`.
+
 ## Version history
 
 Notes from past versions, kept for the record (not in order). Some describe maps, sizes, countries and options

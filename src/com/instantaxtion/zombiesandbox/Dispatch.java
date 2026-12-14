@@ -621,7 +621,7 @@ final class Dispatch {
     // ------------------------------------------------------------------ 911
 
     /** How many calls can be open at once. */
-    static final int MAX_CALLS = 24;
+    static final int MAX_CALLS = Platform.big(24, 48);
 
     /**
      * (10.51) How many calls the board holds: more the bigger the city (a Default map about 30, a Massive one

@@ -230,7 +230,7 @@ final class City {
         }
     }
 
-    static final int MAX_MARKS = 48;
+    static final int MAX_MARKS = Platform.big(48, 120);
     static final float FLOOR = 12f;
     static final float TREE_HEIGHT = 14f;
 
@@ -433,7 +433,7 @@ final class City {
     /** ((31.3) The whole map, small (at most OVERVIEW_PX across): seen zoomed out, and in place of a sharp tile not yet drawn. */
     static final int OVERVIEW_PX = 2048;
     /** ((31.3) Sharp tiles kept at once (about 20 MB); the least lately seen let go past it. */
-    static final int MAX_TILES = 40;
+    static final int MAX_TILES = Platform.big(40, 120);
 
     private static CityConfig norm(CityConfig cfg) {
         cfg.normalize();

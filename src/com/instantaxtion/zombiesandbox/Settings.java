@@ -17,7 +17,7 @@ final class Settings implements OptionSet {
             // ((31.5) Cards for the big moments, tap one to go there.)
             "Event cards"};
     private static final String[][] VALUES = {VOLUME, VOLUME, {"Bird's-eye", "3D"}, ON_OFF, ON_OFF, ON_OFF, ON_OFF,
-            {"Auto", "2500", "5000", "8000", "12000"}, ON_OFF, ON_OFF, {"Small", "Normal", "Large", "Huge"}, ON_OFF, ON_OFF,
+            Platform.DESKTOP ? new String[]{"Auto", "5000", "10000", "20000", "35000", "50000"} : new String[]{"Auto", "2500", "5000", "8000", "12000"}, ON_OFF, ON_OFF, {"Small", "Normal", "Large", "Huge"}, ON_OFF, ON_OFF,
             {"Classic", "Realistic"}, ON_OFF, {"1", "2", "3", "4"}, {"Normal", "Heavy"},
             VOLUME, VOLUME, VOLUME, ON_OFF, {"Full", "Night"}, ON_OFF, ON_OFF,
             {"Low", "Medium", "High", "Ultra"}, ON_OFF, ON_OFF, ON_OFF};
@@ -27,7 +27,8 @@ final class Settings implements OptionSet {
     // ((22.0) One line of radio on screen, not two.)
     private static final int[] DEFAULTS = {2, 3, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 3, 3, 3, 0, 0, 0, 1, 2, 1, 1, 1};
     /** 0 is Auto: room for everyone who lives in the city, and plenty of zombies. */
-    private static final int[] MAX_POP = {0, 2500, 5000, 8000, 12000};
+    // ((1.0) Desktop) Much higher caps on a computer.
+    private static final int[] MAX_POP = Platform.DESKTOP ? new int[]{0, 5000, 10000, 20000, 35000, 50000} : new int[]{0, 2500, 5000, 8000, 12000};
 
     /**
      * ((21.4) The settings offered, by index: the rest stay as they come (FPS, radio, name tags, radio lines,

@@ -14,7 +14,7 @@ import java.util.HashSet;
 final class BaseRaids {
     static final int CLEAR = 0, AMBUSH = 1, STRIKE = 2;
     /** How many blocks' worth of ground a base can claim at most. */
-    static final int MAX_TERRITORY = 10;
+    static final int MAX_TERRITORY = Platform.big(10, 16);
 
     static final class Raid {
         SurvivorBases.Base home;

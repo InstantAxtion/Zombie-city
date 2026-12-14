@@ -232,7 +232,7 @@ final class World {
     int hashFrame;
 
     // Particles.
-    static final int MAXP = 2500;
+    static final int MAXP = Platform.big(2500, 8000);
     final float[] px = new float[MAXP], py = new float[MAXP], pvx = new float[MAXP], pvy = new float[MAXP];
     final float[] plife = new float[MAXP], pmax = new float[MAXP], psize = new float[MAXP];
     final int[] pcol = new int[MAXP];
@@ -241,13 +241,13 @@ final class World {
     int pnext;
 
     // Bullet tracers.
-    static final int MAXT = 300;
+    static final int MAXT = Platform.big(300, 900);
     final float[] tx0 = new float[MAXT], ty0 = new float[MAXT], tx1 = new float[MAXT], ty1 = new float[MAXT];
     final float[] tlife = new float[MAXT];
     int tnext;
 
     // Marks on the ground that fade (10.17): footprints, trails of blood, drag marks and spent cases.
-    static final int MAXM = 1800;
+    static final int MAXM = Platform.big(1800, 5000);
     static final byte M_FOOT = 0, M_DRIP = 1, M_DRAG = 2, M_CASING = 3, M_PAW = 4;
     final float[] mx = new float[MAXM], my = new float[MAXM], mang = new float[MAXM], mborn = new float[MAXM];
     final byte[] mkind = new byte[MAXM];
@@ -260,7 +260,7 @@ final class World {
     static final float[] MARK_LIFE = {45, 50, 40, 120, 40};
 
     // Gunsmoke hanging over a firefight (10.17): slow puffs drifting off on the breeze.
-    static final int MAXH = 260;
+    static final int MAXH = Platform.big(260, 700);
     final float[] hx = new float[MAXH], hy = new float[MAXH], hborn = new float[MAXH], hsize = new float[MAXH];
     int hnext;
     static final float HAZE_LIFE = 11;
@@ -270,7 +270,7 @@ final class World {
         effects.mark(x, y, angle, kind, side);
     }
 
-    static final int MAXD = 700;
+    static final int MAXD = Platform.big(700, 2400);
     final float[] dx = new float[MAXD], dy = new float[MAXD], dr = new float[MAXD];
     final int[] dcol = new int[MAXD];
     /** (10.59) How old each splat is: blood and the like fade away (see decalFade). */
@@ -288,14 +288,14 @@ final class World {
     int dnext;
 
     /** Sound events for GameView to play: {@link Sfx} id plus position. */
-    static final int MAX_EVENTS = 128;
+    static final int MAX_EVENTS = Platform.big(128, 256);
     final int[] evType = new int[MAX_EVENTS];
     final float[] evX = new float[MAX_EVENTS], evY = new float[MAX_EVENTS];
     int evCount;
 
     int maxEntities = 1600;
     /** How far past the cap people already in the game (getting out of cars) and help from outside may go. */
-    static final int OVER_CAP = 900;
+    static final int OVER_CAP = Platform.big(900, 3000);
     /** Set while help from outside is getting out of its vehicles (or coming in on foot). */
     boolean arriving;
     /** Detail level, lowered on a phone that's struggling (see GameView.tuneQuality). */
@@ -338,6 +338,8 @@ final class World {
     static int autoCap(City city) {
         int cap = Math.max(2500, city.totalResidents * 2 + 1000);
         cap = Math.max(cap, city.cfg.civilians(city.totalResidents, city.w) * 2 + 1000);
+        // ((1.0) Desktop) Three times the room on a computer, and never under 10000.
+        if (Platform.DESKTOP) cap = Math.max(10000, cap * 3);
         return cap;
     }
 
@@ -1954,7 +1956,7 @@ final class World {
     /** ((14.7) What the one you're playing is shooting at, for their squad to shoot at too. */
     Entity ctrlTarget;
     /** (14.7) The most a squad you lead can have, and how far round you they're gathered from. */
-    static final int SQUAD_MAX = 6;
+    static final int SQUAD_MAX = Platform.big(6, 10);
     static final float SQUAD_REACH = 180;
 
     int ctrlOptions(int[] out) {
@@ -2536,7 +2538,7 @@ final class World {
 
     /** Gangs formed this game, and raiders out on the streets right now (counted each second). */
     int gangsFormed, raidersActive;
-    static final int MAX_GANGS = 3;
+    static final int MAX_GANGS = Platform.big(3, 6);
     /** How far a raider shoots at people round a shop, and how long they count as hostile after firing. */
     static final float RAID_REACH = 100, HOSTILE_TIME = 20;
 
@@ -2732,7 +2734,7 @@ final class World {
     boolean quarantined;
     int strikes;
     float strikeCd;
-    static final int MAX_STRIKES = 6;
+    static final int MAX_STRIKES = Platform.big(6, 12);
     String firebombPlace;
 
     float[][] exits() {

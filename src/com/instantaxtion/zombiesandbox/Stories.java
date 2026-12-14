@@ -44,7 +44,7 @@ final class Stories {
         if (e == null || e.isUndead() || e.type == Entity.DOG) return null;
         Story s = map.get(e.nameSeed);
         if (s == null) {
-            if (map.size() >= 3000) return null;
+            if (map.size() >= Platform.big(3000, 10000)) return null;
             s = new Story(e.nameSeed, e.type);
             map.put(e.nameSeed, s);
         }

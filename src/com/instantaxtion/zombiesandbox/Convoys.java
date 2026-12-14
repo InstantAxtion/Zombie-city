@@ -15,7 +15,7 @@ final class Convoys {
     static final int FORMING = 0, MOVING = 1, HALTED = 2, AT_TARGET = 3, LEAVING = 4, DONE = 5;
     /** What each vehicle in the queue to come on is: an escort, a supply truck. ((28.2) Buses and police escorts were the evacuation convoys': only in old saves.) */
     static final int V_ESCORT = 0, V_TRUCK = 1, V_BUS = 2, V_POLICE = 3;
-    static final int MAX_COLUMNS = 3;
+    static final int MAX_COLUMNS = Platform.big(3, 6);
     static final int TRUCK_ROUNDS = 300;
 
     static final class Column {
