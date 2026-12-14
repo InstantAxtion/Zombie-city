@@ -374,6 +374,11 @@ The same game for Windows, macOS and Linux: `release/ZombieCitySandbox-desktop.j
 double-click the jar, or run `java -jar ZombieCitySandbox-desktop.jar`. Build it with `desktop/build-desktop.sh`
 (needs a JDK and ffmpeg).
 
+**Windows:** `desktop/build-windows.sh` makes `release/ZombieCitySandbox-windows.zip`. It holds a folder with
+`ZombieCitySandbox.exe` and the Java it runs on, so nothing needs installing. Unzip it and double-click the exe.
+The zip is about 50 MB, so it isn't kept in git. The build needs the MinGW cross-compiler
+(`gcc-mingw-w64-x86-64`) and downloads the Temurin Java 21 runtime for Windows.
+
 - **Controls:** the left mouse button is your finger. The mouse wheel zooms. Right-drag (or Ctrl+drag) pinches.
   The keyboard works as on a phone with a keyboard. F11 or Alt+Enter toggles full screen. Esc goes back.
 - **Bigger limits:**
