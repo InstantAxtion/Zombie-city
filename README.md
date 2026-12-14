@@ -376,7 +376,10 @@ double-click the jar, or run `java -jar ZombieCitySandbox-desktop.jar`. Build it
 
 **Windows:** `desktop/build-windows.sh` makes `release/ZombieCitySandbox-windows.zip`. It holds a folder with
 `ZombieCitySandbox.exe` and the Java it runs on, so nothing needs installing. Unzip it and double-click the exe.
-The zip is about 50 MB, so it isn't kept in git. The build needs the MinGW cross-compiler
+It also makes `release/ZombieCitySandbox-Setup.exe` (about 32 MB, needs NSIS).
+That's a single-file installer: it installs for the current user without needing administrator rights, adds Start
+menu and optional desktop shortcuts, and appears in Apps & features so it can be uninstalled. Uninstalling keeps
+saves and settings. Neither file is kept in git. The build needs the MinGW cross-compiler
 (`gcc-mingw-w64-x86-64`) and downloads the Temurin Java 21 runtime for Windows.
 
 - **Controls:** the left mouse button is your finger. The mouse wheel zooms. Right-drag (or Ctrl+drag) pinches.

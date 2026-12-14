@@ -12,3 +12,4 @@ local.properties
 *.jks
 upload*.keystore
 release/ZombieCitySandbox-windows.zip
+release/ZombieCitySandbox-Setup.exe

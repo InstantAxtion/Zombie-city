@@ -22,3 +22,9 @@ cp desktop/windows/README.txt "$W/ZombieCitySandbox/README.txt"
 rm -f release/ZombieCitySandbox-windows.zip
 (cd "$W" && zip -q -r -9 ../../release/ZombieCitySandbox-windows.zip ZombieCitySandbox)
 echo "==> Built release/ZombieCitySandbox-windows.zip ($(du -h release/ZombieCitySandbox-windows.zip | cut -f1))"
+# The single-file installer (needs NSIS: makensis).
+if command -v makensis >/dev/null; then
+    rm -f release/ZombieCitySandbox-Setup.exe
+    (cd desktop/windows && makensis -V2 installer.nsi)
+    echo "==> Built release/ZombieCitySandbox-Setup.exe ($(du -h release/ZombieCitySandbox-Setup.exe | cut -f1))"
+fi
