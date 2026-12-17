@@ -165,7 +165,8 @@ final class CivilianAI {
 
     /** Called up or volunteering: on the way to the pad or to sign up - not with the dead close. True when that was their step. */
     private boolean enlistStep(final Entity e, final Entity threat, final float threatDist, final float dt) {
-        return false;
+        // ((1.9) An off-duty officer called in, on the way to a station to gear up.)
+        return e.offDutyCop && w.offDuty.step(e, threat, threatDist);
     }
 
     /** Grabbed: shoving the zombie off, or hitting it with something. */

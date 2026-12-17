@@ -198,6 +198,11 @@ final class Entity {
     float spotX, spotY;
     /** Police or soldiers who came in from outside the city (10.27): they go home again once it's over. */
     boolean outsider;
+    /** ((1.9) A police officer off shift, living as a civilian until called in (see OffDuty); saved. */
+    boolean offDutyCop;
+    /** ((1.9) When they get the call, the station they're making for, and when to look again where that is. */
+    transient float callAt, gearCheck;
+    transient City.Facility gearAt;
     /** (10.48) Seconds an officer or soldier has stood about on foot with no car and nothing to do. */
     float strandedFor;
     /** (10.49) The evacuation bus stop someone fleeing the city is waiting at (World.STOP_TRAIN: the train), or -1. */

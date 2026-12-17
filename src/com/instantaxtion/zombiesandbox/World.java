@@ -61,6 +61,7 @@ final class World {
     final Neighbours neighbours = new Neighbours(this);
     final Decay decay = new Decay(this);
     final Undead undead = new Undead(this);
+    final OffDuty offDuty = new OffDuty(this);
     /** ((1.5) The living-city switches from Settings: crowds and camp life; weeds, litter and graffiti; air drops. */
     volatile boolean cityLife = true, wear = true, airDrops = true;
 
@@ -1177,6 +1178,7 @@ final class World {
         neighbours.update(dt);
         decay.update(dt);
         undead.update(dt);
+        offDuty.update(dt);
         lifeTimer -= dt;
         if (lifeTimer <= 0) {
             lifeTimer = 1;

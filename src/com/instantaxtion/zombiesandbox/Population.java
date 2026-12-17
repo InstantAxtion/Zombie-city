@@ -70,6 +70,7 @@ final class Population {
         w.popLadderNow = true;
         residents(people);
         straysAndGuns(people);
+        w.offDuty.assign();
         // Half the cops start at their precinct, the rest on patrol; soldiers start on base.
         City.Facility base = w.city.mainBase();
         int stations = 0;

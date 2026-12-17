@@ -23,7 +23,8 @@ final class SaveGame {
     // ((27.5) 81: each base's raiding (raider base, ground cleared, raids, hold-ups, bases robbed), after the calls.)
     // ((28.0) 82: how many have volunteered so far, police and army, after the raiding (the cap is for the whole game).)
     // ((1.8) 92: the dead shut in parked cars (Undead), after Decay.)
-    private static final int VERSION = 92;
+    // ((1.9) 93: off-duty police officers.)
+    private static final int VERSION = 93;
 
     private SaveGame() {
     }
@@ -615,6 +616,8 @@ final class SaveGame {
         out.writeByte(e.job);
         out.writeBoolean(e.aware);
         out.writeByte(e.agency);
+        // Version 93: an off-duty police officer.
+        out.writeBoolean(e.offDutyCop);
         // Version 22: where they live (homeless if nowhere).
         Integer home = e.home != null && homeIndex != null ? homeIndex.get(e.home) : null;
         out.writeInt(home != null ? home : -1);
@@ -1207,6 +1210,7 @@ final class SaveGame {
         e.job = in.readByte();
         e.aware = in.readBoolean();
         e.agency = in.readByte();
+        e.offDutyCop = in.readBoolean();
         int home = in.readInt();
         e.home = home >= 0 && home < w.city.buildings.size() ? w.city.buildings.get(home) : null;
         e.homeChecked = in.readBoolean();
