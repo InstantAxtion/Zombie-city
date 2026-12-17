@@ -159,6 +159,11 @@ final class Commanders {
             off = Math.max(-al, Math.min(ar, off + (ar - al) / 2));
             float sx = ax + px * off - dx * 16 * rank, sy = ay + py * off - dy * 16 * rank;
             float[] q = w.city.findWalkable(sx, sy);
+            // ((1.9) A place a wall pushed onto someone else's: a step further back instead.)
+            for (int back = 1; back <= 3 && q != null && taken(q, i); back++) {
+                float[] b = w.city.findWalkable(sx - dx * 16 * back, sy - dy * 16 * back);
+                if (b != null) q = b;
+            }
             Entity o = buf[i];
             o.lineX = q != null ? q[0] : ax;
             o.lineY = q != null ? q[1] : ay;
@@ -183,6 +188,12 @@ final class Commanders {
         c.cmdLine = true;
         c.cmdAx = ax;
         c.cmdAy = ay;
+    }
+
+    /** Whether one of the first n of buf has already been given a place on the line right by q. */
+    private boolean taken(float[] q, int n) {
+        for (int j = 0; j < n; j++) if (World.hypot(buf[j].lineX - q[0], buf[j].lineY - q[1]) < 8) return true;
+        return false;
     }
 
     /** The line won't hold: everyone back together to one place (see ArmedAI.rallyPoint), shooting as they go. */

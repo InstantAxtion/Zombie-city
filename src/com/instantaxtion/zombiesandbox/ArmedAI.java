@@ -1595,6 +1595,9 @@ final class ArmedAI {
     private boolean backToBase(final Entity e, final boolean soldier, final float dt) {
         if (soldier) {
             // With nothing to fight, soldiers drift back to base.
+            // ((1.9) Not with the dead in sight: the map of where they are lags a moment behind, and a squad facing a
+            // pack coming down the street climbed into a truck for home.)
+            if (w.spatial.countZombiesNear(e.x, e.y, 400) > 0) return false;
             City.Facility base = w.city.nearestFacility(City.FACILITY_BASE, e.x, e.y);
             if (base != null) {
                 float bx = base.x - e.x, by = base.y - e.y;

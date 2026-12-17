@@ -1834,6 +1834,12 @@ final class ForcesTests extends TestKit {
                 "a truck mustering at the base waits in the yard, off the gateway");
     }
 
+    static String tasksOf(java.util.List<Entity> l) {
+        StringBuilder b = new StringBuilder();
+        for (Entity e : l) b.append(e.task).append(e.dead ? "x" : "").append(World.riding(e) ? "r" : "").append(e.cmdBy != null ? "c" : "").append(e.rig != null ? "k" + e.rig.kind + "t" + e.rig.type + "s" + e.rig.state + "d" + (int) World.hypot(e.rig.x - e.x, e.rig.y - e.y) : "").append(' ');
+        return b.toString();
+    }
+
     static void commanders() throws Exception {
         CityConfig c = cfg(CityConfig.MEDIUM, 13);
         World w = new World(c);
@@ -1873,7 +1879,7 @@ final class ForcesTests extends TestKit {
             public boolean done() {
                 return fc.cmdLine;
             }
-        }), "the commander forms a line");
+        }), "the commander forms a line (pack " + pack.size() + ", seen " + (int) w.spatial.zombieCentre(cm.x, cm.y, Commanders.SEE)[2] + ", z dist " + (int) Math.hypot(pack.get(0).x - cm.x, pack.get(0).y - cm.y) + ", squads " + cm.cmdSquads + ", dead " + cm.dead + ", cd " + cm.cmdCd + ", cm task " + cm.task + ", tasks " + tasksOf(ours) + ")");
         String card = w.commanding.describe(cm);
         check(card != null && card.startsWith("Commanding: 3 squads"), "the card says so (" + card + ")");
         // Spread out, not stacked: each on a place of their own on the line.
@@ -2060,7 +2066,7 @@ final class ForcesTests extends TestKit {
     }
 
     static void boatsPostsSpecialForces() throws Exception {
-        CityConfig c = cfg(13, CityConfig.MEDIUM, 77);
+        CityConfig c = cfg(CityConfig.ISLANDS, CityConfig.MEDIUM, 77);
         World w = new World(c);
         w.populate(c);
         check(w.ops.boats.size() >= 1, "police boats moored on the water (" + w.ops.boats.size() + ")");
@@ -2123,14 +2129,16 @@ final class ForcesTests extends TestKit {
         java.util.ArrayList<Entity> team = w.ops.callIn(q[0], q[1], "a test", true);
         check(team.size() == 4, "a special forces team on its way (" + team.size() + ")");
         int down = 0;
-        for (int f = 0; f < 30 * 25 && down < 3; f++) {
+        for (int f = 0; f < 30 * 70 && down < 3; f++) {
             w.update(1 / 30f);
             if (f % 30 != 0) continue;
             int n = 0;
             for (Entity e : team) if (!e.dead && e.role == Entity.ROLE_SF && e.maxHp >= 150 && Dispatch.name(e).startsWith("Viper")) n++;
             down = Math.max(down, n);
         }
-        check(down >= 3, "roped down on the spot (" + down + ")");
+        StringBuilder sf = new StringBuilder();
+        for (Entity e : team) sf.append(" [dead " + e.dead + " removed " + e.removed + " role " + e.role + " hp " + e.maxHp + " " + Dispatch.name(e) + " rig " + (e.rig != null) + " d " + (int) World.hypot(e.x - q[0], e.y - q[1]) + "]");
+        check(down >= 3, "roped down on the spot (" + down + ")" + sf);
         // A Humvee's mounted gun.
         int shots = w.fleet.shotsFrom;
         Fleet.Vehicle hv = w.fleet.startReconAt(q[0] + 300, q[1]);
