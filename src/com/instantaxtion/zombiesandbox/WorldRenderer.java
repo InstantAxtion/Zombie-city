@@ -706,6 +706,56 @@ final class WorldRenderer {
             }
         }
         if (zoom < 0.8f) return;
+        // The dead shut in parked cars: in the driver's seat, pawing at the glass, the car rocking; or put down.
+        City city = gv.world.city;
+        for (int i = 0, cn = u.carN; i < cn; i++) {
+            byte st = u.carState[i];
+            if (st == 0) continue;
+            int tile = u.carTile[i];
+            float x = (tile % city.w + 0.5f) * City.T, y = (tile / city.w + 0.5f) * City.T;
+            if (x < vx0 - 10 || x > vx1 + 10 || y < vy0 - 10 || y > vy1 + 10) continue;
+            boolean vert = u.carVert[i];
+            // Along the car (a) and across it (b).
+            float ax = vert ? 0 : 1, ay = vert ? 1 : 0, bx = vert ? 1 : 0, by = vert ? 0 : 1;
+            float rock = st == Undead.CAR_TRAPPED && u.carRock[i] > 0 ? (float) Math.sin(t * 36) * 0.5f : 0;
+            float sx = x + bx * (-1.7f + rock), sy = y + by * (-1.7f + rock);
+            if (st == Undead.CAR_TRAPPED) {
+                float bob = (float) Math.sin(t * 2.3f + tile) * 0.3f;
+                gv.fill.setColor(0xFF3E5A2A);
+                c.drawCircle(sx + ax * bob, sy + ay * bob, 1.35f, gv.fill);
+                gv.fill.setColor(0xFF7C9A5E);
+                c.drawCircle(sx + ax * (bob + 0.3f), sy + ay * (bob + 0.3f), 0.85f, gv.fill);
+                gv.fill.setColor(0x66701010);
+                c.drawCircle(x + ax * 3 + bx * -1, y + ay * 3 + by * -1, 0.9f, gv.fill);
+                c.drawCircle(x + ax * 2.7f + bx * 1.2f, y + ay * 2.7f + by * 1.2f, 0.6f, gv.fill);
+                if (rock != 0) {
+                    // Hands on the glass, and the car shaking.
+                    gv.fill.setColor(0xFF7C9A5E);
+                    c.drawCircle(x + ax * 3.3f + bx * (-2.4f + rock), y + ay * 3.3f + by * (-2.4f + rock), 0.6f, gv.fill);
+                    c.drawCircle(x + ax * 3.3f + bx * (0.2f + rock), y + ay * 3.3f + by * (0.2f + rock), 0.6f, gv.fill);
+                    gv.stroke.setStrokeWidth(0.5f);
+                    gv.stroke.setColor(0x99FFFFFF);
+                    for (int s = -1; s <= 1; s += 2) {
+                        float ex = x + bx * s * 6.2f, ey = y + by * s * 6.2f;
+                        c.drawLine(ex - ax * 2, ey - ay * 2, ex + ax * 2, ey + ay * 2, gv.stroke);
+                    }
+                }
+            } else {
+                gv.fill.setColor(0xFF3E5A2A);
+                c.drawCircle(sx + ax * 1.1f, sy + ay * 1.1f, 1.2f, gv.fill);
+                if (gv.world.gore) {
+                    gv.fill.setColor(0xAA7A0C0C);
+                    c.drawCircle(x + ax * 3 + bx * -1.5f, y + ay * 3 + by * -1.5f, 1.4f, gv.fill);
+                    c.drawCircle(x + ax * 2.4f, y + ay * 2.4f, 0.7f, gv.fill);
+                }
+                // The window it was put down through.
+                gv.stroke.setStrokeWidth(0.25f);
+                gv.stroke.setColor(0xCCFFFFFF);
+                float wx = x - bx * 3.8f, wy = y - by * 3.8f;
+                c.drawLine(wx - ax, wy - ay, wx + ax * 1.2f + bx * 0.8f, wy + ay * 1.2f + by * 0.8f, gv.stroke);
+                c.drawLine(wx + ax * 1.2f, wy + ay * 1.2f, wx - ax * 0.2f + bx * 0.9f, wy - ay * 0.2f + by * 0.9f, gv.stroke);
+            }
+        }
         // Arms reaching out through the smashed windows of a shop with the dead still in it.
         if (zoom > 1.1f) {
             gv.stroke.setStrokeCap(android.graphics.Paint.Cap.ROUND);

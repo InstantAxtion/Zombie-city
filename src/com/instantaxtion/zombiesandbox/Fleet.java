@@ -116,9 +116,6 @@ final class Fleet {
         transient float paAt = -99;
         /** Seconds stopped; pulling out round something stopped in the lane (seconds left); queued behind traffic. */
         float stillT, passing;
-        /** ((1.8) Undead) One of the dead shut in it (1), or put down through the window (2); rocking for a while when the living pass. */
-        byte deadInside;
-        transient float rockT;
         /**
          * ((29.2) How long it's been crawling (under 8) on and off: it builds while it crawls and drains three times as fast
          * once it's away, so a car that inches forward in a knot of them doesn't start again from nothing each time.

@@ -10,10 +10,11 @@ final class PatchNotes {
             {
                     "1.8  -  The Dead",
                     "Walk past a building with the dead shut inside and the door rattles and thumps. Fingers show through the gap. Police and soldiers who hear it know the place is infested and say so on the radio.",
-                    "Some who turned at the wheel are still in their parked cars. The car rocks and they paw at the glass when someone goes by, and the noise draws the dead. Get too close and the door can give way. Police and soldiers put them down through the window.",
+                    "Some who turned at the wheel are still in the cars parked along the kerbs. The car shakes and they paw at the glass when someone goes by, and the noise draws the dead. Get too close and the door can give way. Police and soldiers put them down through the window.",
                     "With gore on, the dead who have fed leave bloody footprints that fade over a few minutes.",
                     "Arms reach out through the smashed windows of shops with the dead still inside.",
-                    "Tap a parked car to see if someone's shut inside.",
+                    "Fixed: a crash when a group holding out in a building was lost (from 1.1).",
+                    "Saves from 1.7 and earlier don't load.",
             },
             {
                     "1.7  -  Audit",

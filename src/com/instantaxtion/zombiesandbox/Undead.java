@@ -6,7 +6,7 @@ import java.util.ArrayList;
  * ((1.8) The Dead.) What the dead do that nobody's fighting yet:
  * - doors that rattle and thump when someone walks past a building with the dead shut inside (police and soldiers who
  *   hear it know the place is infested);
- * - the dead trapped in parked cars, the ones who turned at the wheel, rocking the car and slapping the glass when the
+ * - the dead trapped in the cars parked along the kerbs, the ones who turned at the wheel, pawing at the glass when the
  *   living go by; the door gives now and then, and police and soldiers put them down through the window;
  * - with gore on, bloody footprints behind the dead who have fed.
  */
@@ -67,90 +67,112 @@ final class Undead {
     }
 
     // ---- The dead trapped in parked cars ----
+    // (The cars parked along the kerbs are part of the painted map, City.CAR tiles: these are drawn over them.)
 
     static final byte CAR_TRAPPED = 1, CAR_PUT_DOWN = 2;
-    static final int MAX_TRAPPED = Platform.big(10, 25);
-    private final ArrayList<Fleet.Vehicle> trapped = new ArrayList<Fleet.Vehicle>();
-    private boolean scanned;
+    static final int MAX_CARS = Platform.big(14, 32), MAX_TRAPPED = Platform.big(10, 25);
+    final int[] carTile = new int[MAX_CARS];
+    final byte[] carState = new byte[MAX_CARS];
+    final boolean[] carVert = new boolean[MAX_CARS];
+    final float[] carRock = new float[MAX_CARS];
+    volatile int carN;
 
-    private static boolean plainParked(Fleet.Vehicle v) {
-        return v.type == Fleet.CAR && v.parked && !v.broken && !v.removedFromFleet && v.kind == 0 && v.riders.isEmpty() && v.player == null;
+    private int trappedNow() {
+        int n = 0;
+        for (int i = 0; i < carN; i++) if (carState[i] == CAR_TRAPPED) n++;
+        return n;
+    }
+
+    private void addCar() {
+        City city = w.city;
+        int size = city.w * city.h;
+        for (int tries = 0; tries < 300; tries++) {
+            int t = w.rnd.nextInt(size);
+            if (city.tiles[t] != City.CAR || city.carKind.get(t) != 0) continue;
+            int x = t % city.w, y = t / city.w;
+            boolean lot = (x > 0 && city.tiles[t - 1] == City.LOT) || (x < city.w - 1 && city.tiles[t + 1] == City.LOT)
+                    || (y > 0 && city.tiles[t - city.w] == City.LOT) || (y < city.h - 1 && city.tiles[t + city.w] == City.LOT);
+            boolean taken = false;
+            for (int i = 0; i < carN && !taken; i++) taken = carTile[i] == t;
+            if (taken) continue;
+            // A free slot: one where the door gave, else the oldest put down, else a new one.
+            int slot = -1;
+            for (int i = 0; i < carN && slot < 0; i++) if (carState[i] == 0) slot = i;
+            for (int i = 0; i < carN && slot < 0; i++) if (carState[i] == CAR_PUT_DOWN) slot = i;
+            if (slot < 0) {
+                if (carN >= MAX_CARS) return;
+                slot = carN;
+            }
+            carTile[slot] = t;
+            carVert[slot] = lot || city.roadDir[t] == 1;
+            carRock[slot] = 0;
+            carState[slot] = CAR_TRAPPED;
+            if (slot == carN) carN = carN + 1;
+            return;
+        }
     }
 
     private void cars(float dt) {
-        if (!scanned) {
-            // (After a load: the cars already holding someone, kept in the save with the car.)
-            scanned = true;
-            for (int i = 0, n = w.fleet.vehicles.size(); i < n; i++) {
-                Fleet.Vehicle v = w.fleet.vehicles.get(i);
-                if (v.deadInside == CAR_TRAPPED) trapped.add(v);
-            }
-        }
         if (w.outbreak && (carAddT -= dt) <= 0) {
             carAddT = 18 + w.rnd.nextFloat() * 20;
-            int n = w.fleet.vehicles.size();
-            for (int tries = 0; tries < 40 && n > 0 && trapped.size() < MAX_TRAPPED; tries++) {
-                Fleet.Vehicle v = w.fleet.vehicles.get(w.rnd.nextInt(n));
-                if (v.deadInside != 0 || !plainParked(v)) continue;
-                v.deadInside = CAR_TRAPPED;
-                trapped.add(v);
-                break;
-            }
+            if (trappedNow() < MAX_TRAPPED) addCar();
         }
         if ((carT -= dt) > 0) return;
         carT = 0.5f;
-        for (int i = trapped.size() - 1; i >= 0; i--) {
-            Fleet.Vehicle v = trapped.get(i);
-            if (v.rockT > 0) v.rockT = Math.max(0, v.rockT - 0.5f);
-            if (v.deadInside != CAR_TRAPPED || v.removedFromFleet || v.broken || !v.parked || !v.riders.isEmpty() || v.player != null) {
-                if (v.deadInside == CAR_TRAPPED) v.deadInside = 0;
-                trapped.remove(i);
+        City city = w.city;
+        for (int i = 0; i < carN; i++) {
+            if (carRock[i] > 0) carRock[i] = Math.max(0, carRock[i] - 0.5f);
+            if (carState[i] != CAR_TRAPPED) continue;
+            int t = carTile[i];
+            // (Burnt out, or cleared off the road: nobody in it any more.)
+            if (city.tiles[t] != City.CAR || city.carKind.get(t) != 0) {
+                carState[i] = 0;
                 continue;
             }
+            float x = (t % city.w + 0.5f) * City.T, y = (t / city.w + 0.5f) * City.T;
             Entity near = null, shooter = null;
             float nd = 1e9f;
-            for (int k = 0, m = w.spatial.gatherLiving(v.x, v.y, 70); k < m; k++) {
+            for (int k = 0, m = w.spatial.gatherLiving(x, y, 70); k < m; k++) {
                 Entity o = w.gathered[k];
                 if (o.dead || o.ride != null) continue;
-                float dx = o.x - v.x, dy = o.y - v.y, d = dx * dx + dy * dy;
+                float dx = o.x - x, dy = o.y - y, d = dx * dx + dy * dy;
                 if (d > 70 * 70) continue;
                 if (shooter == null && (o.type == Entity.COP || o.type == Entity.SOLDIER) && o.canShoot() && o.ammo > 0
-                        && !o.raider && w.city.los(o.x, o.y, v.x, v.y)) shooter = o;
+                        && !o.raider && city.los(o.x, o.y, x, y)) shooter = o;
                 if (d < nd) {
                     nd = d;
                     near = o;
                 }
             }
             if (shooter != null) {
-                // Put down through the glass: one shot, and the car's left with what's inside slumped over the wheel.
+                // Put down through the glass: one shot, and what's inside left slumped over the wheel.
                 shooter.ammo--;
-                w.effects.tracer(shooter.x, shooter.y, v.x, v.y);
+                w.effects.tracer(shooter.x, shooter.y, x, y);
                 w.emit(shooter.type == Entity.COP ? Sfx.PISTOL : Sfx.RIFLE, shooter.x, shooter.y);
-                w.emit(Sfx.GLASS, v.x, v.y);
-                v.deadInside = CAR_PUT_DOWN;
-                v.rockT = 0;
-                trapped.remove(i);
+                w.emit(Sfx.GLASS, x, y);
+                carState[i] = CAR_PUT_DOWN;
+                carRock[i] = 0;
                 continue;
             }
             if (near == null || nd > 45 * 45) continue;
             // Someone close: the car rocks, hands on the glass; the noise carries a little.
-            if (v.rockT <= 0) {
-                v.rockT = 1.4f;
-                w.emit(Sfx.POUND, v.x, v.y);
-                w.noise.noise(v.x, v.y, 70);
+            if (carRock[i] <= 0) {
+                carRock[i] = 1.5f;
+                w.emit(Sfx.POUND, x, y);
+                w.noise.noise(x, y, 70);
             }
             // Right by it, and now and then the door gives.
-            if (nd < 16 * 16 && w.rnd.nextFloat() < 0.06f) {
-                float[] p = w.city.findWalkable(v.x + (float) Math.cos(v.angle + 1.57f) * 8, v.y + (float) Math.sin(v.angle + 1.57f) * 8);
+            if (nd < 18 * 18 && w.rnd.nextFloat() < 0.06f) {
+                float side = carVert[i] ? 1 : 0;
+                float[] p = city.findWalkable(x + side * 9, y + (1 - side) * 9);
                 if (p != null) {
                     Entity z = w.population.spawn(w.death.turnType(Entity.CIVILIAN), p[0], p[1]);
                     if (z != null) z.fresh = 0;
-                    w.emit(Sfx.DOOR, v.x, v.y);
-                    w.emit(Sfx.GROAN, v.x, v.y);
+                    w.emit(Sfx.DOOR, x, y);
+                    w.emit(Sfx.GROAN, x, y);
                 }
-                v.deadInside = 0;
-                v.rockT = 0;
-                trapped.remove(i);
+                carState[i] = 0;
+                carRock[i] = 0;
             }
         }
     }
@@ -164,6 +186,17 @@ final class Undead {
     private int printNext, scanFrom;
     private final ArrayList<Entity> bloody = new ArrayList<Entity>();
 
+    /** One of the dead with blood on its feet (from a bite, or feeding): prints for the next 25 seconds. */
+    void bloodied(Entity e) {
+        if (!w.gore) return;
+        if (e.bloodyT <= 0) {
+            bloody.add(e);
+            e.printX = e.x;
+            e.printY = e.y;
+        }
+        e.bloodyT = 25;
+    }
+
     private void prints() {
         // A slice of everyone each time: the dead feeding are marked to leave prints for a while after.
         int n = w.entities.size();
@@ -172,12 +205,7 @@ final class Undead {
             if (scanFrom >= n) scanFrom = 0;
             Entity e = w.entities.get(scanFrom++);
             if (e.dead || !e.isZombie() || e.feedTimer <= 0) continue;
-            if (e.bloodyT <= 0) {
-                bloody.add(e);
-                e.printX = e.x;
-                e.printY = e.y;
-            }
-            e.bloodyT = 25;
+            bloodied(e);
         }
         for (int i = bloody.size() - 1; i >= 0; i--) {
             Entity e = bloody.get(i);
@@ -209,6 +237,31 @@ final class Undead {
             e.printX = e.x;
             e.printY = e.y;
         }
+    }
+
+    void write(java.io.DataOutputStream out) throws java.io.IOException {
+        int n = carN;
+        out.writeInt(n);
+        for (int i = 0; i < n; i++) {
+            out.writeInt(carTile[i]);
+            out.writeByte(carState[i]);
+            out.writeBoolean(carVert[i]);
+        }
+    }
+
+    void read(java.io.DataInputStream in) throws java.io.IOException {
+        int saved = in.readInt(), n = 0;
+        for (int i = 0; i < saved; i++) {
+            int t = in.readInt();
+            byte st = in.readByte();
+            boolean v = in.readBoolean();
+            if (n >= MAX_CARS || t < 0 || t >= w.city.w * w.city.h) continue;
+            carTile[n] = t;
+            carState[n] = st;
+            carVert[n] = v;
+            n++;
+        }
+        carN = n;
     }
 
     void update(float dt) {

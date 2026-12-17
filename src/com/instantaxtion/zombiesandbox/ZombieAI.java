@@ -1155,6 +1155,8 @@ final class ZombieAI {
         w.effects.bloodBurst(t.x, t.y, 6, nx, ny);
         w.emit(Sfx.BITE, t.x, t.y);
         w.bites++;
+        // ((1.8) Undead) Blood on its feet: footprints for a while.
+        w.undead.bloodied(z);
         if (!w.bitBy.containsKey(t.nameSeed) && w.bitBy.size() < 20000) w.bitBy.put(t.nameSeed, z.nameSeed);
         float chance = (w.trait[World.TR_VIRULENT] ? 0.65f : w.trait[World.TR_WEAK_BITE] ? 0.22f : 0.4f) * World.BITE_INFECT * Director.INFECT[w.difficulty];
         boolean was = t.infected;
