@@ -1027,6 +1027,9 @@ final class Fleet {
     float trafficTimer, trainTimer = 20, hwyTimer = 5;
 
     void update(float dt) {
+        // ((1.1) Anything in the list is in the fleet, whatever brought it back: the flag is what's looked at now, in
+        // place of a look through every vehicle for each rider every step.)
+        for (int i = 0, n = vehicles.size(); i < n; i++) vehicles.get(i).removedFromFleet = false;
         // ((27.5) A base's fire support truck out to a big fight.)
         fireSupport.tick(dt);
         helis.gunships(dt);

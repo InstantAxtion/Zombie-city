@@ -47,6 +47,10 @@ on the phone, so the APK contains no audio files.
 - **Bridges** (river maps): with the dead on one bank and not the other, police or soldiers barricade the clear end
   and hold it. Before a big horde, army engineers can blow the span.
 - **Whole-city alert**: once an outbreak is serious, word spreads and idle police and soldiers walk to the nearest fight.
+- **The people** (1.1): panic buying, protests at City Hall with riot police on the steps, a vaccine rumour that
+  draws a crowd to the hospital, prayers outside a church, and a candlelight vigil afterwards. Civil-defence sirens
+  sound when the alert goes out, and the dead come to them. SOS and HELP painted on the roofs where groups hold out;
+  search marks sprayed by the doors where they didn't.
 - **Watch** (top button): jumps to the next thing worth seeing - the biggest fights, named hordes, rooftop
   survivors, caravans.
 
@@ -91,8 +95,6 @@ on the phone, so the APK contains no audio files.
 - **Survivors and recovery**: supply runs, armed patrols, people escaping in abandoned cars; after the
   outbreak, bodies are cleared, buildings repaired and safe zones closed.
 - **Railways**: trains run through most cities, with level crossings and a station.
-- **Recruitment**: after heavy losses, police and the army ask civilians to volunteer. Only some agree
-  (gun owners more often, people with family or injuries less); volunteers train at the precinct or base.
 - **Military roles**: riflemen, grenadiers, combat medics (who patch up the wounded, not the bitten), combat engineers (with the base's bulldozer), mortar teams, machine gunners, snipers and a commander who boosts nearby soldiers
   and calls in armor or air support.
 - **Buildings** include apartment blocks, parking garages and pharmacies (which patch people up).
@@ -615,6 +617,8 @@ mounting up, and lighter running with big populations.
 **Cleanup (31.4):** Old map versions and the save-version ladder are gone: the game builds map version 53 only, and SaveGame.load refuses a save from another version. The unused recruitment and medevac systems were removed (Pilots keeps the reserve pilots, FleetRepairs the car repairs). City.edgeRoad picks from every edge road tile, so convoys and backup always find a way in on big maps. The tests now run on map version 53.
 
 **Easier to follow (31.5):** Stats.card queues a card (World.cardQ, taken by GameView.takeCards between steps) for every timeline moment with a place, and for survivors organising or walling off, contact lost, militias and the power station; Hud.drawCard shows one at a time above the tool bar for 7 s, and a tap on it moves the camera there (Settings.eventCards). The minimap's tactical, hot spots and timeline buttons and chips are one Info button (Hud.drawInfo) that also opens the Radio Log and Stats. The retired maps and sizes are gone: CityConfig.OFFERED lists the eight maps, normalize() turns anything else into the Metropolis at Default size (Tiny only for the menu's demo city), and the builders for the Theme Park, Space Center, Highway Crossroads, Canyon Town, Frozen North, Border Town, Military Airbase, Stadium City and River City are deleted with their landmark art (LandmarkArt13, 14 and 28).
+
+**1.1 (The People):** Society (stepped from World.slowClocks) runs one crowd at a time: panic buying at a supermarket or mall, a protest at City Hall with up to five police on T_HOLD in front of the doors (which can turn into a riot through Events.riot), a vaccine rumour at the hospital nearest the middle, a prayer vigil at a church away from the dead, and a candlelight vigil at the first memorial in recovery. Members are civilians with nothing else to do, steered by Entity.gather. Everyone scatters when 3 or more of the dead come within 320. The civil-defence sirens stand at police and fire stations, City Hall and a few spots on big maps. They sound for 90 s when the whole-city alert goes out (Sfx.RAID_SIREN, and noise that draws the dead). Holdouts paint SOS or HELP on their roof (Building.roofSign) once they're fortified. When a holdout ends, the next police officer or soldier at the door (or the recovery crews) sprays a search mark there. City.driveCost now treats solid tiles as undrivable. Spatial.gatherLiving and gatherArmed return everyone in the grid cells, so callers check the distance (Containment, Hospitals, Dynamics now do). Fleet.Vehicle.removedFromFleet is refreshed every fleet step and used in place of vehicles.contains. Version code 1100; save version 87.
 
 **1.0 (out of beta):** New systems, each a class of its own stepped from World.slowClocks: Utilities (district power, phones, water), Fires, Refuges (rooftops), Crowds (quarantine line), News (van and helicopter), Caravans, Stories (Survivors page), Unrest, Hospitals, Dynamics (named hordes, animal warnings, car alarms, church bells, radio pleas, last stands, looters and police, falling safe zones, memorials, the whole-city alert) and Bridges (holding points, blowing a span). The Watch button follows the next thing worth seeing. Version code 1000; save version 86.
 

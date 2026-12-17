@@ -2,11 +2,23 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "1.0";
-    static final int VERSION_CODE = 1000;
+    static final String VERSION = "1.1";
+    static final int VERSION_CODE = 1100;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "1.1  -  The People",
+                    "Protests outside City Hall, with riot police lined up on the steps. Sometimes it turns into a riot.",
+                    "Panic buying at the supermarket, a rumour of a vaccine that draws a crowd to the hospital, and people praying outside a church.",
+                    "Crowds scatter when the dead reach them, and that can be where it all goes wrong.",
+                    "Civil-defence sirens wail across the city when the alert goes out, and the dead head for them.",
+                    "Groups holding out paint SOS or HELP on their roof, with how many are still alive. Searched doors get a spray-painted X with the dead found.",
+                    "Afterwards, a candlelight vigil at the memorial.",
+                    "Fixes: traffic no longer drives onto a blown bridge. Checkpoints screen people at the checkpoint, not a block away. ER, last stands and looters check the right distance.",
+                    "A person's card now says which bridge they're holding.",
+                    "Faster: the city-wide alert, horde warnings, holdouts, medkits, the news crew and riders no longer look through everyone or every vehicle each step.",
+            },
             {
                     "1.0  -  Out of beta",
                     "The city lives: building fires and fire engines, survivors on rooftops waving for a helicopter, crowds at the quarantine line, a TV news van and helicopter, survivor caravans, hospitals that lock down.",

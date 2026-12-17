@@ -21,7 +21,7 @@ final class Rides {
      */
     boolean boardStep(Entity e) {
         Fleet.Vehicle v = e.rig;
-        if (v == null || v.broken || v.parked || !w.fleet.vehicles.contains(v)) {
+        if (v == null || v.broken || v.parked || v.removedFromFleet) {
             e.rig = null;
             e.task = Dispatch.T_NONE;
             return false;
@@ -66,7 +66,7 @@ final class Rides {
     boolean boardRide(Entity e) {
         Fleet.Vehicle v = e.ride;
         if (v == null) return false;
-        if (v.broken || v.parked || !w.fleet.vehicles.contains(v) || v.riders.size() >= Fleet.SEATS) {
+        if (v.broken || v.parked || v.removedFromFleet || v.riders.size() >= Fleet.SEATS) {
             e.ride = null;
             if (e.task == Dispatch.T_RIDE) e.task = Dispatch.T_NONE;
             return false;

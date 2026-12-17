@@ -184,6 +184,11 @@ final class City {
         boolean infestKnown;
         /** Shop windows smashed in, and shelves stripped bare. */
         boolean smashed, looted;
+        /** ((1.1) Painted on the roof by those holding out: 1 SOS, 2 HELP; how many say they're alive (0: not said). */
+        volatile byte roofSign;
+        volatile int roofAlive;
+        /** ((1.1) Searched and marked by the door: the dead found, plus one (0: not searched). */
+        int searched;
         /**
          * How it looks after what it's been through (10.17, for drawing only): soot from a fire (0 to 1),
          * windows shot out in a fight inside (0 to 1), and the door broken in by the dead.
@@ -3003,6 +3008,9 @@ final class City {
 
     /** Can a vehicle drive over this tile, and at what cost: roads are cheap, sidewalks and lots dearer. */
     int driveCost(int i) {
+        // ((1.1) Nothing drives onto a solid tile: a blown bridge was still a road to the route search, and traffic
+        // queued at the gap for ever.)
+        if (solid[i]) return -1;
         byte t = tiles[i];
         if (t == ROAD) return 2;
         if (t == DIRT) return 4;

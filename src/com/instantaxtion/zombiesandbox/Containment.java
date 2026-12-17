@@ -60,7 +60,7 @@ final class Containment {
             if (f.kind != City.FACILITY_BASE || f.fallen) continue;
             int z = w.spatial.countZombiesNear(f.x, f.y, f.r * 1.3f), s = 0;
             for (int i = 0, n = w.spatial.gatherLiving(f.x, f.y, f.r * 1.3f); i < n; i++)
-                if (w.gathered[i].type == Entity.SOLDIER && !w.gathered[i].dead) s++;
+                if (w.gathered[i].type == Entity.SOLDIER && !w.gathered[i].dead && World.hypot(w.gathered[i].x - f.x, w.gathered[i].y - f.y) < f.r * 1.3f) s++;
             if (z >= 12 && s <= 2) f.fallingFor += dt;
             else f.fallingFor = Math.max(0, f.fallingFor - dt);
             if (f.fallingFor < 30) continue;
@@ -81,8 +81,9 @@ final class Containment {
         for (int k = 0; k < w.city.checkpoints.size(); k++) {
             float[] cp = w.city.checkpoints.get(k);
             boolean manned = false;
+            // ((1.1) Within 70 of it: the grid gives everyone in the squares round it.)
             for (int i = 0, n = w.spatial.gatherLiving(cp[0], cp[1], 70); i < n && !manned; i++)
-                if (w.gathered[i].type == Entity.SOLDIER && !w.gathered[i].dead) manned = true;
+                if (w.gathered[i].type == Entity.SOLDIER && !w.gathered[i].dead && Math.abs(w.gathered[i].x - cp[0]) < 70 && Math.abs(w.gathered[i].y - cp[1]) < 70) manned = true;
             if (!manned) continue;
             screenAt(cp[0], cp[1], Dispatch.WHO_MILITARY, "Checkpoint");
         }
@@ -96,6 +97,8 @@ final class Containment {
         for (int i = 0, n = w.spatial.gatherLiving(x, y, 55); i < n; i++) {
             Entity e = w.gathered[i];
             if (e.type != Entity.CIVILIAN || e.dead || !e.infected || e.screened) continue;
+            // ((1.1) Only those at the checkpoint, not a block away.)
+            if ((e.x - x) * (e.x - x) + (e.y - y) * (e.y - y) > 55 * 55) continue;
             e.screened = true;
             if (w.rnd.nextFloat() < 0.25f * ((w.decisions & World.DEC_STRICT) != 0 ? 0.25f : 1) || hidesBite(e)) continue;
             w.turnedAway++;
@@ -234,7 +237,10 @@ final class Containment {
                 continue;
             }
             int people = 0;
-            for (int k = 0, n = w.spatial.gatherLiving(z.x, z.y, z.r); k < n; k++) if (w.gathered[k].type == Entity.CIVILIAN) people++;
+            for (int k = 0, n = w.spatial.gatherLiving(z.x, z.y, z.r); k < n; k++) {
+                Entity o = w.gathered[k];
+                if (o.type == Entity.CIVILIAN && (o.x - z.x) * (o.x - z.x) + (o.y - z.y) * (o.y - z.y) < z.r * z.r) people++;
+            }
             z.people = people;
             boolean shelter = false;
             for (Dispatch.SafeZone sz : w.dispatch.zones) if (!sz.removed && World.hypot(sz.x - z.x, sz.y - z.y) < z.r + sz.r + 150) shelter = true;

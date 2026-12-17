@@ -91,6 +91,7 @@ final class Dynamics {
         if (w.alert < 3 && dead < Math.max(60, living / 10)) return;
         if (!mobSaid) {
             mobSaid = true;
+            w.society.soundSirens();
             if (w.war.broadcasting())
                 w.dispatch.say(Dispatch.WHO_INFO, null, "Emergency broadcast: The outbreak has spread across the city. Everyone, get indoors or to a safe zone now. "
                         + "All police and military units are to engage.", w.city.worldW() / 2, w.city.worldH() / 2);
@@ -98,6 +99,9 @@ final class Dynamics {
         }
         java.util.List<World.HotSpot> spots = w.hotSpots(6);
         int sent = 0;
+        // ((1.1) One way on foot to each fight, shared by everyone sent to it: each was a whole-map search of its own,
+        // twelve of them every ten seconds, and the stutter showed on a phone.)
+        java.util.IdentityHashMap<World.HotSpot, Object[]> ways = new java.util.IdentityHashMap<World.HotSpot, Object[]>();
         for (int i = 0, n = w.entities.size(); i < n; i++) {
             Entity e = w.entities.get(i);
             if (e.dead || e == w.controlled) continue;
@@ -123,13 +127,19 @@ final class Dynamics {
                 }
             }
             if (best == null || bd < 500 || bd > 1600) continue;
-            float ox = (e.x - best.x) / bd, oy = (e.y - best.y) / bd;
-            float[] p = w.city.findWalkable(best.x + ox * 120, best.y + oy * 120);
+            Object[] way = ways.get(best);
+            if (way == null) {
+                float ox = (e.x - best.x) / bd, oy = (e.y - best.y) / bd;
+                float[] p0 = w.city.findWalkable(best.x + ox * 120, best.y + oy * 120);
+                way = new Object[]{p0, p0 == null ? null : w.city.walkField16(p0[0], p0[1])};
+                ways.put(best, way);
+            }
+            float[] p = (float[]) way[0];
             if (p == null) continue;
             Dispatch.release(e);
             e.task = Dispatch.T_MOVE;
             e.patrolWalk = true;
-            e.orderField = w.city.walkField16(p[0], p[1]);
+            e.orderField = (City.WalkField) way[1];
             e.postX = p[0];
             e.postY = p[1];
             sent++;
@@ -189,6 +199,9 @@ final class Dynamics {
 
     private void animalWarnings() {
         warnSaid -= 2;
+        // ((1.1) The dogs found once, not looked for through everyone for each horde: with a few dozen hordes and
+        // thousands of the dead that was most of a frame.)
+        ArrayList<Entity> dogs = null;
         for (int i = 0, n = w.entities.size(); i < n; i++) {
             Entity z = w.entities.get(i);
             if (z.dead || !z.leadsHorde || z.hordeSize < 12) continue;
@@ -198,9 +211,15 @@ final class Dynamics {
             w.wilds.scareBirds(ax, ay, 160);
             // Dogs in the way bark at it, and run.
             boolean barked = false;
-            for (int k = 0; k < n; k++) {
-                Entity d = w.entities.get(k);
-                if (d.dead || d.type != Entity.DOG) continue;
+            if (dogs == null) {
+                dogs = new ArrayList<Entity>();
+                for (int k = 0; k < n; k++) {
+                    Entity d = w.entities.get(k);
+                    if (!d.dead && d.type == Entity.DOG) dogs.add(d);
+                }
+            }
+            for (int k = 0; k < dogs.size(); k++) {
+                Entity d = dogs.get(k);
                 float dx = d.x - z.x, dy = d.y - z.y;
                 if (dx * dx + dy * dy > 320 * 320) continue;
                 if (!barked) w.emit(Sfx.BARK, d.x, d.y);
@@ -329,7 +348,11 @@ final class Dynamics {
             if (e.dead || e.lastStandSaid || (e.type != Entity.COP && e.type != Entity.SOLDIER)) continue;
             if (w.spatial.countZombiesNear(e.x, e.y, 90) < 10) continue;
             int friends = 0;
-            for (int k = 0, m = w.spatial.gatherArmed(e.x, e.y, 200); k < m; k++) if (w.gathered[k] != e) friends++;
+            for (int k = 0, m = w.spatial.gatherArmed(e.x, e.y, 200); k < m; k++) {
+                Entity o = w.gathered[k];
+                // ((1.1) Within 200: the grid gives everyone in the squares round them, and anyone a block off counted.)
+                if (o != e && !o.dead && (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y) < 200 * 200) friends++;
+            }
             if (friends > 0) continue;
             e.lastStandSaid = true;
             String who = Dispatch.name(e);
@@ -351,7 +374,7 @@ final class Dynamics {
             if (r.dead || !r.raider) continue;
             for (int k = 0, m = w.spatial.gatherArmed(r.x, r.y, 220); k < m; k++) {
                 Entity o = w.gathered[k];
-                if (o.dead || (o.type != Entity.COP && o.type != Entity.SOLDIER)) continue;
+                if (o.dead || (o.type != Entity.COP && o.type != Entity.SOLDIER) || (o.x - r.x) * (o.x - r.x) + (o.y - r.y) * (o.y - r.y) > 220 * 220) continue;
                 factionSaid = 140;
                 boolean cop = o.type == Entity.COP;
                 w.dispatch.say(cop ? Dispatch.WHO_POLICE : Dispatch.WHO_MILITARY, o, Dispatch.name(o) + ": Armed looters on "

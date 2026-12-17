@@ -299,6 +299,12 @@ final class Entity {
     String hordeName;
     int hordeSaid;
     boolean lastStandSaid;
+    /** ((1.1) In a crowd gathered somewhere (see Society): its middle and their place in it; why; when to look round next. */
+    transient float[] gather;
+    transient byte gatherKind;
+    transient float gatherNext;
+    /** ((1.1) What they're holding, for their card (a bridge, the steps of City Hall); cleared when they're let go. */
+    transient String holdNote;
     /**
      * ((17.1) Inside a building: the one they mean to spend time in (on an errand, at work or home, or hiding) and for
      * how long; how long they've been on the way there; where in it they're making for; and the way through its rooms.

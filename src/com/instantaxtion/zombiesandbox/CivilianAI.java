@@ -24,7 +24,7 @@ final class CivilianAI {
         float bd = 150;
         for (int i = w.fleet.shelters.size() - 1; i >= 0; i--) {
             Fleet.Vehicle v = w.fleet.shelters.get(i);
-            if (v.broken || v.burnt || !w.fleet.vehicles.contains(v)) {
+            if (v.broken || v.burnt || v.removedFromFleet) {
                 w.fleet.shelters.remove(i);
                 continue;
             }
@@ -51,6 +51,7 @@ final class CivilianAI {
         // ((1.0) Up on a roof, out of reach, waiting for a helicopter: see Refuges.)
         if (e.roof != null && w.refuges.step(e)) return;
         if (e.crowdAt != null && w.crowds.step(e, dt)) return;
+        if (e.gather != null && w.society.step(e, dt)) return;
         if (e.caravan && w.caravans.step(e, dt)) return;
         if (e.bitPlan != 0 && e.infected && w.zombieAI.bittenStep(e)) return;
         if (e.fleeTimer > 0 && e != w.controlled && e.leader == null && !w.fleet.shelters.isEmpty() && shelterStep(e)) return;

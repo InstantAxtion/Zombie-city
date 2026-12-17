@@ -56,6 +56,7 @@ final class World {
     final Hospitals hospitals = new Hospitals(this);
     final Dynamics dynamics = new Dynamics(this);
     final Bridges bridges = new Bridges(this);
+    final Society society = new Society(this);
 
     /** ((11.5) The length of (x, y): Math.hypot is careful about overflow we never get near, and many times slower.) */
     static double hypot(double x, double y) {
@@ -981,7 +982,7 @@ final class World {
     private void watchControlled() {
         if (controlled != null) {
             Fleet.Vehicle car = controlledCar;
-            if (car != null && (!fleet.vehicles.contains(car) || car.player != controlled || !controlled.removed)) {
+            if (car != null && (car.removedFromFleet || car.player != controlled || !controlled.removed)) {
                 if (car.player == controlled) car.player = null;
                 controlledCar = null;
             }
@@ -1157,6 +1158,7 @@ final class World {
         hospitals.update(dt);
         dynamics.update(dt);
         bridges.update(dt);
+        society.update(dt);
         lifeTimer -= dt;
         if (lifeTimer <= 0) {
             lifeTimer = 1;

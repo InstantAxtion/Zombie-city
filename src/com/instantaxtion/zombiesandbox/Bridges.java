@@ -231,6 +231,7 @@ final class Bridges {
             float side = (i - (got.size() - 1) / 2f) * 12;
             float[] p = w.city.findWalkable(hx + dx * 8 - dy * side, hy + dy * 8 + dx * side);
             e.task = Dispatch.T_HOLD;
+            e.holdNote = "Holding " + b.name;
             e.zone = null;
             e.incident = null;
             e.postX = p != null ? p[0] : hx;
@@ -293,13 +294,6 @@ final class Bridges {
         int[] s = new int[blown.size()];
         for (int i = 0; i < s.length; i++) s[i] = blown.get(i);
         shownBlown = s;
-    }
-
-    /** Who's holding a bridge, for the inspector (or null). */
-    String holding(Entity e) {
-        if (list == null) return null;
-        for (Bridge b : list) if (b.state == 1 && b.holders.contains(e)) return "Holding " + b.name;
-        return null;
     }
 
     void write(java.io.DataOutputStream out) throws java.io.IOException {

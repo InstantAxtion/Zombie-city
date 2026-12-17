@@ -46,8 +46,10 @@ final class Sandbox {
     void updateMedkits(float dt) {
         for (int i = w.medkits.size() - 1; i >= 0; i--) {
             float[] m = w.medkits.get(i);
-            for (int k = 0, n = w.entities.size(); k < n && m[2] > 0; k++) {
-                Entity e = w.entities.get(k);
+            // ((1.1) Those round it from the grid, not a look through everyone each step for each medkit.)
+            if (w.hashSize < 0) w.spatial.buildHash();
+            for (int k = 0, n = w.spatial.gatherLiving(m[0], m[1], 40); k < n && m[2] > 0; k++) {
+                Entity e = w.gathered[k];
                 if (e.dead || e.isZombie()) continue;
                 if ((e.x - m[0]) * (e.x - m[0]) + (e.y - m[1]) * (e.y - m[1]) > 40 * 40) continue;
                 if (e.hp < e.maxHp) {

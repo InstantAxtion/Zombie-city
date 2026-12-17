@@ -29,8 +29,10 @@ final class Sfx {
             // ((1.0) The music's turns: a hit of dread as a fight breaks out, a chord of relief when it's over.)
             STING_DREAD = 65, STING_RELIEF = 66,
             // ((1.0) A church bell rung by those holed up inside.)
-            BELL = 67;
-    static final int COUNT = 68;
+            BELL = 67,
+            // ((1.1) The civil-defence sirens.)
+            RAID_SIREN = 68;
+    static final int COUNT = 69;
 
     /** ((19.0) The mixer's groups, each with its own level: the guns, blasts, the voices of the living and the dead,
      * vehicles, everything else in the world, the radio, the menus and stings. */
@@ -56,7 +58,9 @@ final class Sfx {
             // (19.0)
             0.08f, 0.1f, 0.12f, 1f, 1f, 1f, 0.15f, 1f, 0.4f, 3f, 0.3f, 0.5f, 0.04f, 2f, 0.5f, 0.6f, 3f,
             // (1.0)
-            0.35f, 0.25f, 5f, 1.6f, 20f, 20f, 3f};
+            0.35f, 0.25f, 5f, 1.6f, 20f, 20f, 3f,
+            // (1.1)
+            5f};
     /** Background sounds that get on the nerves when they loop; these fade and space out with repetition. */
     static final boolean[] REPEATS = new boolean[COUNT];
 
@@ -181,6 +185,10 @@ final class Sfx {
         PRIORITY[BELL] = 6;
         MAX_VOICES[BELL] = 2;
         ECHO[BELL] = 0.45f;
+        VARIANTS[RAID_SIREN] = 1;
+        PRIORITY[RAID_SIREN] = 7;
+        MAX_VOICES[RAID_SIREN] = 3;
+        ECHO[RAID_SIREN] = 0.6f;
         VARIANTS[BUZZ] = 1;
         MAX_VOICES[BUZZ] = 1;
         REPEATS[BUZZ] = true;
@@ -189,7 +197,7 @@ final class Sfx {
         for (int id = 0; id < COUNT; id++) if (gun(id)) BUS[id] = BUS_GUNS;
         for (int id : new int[] {EXPLOSION, CANNON, COLLAPSE, LAUNCHER, DEBRIS, CRASH}) BUS[id] = BUS_BLASTS;
         for (int id : new int[] {BITE, GROAN, GROAN_DEEP, SCREAM, SHRIEK, SPIT, BARK, PANIC, ROAR, SHUFFLE}) BUS[id] = BUS_VOICES;
-        for (int id : new int[] {SIREN, AMB_SIREN, ROTOR, ENGINE, JET, HORN, BUZZ, TRAIN_HORN}) BUS[id] = BUS_VEHICLES;
+        for (int id : new int[] {SIREN, AMB_SIREN, ROTOR, ENGINE, JET, HORN, BUZZ, TRAIN_HORN, RAID_SIREN}) BUS[id] = BUS_VEHICLES;
         for (int id : new int[] {RADIO, PHONE, SQUELCH, MIL_RADIO}) BUS[id] = BUS_RADIO;
         for (int id : new int[] {CLICK, CASH, CHIME, STAR, STING_WIN, STING_LOSE, STING_ALERT, ERROR, TAP, WHINE, STING_DREAD, STING_RELIEF}) BUS[id] = BUS_UI;
     }
@@ -200,6 +208,7 @@ final class Sfx {
             case ROAR: return 2.4f;
             case TRAIN_HORN: return 3.4f;
             case BELL: return 3.6f;
+            case RAID_SIREN: return 5f;
             case DOOR: case MINE_BEEP: return 0.55f;
             case SHUFFLE: return 0.8f;
             case WIRE: return 0.7f;

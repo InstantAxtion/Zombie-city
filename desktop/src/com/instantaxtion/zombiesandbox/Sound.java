@@ -15,7 +15,7 @@ import javax.sound.sampled.SourceDataLine;
  * as WAV files, as on a phone.
  */
 final class Sound {
-    private static final int AUDIO_VERSION = 11;
+    private static final int AUDIO_VERSION = 12;
     private static final int MUSIC_VERSION = 3;
     private static final int RATE = 44100, BLOCK = 512;
 

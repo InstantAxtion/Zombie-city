@@ -1344,6 +1344,7 @@ final class Dispatch {
 
     static void release(Entity e) {
         e.task = T_NONE;
+        e.holdNote = null;
         e.incident = null;
         e.zone = null;
         e.onScene = false;

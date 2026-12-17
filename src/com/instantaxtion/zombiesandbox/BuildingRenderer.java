@@ -47,6 +47,7 @@ final class BuildingRenderer {
                 list.add(l);
             }
         }
+        if (b.roofSign != 0 && a > 0.1f) drawRoofSign(c, b, cx, cy, s, a);
         java.util.ArrayList<City.Label> list = gv.roofLabels.get(b);
         if (list == null || a <= 0.1f) return;
         gv.labelPaint.setTextAlign(Paint.Align.CENTER);
@@ -73,6 +74,36 @@ final class BuildingRenderer {
             gv.labelPaint.setAlpha((int) (((col >>> 24) & 0xFF) * a));
             c.drawText(l.text, lx, ly, gv.labelPaint);
         }
+    }
+
+    /**
+     * ((1.1) SOS or HELP painted big across a roof by those holding out inside, in white with a hand-done wobble, and
+     * underneath how many say they're still alive.
+     */
+    private void drawRoofSign(Canvas c, City.Building b, float cx, float cy, float s, float a) {
+        float bw = (b.x1 - b.x0) * s, bh = (b.y1 - b.y0) * s;
+        float mx = cx + ((b.x0 + b.x1) / 2 - cx) * s, my = cy + ((b.y0 + b.y1) / 2 - cy) * s;
+        String text = b.roofSign == 1 ? "SOS" : "HELP";
+        float size = Math.min(bh * 0.5f, bw / (text.length() * 0.72f));
+        if (size * gv.scale < 4f) return;
+        gv.labelPaint.setTextAlign(Paint.Align.CENTER);
+        gv.labelPaint.setFakeBoldText(true);
+        gv.labelPaint.setTextSize(size);
+        int alive = b.roofAlive;
+        float ty = my + size * 0.36f - (alive > 0 ? size * 0.22f : 0);
+        // Painted on: a little skew, the same each time for each roof.
+        float tilt = ((b.x0 * 7 + b.y0 * 13) % 9 - 4) * 0.8f;
+        c.save();
+        c.rotate(tilt, mx, my);
+        gv.labelPaint.setColor(0xFFF4F1EA);
+        gv.labelPaint.setAlpha((int) (235 * a));
+        c.drawText(text, mx, ty, gv.labelPaint);
+        if (alive > 0 && size * 0.38f * gv.scale >= 4f) {
+            gv.labelPaint.setTextSize(size * 0.38f);
+            c.drawText(alive + " ALIVE", mx, ty + size * 0.48f, gv.labelPaint);
+        }
+        c.restore();
+        gv.labelPaint.setAlpha(255);
     }
 
     /**

@@ -108,6 +108,7 @@ final class Synth {
             case Sfx.STING_DREAD: out = dread(r, variant); break;
             case Sfx.STING_RELIEF: out = relief(variant); break;
             case Sfx.BELL: out = bell(variant); break;
+            case Sfx.RAID_SIREN: out = raidSiren(); break;
             default: out = click(); break;
         }
         if (variant > 0) out = vary(out, 1 + (r.nextFloat() - 0.5f) * (Sfx.gun(id) ? 0.12f : 0.18f));
@@ -802,6 +803,32 @@ final class Synth {
             // The clapper's strike.
             if (t < 0.02f) v += (float) Math.sin(2 * Math.PI * 3100 * t) * (1 - t / 0.02f) * 0.4f;
             o[i] = v * Math.min(1, t / 0.003f) * 0.38f;
+        }
+        return o;
+    }
+
+    /**
+     * ((1.1) A civil-defence siren: the rotor spinning up into a long wail, two notes a minor third apart beating
+     * against each other, held, and falling away as it spins down.
+     */
+    private static float[] raidSiren() {
+        float dur = 6.4f;
+        int n = (int) (dur * RATE);
+        float[] o = new float[n];
+        float p1 = 0, p2 = 0, lp = 0;
+        for (int i = 0; i < n; i++) {
+            float t = i / (float) RATE;
+            // Up over two seconds, held, down over the last two.
+            float u = t < 2f ? smooth(t / 2f) : t > dur - 2.2f ? smooth((dur - t) / 2.2f) : 1;
+            float f = 140 + 300 * u + 6 * (float) Math.sin(t * 5.1f);
+            p1 += f / RATE;
+            p1 -= (int) p1;
+            p2 += f * 1.19f / RATE;
+            p2 -= (int) p2;
+            // The ports chopping the air: a buzzy, hollow tone, softened.
+            float v = (p1 < 0.5f ? 0.6f : -0.6f) + (float) Math.sin(TAU * p1) * 0.5f + ((p2 < 0.5f ? 0.45f : -0.45f) + (float) Math.sin(TAU * p2) * 0.4f);
+            lp += (v - lp) * 0.18f;
+            o[i] = lp * 0.42f * Math.min(1, u * 1.6f + 0.05f) * smooth(Math.min(1, (dur - t) / 0.2f));
         }
         return o;
     }

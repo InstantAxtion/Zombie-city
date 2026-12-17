@@ -60,7 +60,7 @@ final class Pilots {
      */
     boolean trainStep(Entity e, float dt) {
         Fleet.Vehicle v = e.pilotFor;
-        if (v == null || v.padAt == null || !w.fleet.vehicles.contains(v) || w.fleet.livePilot(v) != null) {
+        if (v == null || v.padAt == null || v.removedFromFleet || w.fleet.livePilot(v) != null) {
             e.pilotFor = null;
             e.task = Dispatch.T_NONE;
             return false;

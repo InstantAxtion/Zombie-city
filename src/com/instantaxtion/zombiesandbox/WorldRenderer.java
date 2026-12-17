@@ -404,6 +404,7 @@ final class WorldRenderer {
         drawBarricades(c, vx0, vy0, vx1, vy1);
         drawPickups(c, vx0, vy0, vx1, vy1);
         drawMemorials(c, vx0, vy0, vx1, vy1);
+        drawSocietyMarks(c, vx0, vy0, vx1, vy1);
         drawBlownBridges(c, vx0, vy0, vx1, vy1);
         // Deer and foxes.
         drawAnimals(c, vx0, vy0, vx1, vy1);
@@ -550,6 +551,61 @@ final class WorldRenderer {
     }
 
     /** ((1.0) Flowers, photographs and candles left where many died (once it's over): the candles glow after dark. */
+    /**
+     * ((1.1) The search marks sprayed by the doors of buildings where a group held out (an orange X: the number of dead
+     * found at the bottom), and the civil-defence siren poles, rings going out from them while they sound.
+     */
+    void drawSocietyMarks(Canvas c, float vx0, float vy0, float vx1, float vy1) {
+        float[][] ms = gv.world.society.marks;
+        if (ms.length > 0 && gv.scale / gv.dp > 1.2f) {
+            gv.stroke.setColor(0xFFF07A1E);
+            gv.stroke.setStrokeWidth(0.7f);
+            for (float[] m : ms) {
+                if (m[0] < vx0 - 20 || m[0] > vx1 + 20 || m[1] < vy0 - 20 || m[1] > vy1 + 20) continue;
+                // Beside the door, on the wall.
+                float ox = m[0] - (float) Math.sin(m[3]) * 6 - (float) Math.cos(m[3]) * 1.5f;
+                float oy = m[1] + (float) Math.cos(m[3]) * 6 - (float) Math.sin(m[3]) * 1.5f;
+                float r = 3.2f;
+                c.drawLine(ox - r, oy - r, ox + r, oy + r, gv.stroke);
+                c.drawLine(ox - r, oy + r, ox + r, oy - r, gv.stroke);
+                if (gv.scale / gv.dp > 2.2f) {
+                    gv.labelPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+                    gv.labelPaint.setFakeBoldText(true);
+                    gv.labelPaint.setTextSize(2.2f);
+                    gv.labelPaint.setColor(0xFFF07A1E);
+                    c.drawText(String.valueOf((int) m[2]), ox, oy + r + 1.6f, gv.labelPaint);
+                }
+            }
+        }
+        float[][] ss = gv.world.society.sirens;
+        if (ss == null) return;
+        boolean on = gv.world.society.sounding;
+        float t = gv.world.time;
+        for (float[] s : ss) {
+            if (s[0] < vx0 - 160 || s[0] > vx1 + 160 || s[1] < vy0 - 160 || s[1] > vy1 + 160) continue;
+            if (on) {
+                // The sound going out from it.
+                for (int k = 0; k < 3; k++) {
+                    float u = ((t * 0.45f + k / 3f) % 1f);
+                    gv.stroke.setColor(((int) ((1 - u) * 70) << 24) | 0xE8C040);
+                    gv.stroke.setStrokeWidth(1.2f);
+                    c.drawCircle(s[0], s[1], 8 + u * 140, gv.stroke);
+                }
+            }
+            if (gv.scale / gv.dp < 0.9f) continue;
+            // The pole, and the siren's horns on top.
+            gv.fill.setColor(0xFF3A3D40);
+            c.drawCircle(s[0], s[1], 1.4f, gv.fill);
+            gv.fill.setColor(on ? 0xFFE8C040 : 0xFF8C9298);
+            float a = on ? t * 6 : 0.6f;
+            for (int k = 0; k < 2; k++) {
+                float ang = a + k * (float) Math.PI;
+                float hx = s[0] + (float) Math.cos(ang) * 2.4f, hy = s[1] + (float) Math.sin(ang) * 2.4f;
+                c.drawCircle(hx, hy, 1.3f, gv.fill);
+            }
+        }
+    }
+
     void drawMemorials(Canvas c, float vx0, float vy0, float vx1, float vy1) {
         float[][] ms = gv.world.dynamics.memorials;
         for (float[] m : ms) {

@@ -87,7 +87,8 @@ final class Hospitals {
             if (!locked[i])
                 for (int k = 0, n = w.spatial.gatherLiving(b.doorX, b.doorY, 35); k < n; k++) {
                     Entity e = w.gathered[k];
-                    if (e.dead || e.hp >= e.maxHp) continue;
+                    // ((1.1) Only those at the doors: the grid gives everyone in the squares round them.)
+                    if (e.dead || e.hp >= e.maxHp || Math.abs(e.x - b.doorX) > 35 || Math.abs(e.y - b.doorY) > 35) continue;
                     e.hp = Math.min(e.maxHp, e.hp + 4 * step);
                 }
         }

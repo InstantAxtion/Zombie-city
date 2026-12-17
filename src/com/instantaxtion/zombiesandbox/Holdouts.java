@@ -126,10 +126,23 @@ final class Holdouts {
         w.holdoutTimer -= dt;
         boolean tick = w.holdoutTimer <= 0;
         if (tick) w.holdoutTimer = 1;
+        // ((1.1) Everyone's group counted in one look through everyone, not one look per group.)
+        java.util.IdentityHashMap<World.Holdout, int[]> out = null;
+        if (tick && !w.holdouts.isEmpty()) {
+            out = new java.util.IdentityHashMap<World.Holdout, int[]>();
+            for (int k = 0, c = w.entities.size(); k < c; k++) {
+                Entity e = w.entities.get(k);
+                if (e.dead || e.holdout == null) continue;
+                int[] n = out.get(e.holdout);
+                if (n == null) out.put(e.holdout, n = new int[1]);
+                n[0]++;
+            }
+        }
         for (int i = w.holdouts.size() - 1; i >= 0; i--) {
             World.Holdout h = w.holdouts.get(i);
             City.Building b = h.b;
-            int people = tick ? members(h) : 1;
+            int[] outside = out != null ? out.get(h) : null;
+            int people = tick ? b.occupants.size() + (outside != null ? outside[0] : 0) : 1;
             if (tick) h.count = people;
             if (b.collapsed || people == 0 || (b.lurkers > 0 && b.occupants.isEmpty())) {
                 w.aftermathLife.disband(h);

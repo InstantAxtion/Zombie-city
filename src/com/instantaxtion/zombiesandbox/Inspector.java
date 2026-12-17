@@ -291,6 +291,15 @@ final class Inspector {
         if (e.bitPlan == 2 && e.infected) return "Bitten - walking off alone";
         if (e.caravan) return "Leading a caravan of survivors to a safe zone";
         if (e.crowdAt != null) return e.brokeOut ? "Breaking out of the quarantine" : "In the crowd at the quarantine line";
+        if (e.gather != null) {
+            switch (e.gatherKind) {
+                case Society.G_PROTEST: return "At the protest outside City Hall";
+                case Society.G_RUMOUR: return "Heard there's a vaccine; in the crowd for it";
+                case Society.G_PANIC_BUY: return "Stocking up before it gets worse";
+                case Society.G_PRAYER: return "Praying outside the church";
+                default: return "At the candlelight vigil";
+            }
+        }
         String s = doingNow(e);
         // ((11.3) And how they're holding up.) ((12.0) Both, when it's both.)
         boolean hurt = e.hp < e.maxHp * 0.35f;
@@ -341,7 +350,7 @@ final class Inspector {
             case Dispatch.T_TRAIN: return e.trainT > 0 ? "Training to fly the helicopter (" + Math.min(99, (int) (e.trainT * 100 / World.PILOT_TRAINING)) + "%)" : "Going to train as a pilot";
             case Dispatch.T_BORROW: return "Borrowing ammo";
             case Dispatch.T_MOVE: return "Following orders";
-            case Dispatch.T_HOLD: return "Holding position";
+            case Dispatch.T_HOLD: return e.holdNote != null ? e.holdNote : "Holding position";
             case Dispatch.T_HIDE: return "Running to hide indoors";
             case Dispatch.T_PICKUP: return e.hasGun ? "Picking up rounds lying in the street" : "Grabbing a dropped gun";
             case Dispatch.T_RESUPPLY: return "Going to restock ammo";

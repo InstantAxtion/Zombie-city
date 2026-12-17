@@ -1432,6 +1432,12 @@ final class GameView extends View implements Menu.Host {
                 why.add("The fight at " + h.place);
             }
         }
+        // ((1.1) A crowd gathered somewhere.)
+        Object[] crowd = w.society.watchable();
+        if (crowd != null && !pick.contains((Entity) crowd[0])) {
+            pick.add((Entity) crowd[0]);
+            why.add((String) crowd[1]);
+        }
         Entity roof = null, caravan = null;
         for (int i = 0, n = w.entities.size(); i < n; i++) {
             Entity e = w.entities.get(i);
@@ -1615,7 +1621,7 @@ final class GameView extends View implements Menu.Host {
             if (follow.dead && follow != world.controlled) {
                 // Got into a car, a patrol car or a truck: follow that instead.
                 Fleet.Vehicle in = follow.removed ? (follow.ride != null ? follow.ride : follow.rig) : null;
-                if (in != null && !in.removedFromFleet && world.fleet.vehicles.contains(in)) followV = in;
+                if (in != null && !in.removedFromFleet && !in.removedFromFleet) followV = in;
                 else if (follow.removed) {
                     // ((12.0) Gone indoors (or into a car some other way): that building's card, or that car,
                     // instead of the card just closing.)
@@ -1633,7 +1639,7 @@ final class GameView extends View implements Menu.Host {
             }
         }
         else if (followV != null) {
-            if (followV.removedFromFleet || !world.fleet.vehicles.contains(followV)) followV = null;
+            if (followV.removedFromFleet || followV.removedFromFleet) followV = null;
             else {
                 float tx = followV.x - getWidth() / scale / 2, ty = followV.y - (barTop / 2) / scale;
                 float k = Math.min(1, dt * 6);

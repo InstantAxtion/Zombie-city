@@ -97,9 +97,15 @@ final class News {
         if (heliLeaving && d < 20) heliOn = false;
     }
 
+    private float lookT;
+
     void update(float dt) {
         heli(dt);
-        if (van != null && (van.broken || !w.fleet.vehicles.contains(van))) {
+        // ((1.1) Once a second, not every step: it looked through every vehicle in the city sixty times a second.)
+        if ((lookT -= dt) > 0) return;
+        dt = 1 - lookT;
+        lookT = 1;
+        if (van != null && (van.broken || van.removedFromFleet)) {
             if (van.broken) w.dispatch.say(Dispatch.WHO_INFO, null, "News: We've lost contact with our crew at " + place + ".", van.x, van.y);
             van = null;
         }
