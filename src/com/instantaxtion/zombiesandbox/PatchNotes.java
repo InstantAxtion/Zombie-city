@@ -2,11 +2,30 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "1.8";
-    static final int VERSION_CODE = 1800;
+    static final String VERSION = "1.9";
+    static final int VERSION_CODE = 1900;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "1.9  -  Real Numbers",
+                    "Realism rebalance. People live in the homes there are: a house holds a household, flats hold more. Police are about 2.4 officers per 1,000 people, with a third on duty. A base has a garrison of about 120.",
+                    "Shooting under stress is no longer near perfect. Police hit about a third of their shots, soldiers about two in five, armed civilians one in five. Headshots are rarer.",
+                    "The dead are a little slower but harder to put down: shot only in the body, most get back up. A bite infects more often.",
+                    "Patrol cars have two officers, not four, so there are more cars about. Cities have one or a few police stations, not one per district. Village stations are smaller.",
+                    "Off-duty police: some people in town are off-duty officers. When an outbreak starts they head for the nearest station that isn't overrun, gear up, and join the fight.",
+                    "Fixed: police backup could never be dropped off. Its drop-off point was often a plaza or pavement.",
+                    "Fixed: after loading a save, a patrol car's officers could end up in another car that shared its number.",
+                    "Fixed: the command truck could take mortar crews, snipers, mounted police and traffic officers off their posts.",
+                    "Fixed: the police command truck could be based at a village station out in the country.",
+                    "Fixed: soldiers facing the dead down the street could climb into a truck and ride back to base.",
+                    "Fixed: two soldiers on a commander's line could be given the same spot.",
+                    "Fixed: a wall section backing onto a building was never mended.",
+                    "Fixed: supply convoys to a walled survivor base couldn't set off. Raider lookouts now go after a passing convoy straight away.",
+                    "Fixed: the previous city stayed in memory while a new one loaded.",
+                    "Fixed: Tiny-size saves wouldn't load.",
+                    "Saves from 1.8 and earlier don't load.",
+            },
             {
                     "1.8  -  The Dead",
                     "Walk past a building with the dead shut inside and the door rattles and thumps. Fingers show through the gap. Police and soldiers who hear it know the place is infested and say so on the radio.",

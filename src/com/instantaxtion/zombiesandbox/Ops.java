@@ -885,14 +885,18 @@ final class Ops {
             // (Those on their posts at home, all but two left to mind it.)
             java.util.List<Entity> st = w.fleet.standby(home, p.type(), 0, POST_SEATS + 2);
             int take = Math.min(POST_SEATS, st.size() > 2 ? st.size() - 2 : st.size());
-            for (int i = 0; i < st.size() && crew.size() < take; i++) if (!fixedPost(st.get(i))) crew.add(st.get(i));
+            for (int i = 0; i < st.size() && crew.size() < take; i++) {
+                Entity e = st.get(i);
+                if (!fixedPost(e) && e.role != Entity.ROLE_MOUNTED && e.role != Entity.ROLE_TRAFFIC && e.role != Entity.ROLE_K9) crew.add(e);
+            }
         }
         for (int i = 0, m = w.entities.size(); i < m && crew.size() < POST_SEATS; i++) {
             Entity e = w.entities.get(i);
             // ((26.1) Any of them free, whatever their job in a squad - not a pilot, a commander or special forces.)
             if (e.dead || e.type != p.type() || e.ride != null || e.rig != null || e == w.controlled || e.outsider) continue;
             if (e.role == Entity.ROLE_PILOT || e.role == Entity.ROLE_COMMANDER || e.role == Entity.ROLE_SF || e.role == Entity.ROLE_K9 || e.role == Entity.ROLE_SAR) continue;
-            if (fixedPost(e)) continue;
+            // ((1.9) Nor an officer on a horse, or one on point duty at a junction.)
+            if (fixedPost(e) || e.role == Entity.ROLE_MOUNTED || e.role == Entity.ROLE_TRAFFIC) continue;
             if (e.task != Dispatch.T_NONE && e.task != Dispatch.T_POST && e.task != Dispatch.T_PATROL) continue;
             if (crew.contains(e) || World.hypot(e.x - v.x, e.y - v.y) > 420) continue;
             // ((27.4) Not one another job has - another post's guards, a crew on its way to its own vehicle.)

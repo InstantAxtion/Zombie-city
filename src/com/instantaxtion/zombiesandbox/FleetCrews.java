@@ -222,6 +222,11 @@ final class FleetCrews {
         }
         v.crew.clear();
         if (stay != null) v.crew.addAll(stay);
+        // ((1.9) At its call, the one at the wheel gets out with them now, not at the next look round (see drivers).)
+        if (!offDuty && v.driver != null && v.crew.isEmpty() && (v.state == SCENE || v.state == RECALL)) {
+            if (v.realDriver) joinCrewOnFoot(v);
+            else v.driver = null;
+        }
     }
 
     /**
