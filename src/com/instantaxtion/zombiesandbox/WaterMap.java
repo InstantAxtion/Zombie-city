@@ -20,7 +20,8 @@ abstract class WaterMap extends CityPart {
     /** The builder for this city's map, or null if it's none of these. */
     static WaterMap of(City city) {
         CityConfig c = city.cfg;
-        WaterMap m = c.bridgeCity() ? new BridgeCityMap(city) : c.swamp() ? new SwampMap(city) : c.lighthouse() ? new LighthouseMap(city) : null;
+        WaterMap m = c.bridgeCity() ? new BridgeCityMap(city) : c.swamp() ? new SwampMap(city) : c.lighthouse() ? new LighthouseMap(city)
+                : c.county() ? new CountyMap(city) : null;
         if (m != null) m.wire();
         return m;
     }

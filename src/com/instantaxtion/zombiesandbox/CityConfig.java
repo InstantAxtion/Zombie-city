@@ -27,7 +27,9 @@ final class CityConfig implements OptionSet {
             "Canyon Town",
             "Bridge City", "Swamp Bayou", "Lighthouse Coast", "Stadium City",
             // ((28.0) Frozen North.)
-            "Frozen North"};
+            "Frozen North",
+            // ((2.0) The four maps of 2.0.)
+            "County Roads", "Twin Cities", "Mountain Valley", "Lake Country"};
     /** One line about each map, shown on the New Game screen (none for the maps no longer in the game). */
     static final String[] PRESET_INFO = {
             "",
@@ -60,6 +62,10 @@ final class CityConfig implements OptionSet {
             "Fishing villages along a winding cliff road, a harbour town and a lighthouse.",
             "",
             "",
+            "A whole county: a seat, market towns and villages far apart, joined by long county roads. State-sized.",
+            "Two cities facing each other across a wide river, joined by a handful of bridges.",
+            "A town in a valley between mountains no one can cross, a road at each end and a ski lodge up high.",
+            "Towns round a great lake, joined by the shore road and a long causeway over the water.",
     };
 
     static final int STYLE_MIXED = 0, STYLE_OFFICES = 1, STYLE_HOUSES = 2, STYLE_WAREHOUSES = 3;
@@ -135,6 +141,10 @@ final class CityConfig implements OptionSet {
             {STYLE_HOUSES, 1, 0, 2, 1, 2, 1, 1},      // ((28.0) Lighthouse Coast)
             {STYLE_MIXED, 1, 2, 2, 1, 1, 2, 1},       // ((28.0) Stadium City)
             {STYLE_HOUSES, 1, 1, 1, 1, 1, 1, 1},      // ((28.0) Frozen North)
+            {STYLE_MIXED, 2, 2, 1, 1, 1, 2, 1},       // ((2.0) County Roads)
+            {STYLE_MIXED, 2, 2, 2, 2, 1, 2, 1},       // ((2.0) Twin Cities)
+            {STYLE_HOUSES, 1, 1, 2, 1, 1, 1, 1},      // ((2.0) Mountain Valley)
+            {STYLE_HOUSES, 1, 1, 3, 1, 2, 1, 1},      // ((2.0) Lake Country)
     };
 
     // Landmarks per medium map:  churches, schools, fire stations, supermarkets, gas stations, cemeteries,
@@ -169,6 +179,10 @@ final class CityConfig implements OptionSet {
             {2, 1, 1, 1, 1, 1, 35},   // ((28.0) Lighthouse Coast)
             {1, 2, 1, 1, 1, 0, 40},   // ((28.0) Stadium City)
             {1, 1, 1, 1, 1, 1, 25},   // Frozen North
+            {2, 2, 2, 2, 3, 2, 35},   // ((2.0) County Roads)
+            {2, 2, 2, 2, 2, 1, 45},   // ((2.0) Twin Cities)
+            {2, 1, 1, 1, 2, 1, 40},   // ((2.0) Mountain Valley)
+            {2, 1, 1, 1, 2, 1, 35},   // ((2.0) Lake Country)
     };
     // Share of office lots that become apartment blocks, parking garages and pharmacies (percent).
     private static final int[][] BUILDING_MIX = {
@@ -179,6 +193,7 @@ final class CityConfig implements OptionSet {
             {20, 8, 5}, {12, 3, 6},
             {25, 10, 5}, {12, 3, 6}, {12, 3, 6}, {30, 0, 6},
             {15, 0, 5},
+            {46, 3, 6}, {30, 12, 5}, {25, 3, 6}, {25, 2, 6},
     };
     // Which kinds of park each map likes: park, playground, sports field, courts, garden, skatepark.
     private static final int[][] PARK_MIX = {
@@ -203,6 +218,10 @@ final class CityConfig implements OptionSet {
             {3, 2, 1, 2, 2, 1}, {4, 2, 1, 1, 3, 0},
             {3, 2, 1, 2, 2, 1}, {4, 2, 1, 1, 3, 0}, {4, 2, 1, 1, 3, 0}, {3, 2, 3, 3, 0, 1},
             {3, 2, 1, 1, 0, 0},
+            {3, 2, 2, 1, 2, 1},
+            {2, 2, 1, 2, 1, 2},
+            {3, 1, 1, 0, 2, 0},
+            {4, 2, 2, 1, 2, 0},
     };
 
     /** Current index into VALUES for each option. */
@@ -225,7 +244,8 @@ final class CityConfig implements OptionSet {
 
     /** ((31.5) The maps on offer. */
     static final int[] OFFERED = {CityConfig.METROPOLIS, CityConfig.ISLANDS, CityConfig.PRISON_ISLAND, CityConfig.DESERT, CityConfig.ARCHIPELAGO,
-            CityConfig.BRIDGE_CITY, CityConfig.SWAMP, CityConfig.LIGHTHOUSE};
+            CityConfig.BRIDGE_CITY, CityConfig.SWAMP, CityConfig.LIGHTHOUSE, CityConfig.COUNTY, CityConfig.TWIN_CITIES, CityConfig.VALLEY,
+            CityConfig.LAKE_COUNTRY};
 
     static boolean retired(int option, int value) {
         // ((31.5) The eight maps on offer; the others' code is gone (their numbers stay taken so city codes keep theirs).)
@@ -311,6 +331,16 @@ final class CityConfig implements OptionSet {
      * town, a lighthouse). Each is built by its own class (see WaterMap); every other map builds as before.)
      */
     static final int BRIDGE_CITY = 25, SWAMP = 26, LIGHTHOUSE = 27;
+    /** ((2.0) The four maps of 2.0, each built by its own class (see TownsMap). */
+    static final int COUNTY = 30, TWIN_CITIES = 31, VALLEY = 32, LAKE_COUNTRY = 33;
+
+    boolean county() { return v[OPT_PRESET] == COUNTY; }
+
+    boolean twinCities() { return v[OPT_PRESET] == TWIN_CITIES; }
+
+    boolean valley() { return v[OPT_PRESET] == VALLEY; }
+
+    boolean lakeCountry() { return v[OPT_PRESET] == LAKE_COUNTRY; }
 
     boolean bridgeCity() { return v[OPT_PRESET] == BRIDGE_CITY; }
 
@@ -331,6 +361,8 @@ final class CityConfig implements OptionSet {
         // ((18.2) A prison break is on the Prison Island: it's the map with the prison.)
         // ((13.0) The island maps come at the biggest size: Colossal, 1280 tiles across (640 and 720 before).)
         if (v[OPT_PRESET] == ISLANDS || v[OPT_PRESET] == ARCHIPELAGO) v[OPT_SIZE] = COLOSSAL;
+        // ((2.0) County Roads is a whole county: the biggest size only.)
+        if (v[OPT_PRESET] == COUNTY) v[OPT_SIZE] = VAST;
         // ((31.5) Only the maps and sizes on offer are built: anything else becomes the Metropolis, at the Default size.)
         if (v[OPT_PRESET] < 0 || v[OPT_PRESET] >= PRESETS.length || retired(OPT_PRESET, v[OPT_PRESET])) v[OPT_PRESET] = METROPOLIS;
         // (Tiny only for the main menu's demo city behind the buttons.)
@@ -342,7 +374,7 @@ final class CityConfig implements OptionSet {
         switch (v[OPT_PRESET]) {
             case PRISON_ISLAND: return W_HARBOUR;
             case ISLANDS: case ARCHIPELAGO: case BRIDGE_CITY: return W_ISLANDS;
-            case SWAMP: case LIGHTHOUSE: return W_SHORE;
+            case SWAMP: case LIGHTHOUSE: case COUNTY: case TWIN_CITIES: case VALLEY: case LAKE_COUNTRY: return W_SHORE;
             default: return W_NONE;
         }
     }
@@ -715,7 +747,7 @@ final class CityConfig implements OptionSet {
 
     // Which maps have a railway line (with a station and passing trains).
     // Which maps have a railway line: 0 never, 1 about half the time (it depends on the city), 2 always.
-    private static final int[] RAIL = {1, 0, 0, 2, 0, 0, 1, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    private static final int[] RAIL = {1, 0, 0, 2, 0, 0, 1, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     boolean hasRail() {
         int r = RAIL[v[OPT_PRESET]];
@@ -754,6 +786,10 @@ final class CityConfig implements OptionSet {
             {0, 2, 4, 5, 1, 0, 2, 2},   // ((28.0) Lighthouse Coast)
             {4, 4, 1, 3, 1, 1, 3, 0},   // ((28.0) Stadium City)
             {0, 3, 2, 6, 3, 0, 1, 1},   // Frozen North
+            {3, 5, 3, 4, 2, 1, 1, 0},   // ((2.0) County Roads)
+            {5, 5, 2, 3, 3, 1, 1, 0},   // ((2.0) Twin Cities)
+            {0, 2, 4, 5, 1, 0, 2, 2},   // ((2.0) Mountain Valley)
+            {0, 2, 3, 6, 1, 0, 3, 2},   // ((2.0) Lake Country)
     };
 
     /** How likely each kind of district is on this map. */

@@ -530,6 +530,9 @@ final class City {
         int generated = buildingLots.size();
         gen.computeSolid();
         for (int i = 0; i < generated; i++) gen.createBuilding(buildingLots.get(i));
+        // ((2.0) County Roads: a county of 52,000 to 72,000 whatever the towns came out as (the homes a little fuller or
+        // emptier, not more of them).
+        if (cfg.county()) gen.balancePopulation(Math.max(52000, Math.min(72000, totalResidents)));
         roadGen.driveways();
         lotGen.servicePads();
         // Again now the drives are in: a lane they made into a bit of paved street carries on as dirt.
