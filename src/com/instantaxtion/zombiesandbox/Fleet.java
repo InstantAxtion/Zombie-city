@@ -132,6 +132,8 @@ final class Fleet {
         transient Dispatch.Incident heldIncident;
         /** ((2.0) Who last got out from behind its wheel: the one who takes it again (see TouchInput.driveVehicle). */
         transient Entity lastDriver;
+        /** ((2.0) How long since the player got out and left it (see FleetPlayer.reclaim). */
+        transient float leftT;
         transient float heldTx, heldTy;
         /** ((30.6) When its route search was first put off for want of time this step (-1: it wasn't): see FleetRouting.busyFor. */
         transient float deniedAt = -1;
@@ -1073,6 +1075,12 @@ final class Fleet {
                 v.lodTick = 0;
                 vdt = dt * lodEvery;
             } else v.lodTick = 0;
+            // ((2.0) Left by the player: taken back (see FleetPlayer.reclaim).
+            if (v.lastDriver != null && v.state == ABANDONED && playerDriving.reclaim(v, vdt)) {
+                v.removedFromFleet = true;
+                vehicles.remove(i);
+                continue;
+            }
             wearAndNoise(v, vdt);
             boolean done = step(v, vdt);
             // ((15.0) Lights and sirens coming up to a junction with a traffic officer on it: the officer holds the

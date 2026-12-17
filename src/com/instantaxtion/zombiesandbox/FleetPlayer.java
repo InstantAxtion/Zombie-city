@@ -46,6 +46,7 @@ final class FleetPlayer {
     void leaveWheel(Vehicle v, Entity e) {
         v.player = null;
         v.lastDriver = e;
+        v.leftT = 0;
         v.speed = 0;
         if (v.type == HELI) {
             // ((14.7) Down the rope where you are; it flies itself back to its pad.)
@@ -104,6 +105,51 @@ final class FleetPlayer {
         w.addEntity(e);
         for (int i = 0; i < v.riders.size(); i++) w.release(v.riders.get(i), sx, sy);
         v.riders.clear();
+    }
+
+    /**
+     * ((2.0) A vehicle the player got out of and left: it was left where it stopped for good - on the grass, across a
+     * lane. Once the player's moved on (not playing as whoever drove it) and the dead aren't about, whoever drove it,
+     * still by it, gets back in and takes it on: a car back into the traffic, a police car back to work. With them gone,
+     * after a minute and out of sight, a station's car or truck is brought back to its lot and anything else is towed.
+     * True when it's towed (for the caller to take out of the fleet).
+     */
+    boolean reclaim(Vehicle v, float dt) {
+        if (v.player != null || v.broken || v.burnt || v.type == HELI || v.type == BOAT || v.type == TRAIN) {
+            v.lastDriver = null;
+            return false;
+        }
+        if ((v.leftT += dt) < 10) return false;
+        if (w.countZombiesNear(v.x, v.y, 200) > 0) {
+            v.leftT = 5;
+            return false;
+        }
+        Entity d = v.lastDriver;
+        boolean free = d != w.controlled && !d.dead && !d.removed && d.hp > 0 && d.ride == null && d.rig == null && !d.isZombie();
+        float[] lane = city.nearestDrivable(v.x, v.y);
+        boolean nearRoad = lane != null && World.hypot(lane[0] - v.x, lane[1] - v.y) <= City.T * 3;
+        boolean keeps = v.type == CAR || (d.type == Entity.COP && v.type == CRUISER) || (d.type == Entity.SOLDIER && v.type == TRUCK);
+        if (free && nearRoad && keeps && World.hypot(d.x - v.x, d.y - v.y) < v.length() * 0.7f + 160) {
+            v.lastDriver = null;
+            v.leftT = 0;
+            takeWheel(v, d);
+            d.dead = true;
+            d.removed = true;
+            handBack(v, d);
+            return false;
+        }
+        if (v.leftT < 60 || fleet.routing.inView(v.x, v.y)) return false;
+        v.lastDriver = null;
+        v.leftT = 0;
+        City.Facility home = v.depot;
+        if (home != null && v.type != CAR && !fleet.routing.inView(home.x, home.y)) {
+            v.x = home.x;
+            v.y = home.y;
+            v.field = null;
+            fleet.service.parkUp(v);
+            return false;
+        }
+        return v.type == CAR || home == null;
     }
 
     /**

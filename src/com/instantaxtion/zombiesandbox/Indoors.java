@@ -167,30 +167,49 @@ final class Indoors {
     }
 
     /** Somewhere to be in a building: one of the places people sit or stand, or anywhere in one of its rooms. */
+    /** ((2.0) Around a spot, and how many there before it's full (then a room with space instead). */
+    static final float SPOT_ROOM = 14;
+    static final int SPOT_FULL = 3;
+
     void pickSpot(Entity e, City.Building b) {
         Interiors.Plan p = w.city.planOf(b);
         if (p == null) return;
         float[] best = null;
         if (!p.spots.isEmpty()) {
-            if (e.stayHide) {
-                // Hiding: as far from the door as there is.
-                float bd = -1;
-                for (int k = 0; k < 6; k++) {
-                    float[] sp = p.spots.get(w.rnd.nextInt(p.spots.size()));
-                    float d = (float) World.hypot(sp[0] - b.inX, sp[1] - b.inY);
-                    if (d > bd) {
-                        bd = d;
-                        best = sp;
-                    }
+            // ((2.0) Somewhere not already full: a spot with others right on it counts against it, so a crowd spreads
+            // through the rooms instead of all piling into one. Hiding: as far from the door as there is, too.)
+            float bd = -1e9f;
+            int tries = Math.min(p.spots.size(), e.stayHide ? 8 : 5);
+            for (int k = 0; k < tries; k++) {
+                float[] sp = p.spots.get(w.rnd.nextInt(p.spots.size()));
+                int crowd = w.spatial.countCiviliansNear(sp[0], sp[1], SPOT_ROOM);
+                float d = e.stayHide ? (float) World.hypot(sp[0] - b.inX, sp[1] - b.inY) : w.rnd.nextFloat() * 10;
+                float score = d - crowd * 45;
+                if (score > bd) {
+                    bd = score;
+                    best = sp;
                 }
-            } else best = p.spots.get(w.rnd.nextInt(p.spots.size()));
+            }
+            if (best != null && w.spatial.countCiviliansNear(best[0], best[1], SPOT_ROOM) >= SPOT_FULL && !p.rooms.isEmpty()) best = null;
         }
         if (best != null) {
             e.inSpotX = best[0] + w.rnd.nextFloat() * 2 - 1;
             e.inSpotY = best[1] + w.rnd.nextFloat() * 2 - 1;
             e.inSpotA = best[3];
         } else {
-            float[] room = p.rooms.get(w.rnd.nextInt(p.rooms.size()));
+            // ((2.0) The emptiest of a few rooms, by people for its floor.)
+            float[] room = null;
+            float least = Float.MAX_VALUE;
+            for (int k = 0, n = Math.min(4, p.rooms.size()); k < n; k++) {
+                float[] r = p.rooms.get(w.rnd.nextInt(p.rooms.size()));
+                float hw = (r[2] - r[0]) / 2, hh = (r[3] - r[1]) / 2;
+                float dens = (w.spatial.countCiviliansNear(r[0] + hw, r[1] + hh, Math.max(hw, hh)) + w.rnd.nextFloat()) / Math.max(1f, hw * hh);
+                if (dens < least) {
+                    least = dens;
+                    room = r;
+                }
+            }
+            if (room == null) return;
             e.inSpotX = room[0] + 5 + w.rnd.nextFloat() * Math.max(1, room[2] - room[0] - 10);
             e.inSpotY = room[1] + 5 + w.rnd.nextFloat() * Math.max(1, room[3] - room[1] - 10);
             e.inSpotA = w.rnd.nextFloat() * World.TAU;
