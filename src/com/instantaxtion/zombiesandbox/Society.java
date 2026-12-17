@@ -733,10 +733,12 @@ final class Society {
             java.util.Map.Entry<World.Holdout, int[]> en = it.next();
             World.Holdout h = en.getKey();
             if (!h.gone) continue;
+            // ((1.8) Read before the removal: an IdentityHashMap's entry is dead once removed, and getValue threw.)
+            int[] seen = en.getValue();
             it.remove();
             if (h.b == null) continue;
             h.b.roofAlive = 0;
-            unmarked.add(new Object[]{h.b, en.getValue()[1] == 1 ? en.getValue()[0] : 0});
+            unmarked.add(new Object[]{h.b, seen[1] == 1 ? seen[0] : 0});
         }
     }
 
