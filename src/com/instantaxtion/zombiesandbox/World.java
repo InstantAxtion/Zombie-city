@@ -60,6 +60,8 @@ final class World {
     final Defenders defenders = new Defenders(this);
     final Neighbours neighbours = new Neighbours(this);
     final Decay decay = new Decay(this);
+    /** ((1.5) The living-city switches from Settings: crowds and camp life; weeds, litter and graffiti; air drops. */
+    volatile boolean cityLife = true, wear = true, airDrops = true;
 
     /** ((11.5) The length of (x, y): Math.hypot is careful about overflow we never get near, and many times slower.) */
     static double hypot(double x, double y) {

@@ -92,6 +92,11 @@ final class Society {
     // ---- A crowd gathered: one at a time ----
 
     private void gathering(float dt) {
+        // ((1.5) City life switched off in Settings: no crowds, and any there is goes home.)
+        if (!w.cityLife) {
+            if (now != null) end(now, false);
+            return;
+        }
         if (now == null) {
             gatherCd -= dt;
             if (gatherCd > 0) return;

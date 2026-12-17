@@ -15,17 +15,19 @@ final class Settings implements OptionSet {
             // ((19.5) The Visuals Update.)
             "Effects", "Screen effects", "Colour grading",
             // ((31.5) Cards for the big moments, tap one to go there.)
-            "Event cards"};
+            "Event cards",
+            // ((1.5) The living city's own systems, each one off if you'd rather not have it.)
+            "City life", "Wear and tear", "Air drops"};
     private static final String[][] VALUES = {VOLUME, VOLUME, {"Bird's-eye", "3D"}, ON_OFF, ON_OFF, ON_OFF, ON_OFF,
             Platform.DESKTOP ? new String[]{"Auto", "5000", "10000", "20000", "35000", "50000"} : new String[]{"Auto", "2500", "5000", "8000", "12000"}, ON_OFF, ON_OFF, {"Small", "Normal", "Large", "Huge"}, ON_OFF, ON_OFF,
             {"Classic", "Realistic"}, ON_OFF, {"1", "2", "3", "4"}, {"Normal", "Heavy"},
             VOLUME, VOLUME, VOLUME, ON_OFF, {"Full", "Night"}, ON_OFF, ON_OFF,
-            {"Low", "Medium", "High", "Ultra"}, ON_OFF, ON_OFF, ON_OFF};
+            {"Low", "Medium", "High", "Ultra"}, ON_OFF, ON_OFF, ON_OFF, ON_OFF, ON_OFF, ON_OFF};
     private static final String[] KEYS = {"music", "sfx", "buildings3d", "gore", "healthBars", "shake", "fps",
             "maxPop2", "radio", "minimap", "uiSize", "battery", "nameTags", "graphics", "vibration", "feedLines", "destruction",
-            "ambience", "radioVol", "uiVol", "mono", "nightMode", "captions", "shellShock", "effects", "screenFx", "grading", "eventCards"};
+            "ambience", "radioVol", "uiVol", "mono", "nightMode", "captions", "shellShock", "effects", "screenFx", "grading", "eventCards", "cityLife", "wear", "airDrops"};
     // ((22.0) One line of radio on screen, not two.)
-    private static final int[] DEFAULTS = {2, 3, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 3, 3, 3, 0, 0, 0, 1, 2, 1, 1, 1};
+    private static final int[] DEFAULTS = {2, 3, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 3, 3, 3, 0, 0, 0, 1, 2, 1, 1, 1, 1, 1, 1};
     /** 0 is Auto: room for everyone who lives in the city, and plenty of zombies. */
     // ((1.0) Desktop) Much higher caps on a computer.
     private static final int[] MAX_POP = Platform.DESKTOP ? new int[]{0, 5000, 10000, 20000, 35000, 50000} : new int[]{0, 2500, 5000, 8000, 12000};
@@ -36,7 +38,9 @@ final class Settings implements OptionSet {
      */
     // ((1.0) And the accessibility ones back: sound captions, mono audio and the dynamic range could never be turned on
     // (hidden settings come back to their defaults), and Show FPS for anyone who wants to see it.)
-    private static final int[] SHOWN = {0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 13, 24, 28, 29, 14, 27, 22, 20, 21, 6};
+    // ((1.5) 28 and 29 were the day and night and the weather: when those went, they stayed on this list with nothing
+    // behind them, and opening Settings crashed. Now the three living-city switches.)
+    private static final int[] SHOWN = {0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 13, 24, 14, 27, 28, 29, 30, 22, 20, 21, 6};
 
     private final SharedPreferences prefs;
 
@@ -102,6 +106,12 @@ final class Settings implements OptionSet {
     boolean colourGrading() { return v[26] == 1; }
     /** ((31.5) A card for each big moment where it happened (survivors organising, a riot, a prison break...): tap to go there. */
     boolean eventCards() { return v[27] == 1; }
+    /** ((1.5) Crowds and days out, life in the safe zones, reunions. */
+    boolean cityLife() { return v[28] == 1; }
+    /** ((1.5) Weeds, litter, graffiti and bodies in the water. */
+    boolean wear() { return v[29] == 1; }
+    /** ((1.5) The leaflet plane and the supply helicopters. */
+    boolean airDrops() { return v[30] == 1; }
     /** ((12.0) How many radio messages show at once along the top.) */
     int feedLines() { return v[15] + 1; }
     boolean radio() { return v[8] == 1; }

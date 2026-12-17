@@ -159,7 +159,7 @@ final class Defenders {
             leafletCd -= dt;
             if (leafletCd <= 0) {
                 leafletCd = 360 + w.rnd.nextFloat() * 120;
-                if (w.outbreak && w.alert >= 2 && w.aftermath == World.AFTER_NONE && w.dispatch.hasRoom()) fly();
+                if (w.airDrops && w.outbreak && w.alert >= 2 && w.aftermath == World.AFTER_NONE && w.dispatch.hasRoom()) fly();
             }
         }
         if (paper.isEmpty()) return;
@@ -329,7 +329,7 @@ final class Defenders {
         }
         if ((dropCd -= dt) > 0) return;
         dropCd = 60;
-        if (!w.outbreak || w.counts[Entity.SOLDIER] == 0 || w.aftermath == World.AFTER_FALLEN) return;
+        if (!w.airDrops || !w.outbreak || w.counts[Entity.SOLDIER] == 0 || w.aftermath == World.AFTER_FALLEN) return;
         World.Holdout need = null;
         for (int i = 0; i < w.holdouts.size(); i++) {
             World.Holdout h = w.holdouts.get(i);

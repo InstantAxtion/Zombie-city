@@ -143,16 +143,65 @@ final class TouchInput {
         return true;
     }
 
+    // ---- ((1.5) Photo mode: drag to move the camera and pinch to zoom with nothing on the screen; a quick tap brings
+    // the buttons back. (It used to be that any touch at all brought them back, so you couldn't frame a shot.) ----
+
+    private float photoX, photoY, photoPinch;
+    private long photoDown;
+    private boolean photoMoved;
+
+    private boolean photoTouch(MotionEvent ev) {
+        switch (ev.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                photoX = ev.getX();
+                photoY = ev.getY();
+                photoDown = android.os.SystemClock.uptimeMillis();
+                photoMoved = false;
+                photoPinch = 0;
+                break;
+            case MotionEvent.ACTION_POINTER_DOWN:
+                if (ev.getPointerCount() >= 2) photoPinch = (float) Math.hypot(ev.getX(0) - ev.getX(1), ev.getY(0) - ev.getY(1));
+                photoMoved = true;
+                break;
+            case MotionEvent.ACTION_POINTER_UP: {
+                // Carry on dragging with the finger that's left, without a jump.
+                int left = ev.getActionIndex() == 0 ? 1 : 0;
+                photoX = ev.getX(left);
+                photoY = ev.getY(left);
+                photoPinch = 0;
+                break;
+            }
+            case MotionEvent.ACTION_MOVE:
+                if (ev.getPointerCount() >= 2) {
+                    float d = (float) Math.hypot(ev.getX(0) - ev.getX(1), ev.getY(0) - ev.getY(1));
+                    if (photoPinch > 0 && d > 0) gv.zoomBy(d / photoPinch, (ev.getX(0) + ev.getX(1)) / 2, (ev.getY(0) + ev.getY(1)) / 2);
+                    photoPinch = d;
+                } else {
+                    float dx = ev.getX() - photoX, dy = ev.getY() - photoY;
+                    if (!photoMoved && Math.abs(dx) + Math.abs(dy) < 10 * gv.dp) break;
+                    photoMoved = true;
+                    gv.follow = null;
+                    gv.followV = null;
+                    gv.camX -= dx / gv.scale;
+                    gv.camY -= dy / gv.scale;
+                    gv.clampCamera();
+                    photoX = ev.getX();
+                    photoY = ev.getY();
+                }
+                break;
+            case MotionEvent.ACTION_UP:
+                if (!photoMoved && android.os.SystemClock.uptimeMillis() - photoDown < 400) gv.hudHidden = false;
+                break;
+        }
+        return true;
+    }
+
     boolean touch(MotionEvent ev) {
         // ((22.0) A finger on the screen: back to drawing at the screen's own rate, straight away.)
         gv.lastInputNs = System.nanoTime();
         gv.postInvalidateOnAnimation();
         if (gv.loading) return true;
-        if (gv.hudHidden && !gv.menu.isOpen()) {
-            // The first tap brings the buttons back.
-            if (ev.getActionMasked() == MotionEvent.ACTION_UP) gv.hudHidden = false;
-            return true;
-        }
+        if (gv.hudHidden && !gv.menu.isOpen()) return photoTouch(ev);
         if (gv.menu.isOpen()) {
             gv.mode = MODE_NONE;
             return gv.menu.onTouch(ev);

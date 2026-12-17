@@ -685,6 +685,7 @@ final class WorldRenderer {
 
     /** ((1.4) Weeds through the roads, belongings dropped in the street, bodies in the water, an open hydrant. */
     private void drawDecay(Canvas c, float vx0, float vy0, float vx1, float vy1) {
+        if (!gv.world.wear) return;
         Decay d = gv.world.decay;
         float zoom = gv.scale / gv.dp, t = gv.world.time;
         int n = d.weedN;
@@ -776,7 +777,7 @@ final class WorldRenderer {
     /** ((1.4) Survivors' messages sprayed on the walls. */
     private void drawSprays(Canvas c, float vx0, float vy0, float vx1, float vy1) {
         Decay.Spray[] ss = gv.world.decay.shownSprays;
-        if (ss.length == 0 || gv.scale / gv.dp < 1.6f) return;
+        if (!gv.world.wear || ss.length == 0 || gv.scale / gv.dp < 1.6f) return;
         gv.labelPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
         gv.labelPaint.setFakeBoldText(true);
         gv.labelPaint.setTextSize(2.4f);

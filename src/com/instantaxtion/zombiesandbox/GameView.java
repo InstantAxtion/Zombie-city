@@ -634,6 +634,9 @@ final class GameView extends View implements Menu.Host {
         world.setMaxPopulation(settings.maxPopulation());
         world.gore = settings.gore();
         world.heavy = settings.heavyDestruction();
+        world.cityLife = settings.cityLife();
+        world.wear = settings.wear();
+        world.airDrops = settings.airDrops();
         world.populate(cfg);
         follow = null;
         followV = null;
@@ -658,6 +661,9 @@ final class GameView extends View implements Menu.Host {
         world.setMaxPopulation(settings.maxPopulation());
         world.gore = settings.gore();
         world.heavy = settings.heavyDestruction();
+        world.cityLife = settings.cityLife();
+        world.wear = settings.wear();
+        world.airDrops = settings.airDrops();
         sound.setVolumes(settings.music(), settings.sfx());
         // ((19.0) The groups: the radio and the menus' sounds on their own levels; the listening options.)
         vfx.quality = settings.effects();
@@ -738,6 +744,18 @@ final class GameView extends View implements Menu.Host {
 
     @Override
     public void hideHud() {
+        hudHidden = true;
+    }
+
+    /** ((1.5) The camera off on its own to whatever's going on, a new place every so often, until the screen is touched. */
+    volatile boolean autoCam;
+    float autoCamAt = -999;
+
+    @Override
+    public void autoCamera() {
+        autoCam = true;
+        autoCamAt = -999;
+        // Cinematic: the buttons out of the way too (a tap brings them back).
         hudHidden = true;
     }
 
@@ -824,6 +842,7 @@ final class GameView extends View implements Menu.Host {
         settings.setBuildings3d(true);
         final int maxPop = settings.maxPopulation();
         final boolean gore = settings.gore(), heavy = settings.heavyDestruction();
+        final boolean life = settings.cityLife(), wear = settings.wear(), air = settings.airDrops();
         startLoader(false, null, new Runnable() {
             @Override
             public void run() {
@@ -831,6 +850,9 @@ final class GameView extends View implements Menu.Host {
                 w.setMaxPopulation(maxPop);
                 w.gore = gore;
                 w.heavy = heavy;
+                w.cityLife = life;
+                w.wear = wear;
+                w.airDrops = air;
                 w.populate(cfg);
                 built = w;
             }
@@ -1469,7 +1491,7 @@ final class GameView extends View implements Menu.Host {
             }
         }
         if (pick.isEmpty()) {
-            w.say("Nothing to watch right now");
+            if (!autoCam) w.say("Nothing to watch right now");
             return;
         }
         int k = watchIdx++ % pick.size();
@@ -1483,6 +1505,10 @@ final class GameView extends View implements Menu.Host {
 
     /** ((31.3) The steps themselves: on the simulation's thread, or in turn when it's off. */
     void runSteps(int steps, float step) {
+        if (autoCam && world != null && (world.time - autoCamAt > 14 || world.time < autoCamAt)) {
+            autoCamAt = world.time;
+            watchAsk = true;
+        }
         if (watchAsk) {
             watchAsk = false;
             watchNext();
@@ -2159,6 +2185,11 @@ final class GameView extends View implements Menu.Host {
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
         lastTouchMs = android.os.SystemClock.uptimeMillis();
+        // ((1.5) A touch takes the camera back.)
+        if (autoCam && ev.getActionMasked() == MotionEvent.ACTION_DOWN && !menu.isOpen()) {
+            autoCam = false;
+            if (world != null) world.say("Auto camera off");
+        }
         if (world != null) world.listsTouched = true;
         // ((1.0) A tap moves the tip cards on to the next.)
         if (ev.getActionMasked() == MotionEvent.ACTION_DOWN && hintTime > 0 && !menu.isOpen()) hintTime = (float) Math.floor((hintTime - 0.001f) / TIP_SECONDS) * TIP_SECONDS;

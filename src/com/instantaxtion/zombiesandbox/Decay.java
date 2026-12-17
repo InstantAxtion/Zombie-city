@@ -310,6 +310,11 @@ final class Decay {
     }
 
     void update(float dt) {
+        // ((1.5) Wear and tear switched off in Settings: nothing new, and what's there isn't drawn.)
+        if (!w.wear) {
+            hydrant = null;
+            return;
+        }
         hydrants(dt);
         if (!floaters.isEmpty()) floaters(dt);
         if (!w.outbreak && w.aftermath == World.AFTER_NONE) return;

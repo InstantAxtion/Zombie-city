@@ -310,13 +310,13 @@ final class Neighbours {
         }
         float[] zs = zoneShow;
         if (zs != null && w.time > zs[3]) zoneShow = null;
-        if (w.outbreak || w.aftermath == World.AFTER_RECOVERY) {
+        if (w.cityLife && (w.outbreak || w.aftermath == World.AFTER_RECOVERY)) {
             if ((zoneCd -= dt) <= 0) {
                 zoneCd = 100 + w.rnd.nextFloat() * 70;
                 if (w.aftermath != World.AFTER_FALLEN) zoneLife();
             }
         }
-        if (w.aftermath == World.AFTER_RECOVERY && (reunionCd -= dt) <= 0) {
+        if (w.cityLife && w.aftermath == World.AFTER_RECOVERY && (reunionCd -= dt) <= 0) {
             reunionCd = 70 + w.rnd.nextFloat() * 60;
             reunion();
         }

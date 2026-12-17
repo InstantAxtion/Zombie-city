@@ -2,11 +2,18 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "1.4";
-    static final int VERSION_CODE = 1400;
+    static final String VERSION = "1.5";
+    static final int VERSION_CODE = 1500;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "1.5  -  Your Sandbox, Your Way",
+                    "Fixed: opening Settings could crash the game. Two removed settings were still listed.",
+                    "New Settings switches: City life (crowds, days out, safe-zone life, reunions), Wear and tear (weeds, litter, graffiti, bodies in the water) and Air drops (the leaflet plane and the supply helicopters).",
+                    "Photo Mode is now on the pause menu. Drag to frame your shot and pinch to zoom with nothing on the screen. A quick tap brings the buttons back.",
+                    "Auto Camera on the pause menu: a hands-free camera that moves to the action every 14 seconds. Touch the screen to take over.",
+            },
             {
                     "1.4  -  The City Changes",
                     "Once the outbreak starts, weeds push up through the roads and pavements. They grow fastest once the city has fallen.",
