@@ -209,6 +209,7 @@ final class Decay {
     /** Bodies in the water: x, y, way it drifts (x, y), seconds left. Snapshot for the drawing. */
     private final ArrayList<float[]> floaters = new ArrayList<float[]>();
     volatile float[] shownFloaters = new float[0];
+    private int floatFrame;
 
     private boolean wet(float x, float y) {
         int tx = City.fl(x / City.T), ty = City.fl(y / City.T);
@@ -255,6 +256,8 @@ final class Decay {
             }
             f[5] += dt * 0.15f;
         }
+        // ((1.6) Copied for the drawing every third step, not every one.)
+        if (++floatFrame % 3 != 0 && shownFloaters.length == floaters.size() * 4) return;
         float[] s = new float[floaters.size() * 4];
         for (int i = 0; i < floaters.size(); i++) {
             float[] f = floaters.get(i);

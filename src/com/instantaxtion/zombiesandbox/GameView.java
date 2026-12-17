@@ -399,7 +399,8 @@ final class GameView extends View implements Menu.Host {
     City.Building[] visible = new City.Building[64];
     /** Walls go partly see-through when zoomed right in. */
     float wallFade = 1;
-    float[] visibleKey = new float[64];
+    /** ((1.6) The draw order of the buildings on screen, packed key and index (BuildingRenderer.drawBuildings). */
+    long[] visibleSort = new long[64];
 
     GameView(Context context) {
         super(context);

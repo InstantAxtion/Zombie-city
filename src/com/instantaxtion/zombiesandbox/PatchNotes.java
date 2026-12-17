@@ -2,11 +2,19 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "1.5";
-    static final int VERSION_CODE = 1500;
+    static final String VERSION = "1.6";
+    static final int VERSION_CODE = 1600;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "1.6  -  Performance",
+                    "3D buildings: only the ones on screen are looked at, found from a grid, not every building in the city each frame.",
+                    "3D buildings are put in drawing order with one quick sort, not one at a time. Zoomed out over a big city that was the slowest part of a frame.",
+                    "The 'hiding' and 'under attack' labels look only at buildings on screen when you're zoomed in.",
+                    "The top buttons and the stats line are no longer rebuilt as new text every frame. Less work for the garbage collector, so fewer stutters on phones.",
+                    "Bodies in the water are copied for drawing a third as often.",
+            },
             {
                     "1.5  -  Your Sandbox, Your Way",
                     "Fixed: opening Settings could crash the game. Two removed settings were still listed.",

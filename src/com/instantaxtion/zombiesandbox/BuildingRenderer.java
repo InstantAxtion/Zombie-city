@@ -216,35 +216,33 @@ final class BuildingRenderer {
             return;
         }
 
+        // ((1.6) Only the buildings whose footprint is on screen: a roof leans away from the middle of the screen, so a
+        // building whose roof or walls show has its footprint between the middle and the roof - on screen too. And
+        // sorted in one go instead of an insertion sort, which with thousands on screen zoomed out moved millions of
+        // entries a frame. Keys packed with the order found, so ties come out as before.)
         int n = 0;
-        for (int i = 0, count = gv.world.city.buildings.size(); i < count; i++) {
-            City.Building b = gv.world.city.buildings.get(i);
+        java.util.ArrayList<City.Building> on = gv.worldRenderer.inView;
+        int count = on.size();
+        if (gv.visibleSort.length < count) gv.visibleSort = new long[count * 2];
+        if (gv.visible.length < count) gv.visible = new City.Building[count * 2];
+        long[] sortBuf = gv.visibleSort;
+        for (int i = 0; i < count; i++) {
+            City.Building b = on.get(i);
             if (b.collapsed) continue;
             float s = camH / (camH - b.height);
             float rx0 = cx + (b.x0 - cx) * s, rx1 = cx + (b.x1 - cx) * s;
             float ry0 = cy + (b.y0 - cy) * s, ry1 = cy + (b.y1 - cy) * s;
             if (Math.max(b.x1, rx1) < vx0 || Math.min(b.x0, rx0) > vx1
                     || Math.max(b.y1, ry1) < vy0 || Math.min(b.y0, ry0) > vy1) continue;
-            if (n == gv.visible.length) {
-                City.Building[] nb = new City.Building[n * 2];
-                float[] nk = new float[n * 2];
-                System.arraycopy(gv.visible, 0, nb, 0, n);
-                System.arraycopy(gv.visibleKey, 0, nk, 0, n);
-                gv.visible = nb;
-                gv.visibleKey = nk;
-            }
             float ddx = (b.x0 + b.x1) / 2 - cx, ddy = (b.y0 + b.y1) / 2 - cy;
             // Short buildings first, then the far ones: tall and near buildings end up in front.
             float key = b.height * 10000f - (float) Math.sqrt(ddx * ddx + ddy * ddy);
-            int j = n++;
-            while (j > 0 && gv.visibleKey[j - 1] > key) {
-                gv.visible[j] = gv.visible[j - 1];
-                gv.visibleKey[j] = gv.visibleKey[j - 1];
-                j--;
-            }
-            gv.visible[j] = b;
-            gv.visibleKey[j] = key;
+            int kb = Float.floatToIntBits(key);
+            kb ^= (kb >> 31) & 0x7FFFFFFF;
+            sortBuf[n++] = ((long) kb << 32) | (i & 0xFFFFFFFFL);
         }
+        java.util.Arrays.sort(sortBuf, 0, n);
+        for (int k = 0; k < n; k++) gv.visible[k] = on.get((int) sortBuf[k]);
 
         // Windows are only a few pixels tall when zoomed out, and there are thousands of them: skip them then.
         boolean windows = gv.scale > 2.2f;

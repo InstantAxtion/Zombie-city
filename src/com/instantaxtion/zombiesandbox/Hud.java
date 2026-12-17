@@ -1252,7 +1252,11 @@ final class Hud {
         gv.text.setTextSize(12.5f * gv.dp);
         drawStatsPanel(c, lh, d, rows);
         // Top buttons.
-        String[] top = {"", SPEED_NAMES[gv.speedIdx], "Brush " + BRUSHES[gv.brushIdx], "Clear", "Menu", "Kills", "Watch"};
+        // ((1.6) The labels kept, not a new array and string every frame.)
+        String[] top = topLabels;
+        top[1] = SPEED_NAMES[gv.speedIdx];
+        if (brushLabels[gv.brushIdx] == null) brushLabels[gv.brushIdx] = "Brush " + BRUSHES[gv.brushIdx];
+        top[2] = brushLabels[gv.brushIdx];
         gv.text.setTextSize((gv.portrait ? 11 : 12) * gv.dp);
         gv.text.setTextAlign(Paint.Align.CENTER);
         drawTopButtons(c, top);
@@ -1274,16 +1278,33 @@ final class Hud {
     }
 
     /** ((27.3) From drawUi.) The stats panel: one line while collapsed; opened, the counts, the outbreak's figures, the live graph, the top units and the fallen. */
+    private final String[] topLabels = {"", "", "", "Clear", "Menu", "Kills", "Watch"};
+    private final String[] brushLabels = new String[BRUSHES.length];
+    /** ((1.6) The folded stats line, made again only when something in it changes. */
+    private String foldLine, foldPhase;
+    private int foldPeople = -1, foldZombies = -1, foldSecs = -1, foldAfter = -1, foldKind = -1;
+
     void drawStatsPanel(Canvas c, float lh, Dispatch d, int[] rows) {
         if (gv.statsCollapsed) {
             int at = (int) gv.world.afterTime;
-            String phase = gv.world.aftermath == World.AFTER_RECOVERY ? "   Recovery " + World.clock(at)
-                    : gv.world.aftermath == World.AFTER_FALLEN ? "   City fallen"
-                    // ((21.0) How hard the dead are pressing, as the director sees it; or that it's down to the last of them.)
-                    : gv.world.mopping ? "   Mopping up" : gv.world.outbreak && gv.world.director.phase != Director.CALM ? "   " + Director.PHASES[gv.world.director.phase] : "";
+            int kind = gv.world.aftermath == World.AFTER_RECOVERY ? 100 : gv.world.aftermath == World.AFTER_FALLEN ? 101 : gv.world.mopping ? 102
+                    : gv.world.outbreak && gv.world.director.phase != Director.CALM ? gv.world.director.phase : -1;
             int secs0 = (int) gv.world.time;
-            String line = "People " + (gv.world.humanCount() + gv.world.hiding + gv.world.riding + gv.world.visiting) + "   Zombies " + gv.world.zombieCount()
-                    + phase + "   " + World.clock(secs0);
+            int people = gv.world.humanCount() + gv.world.hiding + gv.world.riding + gv.world.visiting, zombies = gv.world.zombieCount();
+            if (foldLine == null || people != foldPeople || zombies != foldZombies || secs0 != foldSecs || kind != foldKind || (kind == 100 && at != foldAfter)) {
+                foldPeople = people;
+                foldZombies = zombies;
+                foldSecs = secs0;
+                foldKind = kind;
+                foldAfter = at;
+                foldPhase = kind == 100 ? "   Recovery " + World.clock(at)
+                        : kind == 101 ? "   City fallen"
+                        // ((21.0) How hard the dead are pressing, as the director sees it; or that it's down to the last of them.)
+                        : kind == 102 ? "   Mopping up" : kind >= 0 ? "   " + Director.PHASES[kind] : "";
+                foldLine = "People " + people + "   Zombies " + zombies + foldPhase + "   " + World.clock(secs0);
+            }
+            String phase = foldPhase;
+            String line = foldLine;
             // (Short of the buttons along the top in landscape.)
             float room = (gv.portrait ? gv.getWidth() - gv.insetR - 10 * gv.dp : gv.topRects[0].left - 8 * gv.dp) - gv.statsRect.left - 24 * gv.dp;
             String clock = "   " + World.clock(secs0);

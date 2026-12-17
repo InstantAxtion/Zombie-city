@@ -317,8 +317,10 @@ final class MapLabels {
 
     /** ((27.3) From drawMapLabels.) Buildings worth naming, the armory, the stations and bases, the rangers' station. */
     void drawBuildingLabels(Canvas c) {
-        for (int i = 0, n = gv.world.city.buildings.size(); i < n; i++) {
-            City.Building b = gv.world.city.buildings.get(i);
+        // ((1.6) Zoomed in, just the buildings on screen: the label's 60dp margin is inside the list's own then.)
+        java.util.List<City.Building> from = gv.scale / gv.dp >= 1 ? gv.worldRenderer.inView : gv.world.city.buildings;
+        for (int i = 0, n = from.size(); i < n; i++) {
+            City.Building b = from.get(i);
             if (b.occupants.isEmpty()) continue;
             // (Zoomed out, only the ones under attack.)
             boolean attacked = b.fighting || b.barricade < 99 && gv.world.countZombiesNear(b.doorX, b.doorY, 40) > 0;
