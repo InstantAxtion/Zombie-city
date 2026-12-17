@@ -2,11 +2,22 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "1.3";
-    static final int VERSION_CODE = 1300;
+    static final String VERSION = "1.4";
+    static final int VERSION_CODE = 1400;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "1.4  -  The City Changes",
+                    "Once the outbreak starts, weeds push up through the roads and pavements. They grow fastest once the city has fallen.",
+                    "People running drop their things: suitcases, backpacks, shopping bags, shoes, teddy bears, phones.",
+                    "Survivors spray messages on the walls, and arrows that point the real way to the nearest safe zone.",
+                    "Police and soldiers spray DEAD INSIDE by the doors of buildings where the dead were found.",
+                    "With gore on, bodies drift in the rivers and the bay, turned by the banks.",
+                    "Before it starts, kids run through the spray of an open fire hydrant.",
+                    "Afterwards the crews clear the weeds and the litter, and the walls say WE SURVIVED.",
+                    "Performance: the buildings on screen are found from a grid, not by going through every building in the city several times a frame. A big help on big maps.",
+            },
             {
                     "1.3  -  Everyday Life",
                     "Before it starts: street musicians in the squares, weddings outside the churches with bells and confetti, football in the park, and market days.",

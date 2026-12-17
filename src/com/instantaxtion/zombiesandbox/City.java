@@ -188,6 +188,8 @@ final class City {
         volatile byte roofSign;
         /** ((1.3) A note pinned to the front door by the family who left. */
         volatile String note;
+        /** ((1.4) The frame it was last put in the drawing's list of buildings on screen (WorldRenderer.collectBuildings). */
+        transient int viewStamp;
         volatile int roofAlive;
         /** ((1.1) Searched and marked by the door: the dead found, plus one (0: not searched). */
         int searched;

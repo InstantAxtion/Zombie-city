@@ -268,6 +268,62 @@ final class WorldRenderer {
         }
     }
 
+    // ---- ((1.4) The buildings on screen, found from a coarse grid once a frame ----
+    // (Several passes each went through every building in the city, tens of thousands on a big map, to draw the
+    // handful on screen. Only for what's drawn on its own footprint: a tall roof in 3D leans out past it.)
+
+    private static final int BUCKET = 256;
+    private City bucketCity;
+    private int bucketCount = -1, bucketW, bucketH, viewStamp;
+    private java.util.ArrayList<City.Building>[] buckets;
+    /** The buildings whose footprint is on screen (with a margin), this frame. */
+    final java.util.ArrayList<City.Building> inView = new java.util.ArrayList<City.Building>();
+
+    @SuppressWarnings("unchecked")
+    private void collectBuildings(float vx0, float vy0, float vx1, float vy1) {
+        City city = gv.world.city;
+        java.util.List<City.Building> all = city.buildings;
+        int count = all.size();
+        if (city != bucketCity || count != bucketCount) {
+            bucketCity = city;
+            bucketCount = count;
+            bucketW = Math.max(1, (int) (city.worldW() / BUCKET) + 1);
+            bucketH = Math.max(1, (int) (city.worldH() / BUCKET) + 1);
+            buckets = new java.util.ArrayList[bucketW * bucketH];
+            for (int i = 0; i < count; i++) {
+                City.Building b = all.get(i);
+                int x0 = clampB((int) (b.x0 / BUCKET), bucketW), x1 = clampB((int) (b.x1 / BUCKET), bucketW);
+                int y0 = clampB((int) (b.y0 / BUCKET), bucketH), y1 = clampB((int) (b.y1 / BUCKET), bucketH);
+                for (int y = y0; y <= y1; y++)
+                    for (int x = x0; x <= x1; x++) {
+                        java.util.ArrayList<City.Building> l = buckets[y * bucketW + x];
+                        if (l == null) buckets[y * bucketW + x] = l = new java.util.ArrayList<City.Building>(8);
+                        l.add(b);
+                    }
+            }
+        }
+        inView.clear();
+        if (++viewStamp == 0) viewStamp = 1;
+        float m = 60;
+        int x0 = clampB((int) ((vx0 - m) / BUCKET), bucketW), x1 = clampB((int) ((vx1 + m) / BUCKET), bucketW);
+        int y0 = clampB((int) ((vy0 - m) / BUCKET), bucketH), y1 = clampB((int) ((vy1 + m) / BUCKET), bucketH);
+        for (int y = y0; y <= y1; y++)
+            for (int x = x0; x <= x1; x++) {
+                java.util.ArrayList<City.Building> l = buckets[y * bucketW + x];
+                if (l == null) continue;
+                for (int k = 0, n = l.size(); k < n; k++) {
+                    City.Building b = l.get(k);
+                    if (b.viewStamp == viewStamp) continue;
+                    b.viewStamp = viewStamp;
+                    inView.add(b);
+                }
+            }
+    }
+
+    private static int clampB(int v, int n) {
+        return v < 0 ? 0 : v >= n ? n - 1 : v;
+    }
+
     void drawWorld(Canvas c) {
         setUpView(c);
 
@@ -282,6 +338,7 @@ final class WorldRenderer {
         gv.viewB = vy1;
         gv.onScreen.clear();
         gv.world.collectInView(vx0, vy0, vx1, vy1, gv.onScreen);
+        collectBuildings(vx0, vy0, vx1, vy1);
         // ((31.3) While the simulation is still: the lists the drawing goes through copied, and the followed vehicle's way
         // traced (that uses the route search's own working space); then the simulation's next step goes off on its own
         // thread, and the city is drawn while it runs (GameView.startSim).)
@@ -401,20 +458,22 @@ final class WorldRenderer {
             drawHoldout(c, h);
         }
 
+        drawDecay(c, vx0, vy0, vx1, vy1);
         drawBarricades(c, vx0, vy0, vx1, vy1);
         drawPickups(c, vx0, vy0, vx1, vy1);
         drawMemorials(c, vx0, vy0, vx1, vy1);
         drawSocietyMarks(c, vx0, vy0, vx1, vy1);
+        drawSprays(c, vx0, vy0, vx1, vy1);
         drawBlownBridges(c, vx0, vy0, vx1, vy1);
         // Deer and foxes.
         drawAnimals(c, vx0, vy0, vx1, vy1);
-        for (int i = 0, n = gv.world.city.buildings.size(); i < n; i++) {
-            City.Building b = gv.world.city.buildings.get(i);
+        for (int i = 0, n = inView.size(); i < n; i++) {
+            City.Building b = inView.get(i);
             if (!b.doorBroken || b.collapsed || b.doorX < vx0 || b.doorX > vx1 || b.doorY < vy0 || b.doorY > vy1) continue;
             gv.buildingRenderer.drawBrokenDoor(c, b);
         }
-        for (int i = 0, n = gv.world.city.buildings.size(); i < n; i++) {
-            City.Building b = gv.world.city.buildings.get(i);
+        for (int i = 0, n = inView.size(); i < n; i++) {
+            City.Building b = inView.get(i);
             if (b.occupants.isEmpty() || b.doorX < vx0 || b.doorX > vx1 || b.doorY < vy0 || b.doorY > vy1) continue;
             // Boarded-up door.
             gv.fill.setColor(0xFF7A5634);
@@ -621,6 +680,123 @@ final class WorldRenderer {
                 gv.fill.setColor((k * 37) % 5 == 0 ? 0xFFF2E6A0 : 0xFFF4F4EE);
                 c.drawRect(px, py, px + 2.2f, py + 1.6f, gv.fill);
             }
+        }
+    }
+
+    /** ((1.4) Weeds through the roads, belongings dropped in the street, bodies in the water, an open hydrant. */
+    private void drawDecay(Canvas c, float vx0, float vy0, float vx1, float vy1) {
+        Decay d = gv.world.decay;
+        float zoom = gv.scale / gv.dp, t = gv.world.time;
+        int n = d.weedN;
+        if (n > 0 && zoom > 0.9f) {
+            gv.stroke.setStrokeWidth(0.45f);
+            gv.stroke.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            for (int i = 0; i < n; i++) {
+                float x = d.weedX[i], y = d.weedY[i];
+                if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
+                float g = Math.min(1, 0.25f + (t - d.weedBorn[i]) / 90f) * 1.9f;
+                gv.stroke.setColor((i & 1) == 0 ? 0xFF5E8C3A : 0xFF6F9A44);
+                c.drawLine(x, y, x - g * 0.5f, y - g, gv.stroke);
+                c.drawLine(x, y, x + g * 0.1f, y - g * 1.2f, gv.stroke);
+                c.drawLine(x, y, x + g * 0.6f, y - g * 0.8f, gv.stroke);
+            }
+            gv.stroke.setStrokeCap(android.graphics.Paint.Cap.BUTT);
+        }
+        int ln = d.litN;
+        if (ln > 0 && zoom > 1.3f) {
+            for (int i = 0; i < ln; i++) {
+                float x = d.litX[i], y = d.litY[i];
+                if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
+                boolean turned = Math.abs(Math.cos(d.litA[i])) < 0.7f;
+                switch (d.litK[i]) {
+                    case Decay.L_CASE: {
+                        float hw = turned ? 0.9f : 1.3f, hh = turned ? 1.3f : 0.9f;
+                        gv.fill.setColor(0xFF6D4C41);
+                        c.drawRect(x - hw, y - hh, x + hw, y + hh, gv.fill);
+                        gv.fill.setColor(0xFF3E2723);
+                        c.drawRect(x - 0.3f, y - 0.3f, x + 0.3f, y + 0.3f, gv.fill);
+                        break;
+                    }
+                    case Decay.L_PACK:
+                        gv.fill.setColor(0xFF37474F);
+                        c.drawRect(x - 0.9f, y - 1, x + 0.9f, y + 1, gv.fill);
+                        gv.fill.setColor(0xFFC62828);
+                        c.drawRect(x - 0.9f, y + 0.3f, x + 0.9f, y + 0.6f, gv.fill);
+                        break;
+                    case Decay.L_BAG:
+                        gv.fill.setColor(0xFFF2F2EE);
+                        c.drawRect(x - 0.8f, y - 1, x + 0.8f, y + 1, gv.fill);
+                        break;
+                    case Decay.L_SHOE:
+                        gv.fill.setColor(0xFF4E342E);
+                        if (turned) gv.oval.set(x - 0.35f, y - 0.75f, x + 0.35f, y + 0.75f);
+                        else gv.oval.set(x - 0.75f, y - 0.35f, x + 0.75f, y + 0.35f);
+                        c.drawOval(gv.oval, gv.fill);
+                        break;
+                    case Decay.L_BEAR:
+                        gv.fill.setColor(0xFFA1887F);
+                        c.drawCircle(x, y, 0.8f, gv.fill);
+                        c.drawCircle(x - 0.6f, y - 0.6f, 0.32f, gv.fill);
+                        c.drawCircle(x + 0.6f, y - 0.6f, 0.32f, gv.fill);
+                        break;
+                    default:
+                        gv.fill.setColor(0xFF1A1A1A);
+                        c.drawRect(x - 0.45f, y - 0.75f, x + 0.45f, y + 0.75f, gv.fill);
+                        gv.fill.setColor(0xFF4FC3F7);
+                        c.drawRect(x - 0.3f, y - 0.55f, x + 0.3f, y + 0.4f, gv.fill);
+                }
+            }
+        }
+        float[] fs = d.shownFloaters;
+        for (int i = 0; i + 3 < fs.length; i += 4) {
+            float x = fs[i], y = fs[i + 1], a = fs[i + 3];
+            if (x < vx0 - 10 || x > vx1 + 10 || y < vy0 - 10 || y > vy1 + 10) continue;
+            float r = 3 + ((t * 0.7f + i) % 1f) * 4;
+            gv.stroke.setStrokeWidth(0.3f);
+            gv.stroke.setColor(((int) (110 * a * (1 - (r - 3) / 4)) << 24) | 0xFFFFFF);
+            c.drawCircle(x, y, r, gv.stroke);
+            c.save();
+            c.rotate(fs[i + 2] * 57.2958f, x, y);
+            gv.fill.setColor(((int) (230 * a) << 24) | 0x6E7A6A);
+            gv.oval.set(x - 2.4f, y - 0.9f, x + 2.4f, y + 0.9f);
+            c.drawOval(gv.oval, gv.fill);
+            gv.fill.setColor(((int) (230 * a) << 24) | 0x8A8476);
+            c.drawCircle(x + 2.6f, y, 0.8f, gv.fill);
+            c.restore();
+        }
+        float[] h = d.hydrant;
+        if (h != null && h[0] > vx0 && h[0] < vx1 && h[1] > vy0 && h[1] < vy1) {
+            gv.fill.setColor(0xFFD32F2F);
+            c.drawCircle(h[0], h[1], 1.1f, gv.fill);
+            gv.fill.setColor(0xFFFFCDD2);
+            c.drawCircle(h[0] - 0.3f, h[1] - 0.3f, 0.35f, gv.fill);
+        }
+    }
+
+    /** ((1.4) Survivors' messages sprayed on the walls. */
+    private void drawSprays(Canvas c, float vx0, float vy0, float vx1, float vy1) {
+        Decay.Spray[] ss = gv.world.decay.shownSprays;
+        if (ss.length == 0 || gv.scale / gv.dp < 1.6f) return;
+        gv.labelPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+        gv.labelPaint.setFakeBoldText(true);
+        gv.labelPaint.setTextSize(2.4f);
+        for (Decay.Spray s : ss) {
+            if (s.x < vx0 - 30 || s.x > vx1 + 30 || s.y < vy0 - 30 || s.y > vy1 + 30) continue;
+            c.save();
+            c.rotate(s.wall, s.x, s.y);
+            gv.labelPaint.setColor((s.color & 0x00FFFFFF) | 0xDD000000);
+            c.drawText(Decay.words(s), s.x, s.y + 0.8f, gv.labelPaint);
+            if (s.words == Decay.SPRAY_ZONE) {
+                // The arrow, pointing the real way to the zone.
+                float a = s.arrow - s.wall / 57.2958f, ax = s.x + 9, ay = s.y;
+                float ex = ax + (float) Math.cos(a) * 4, ey = ay + (float) Math.sin(a) * 4;
+                gv.stroke.setColor(gv.labelPaint.getColor());
+                gv.stroke.setStrokeWidth(0.5f);
+                c.drawLine(ax - (float) Math.cos(a) * 2, ay - (float) Math.sin(a) * 2, ex, ey, gv.stroke);
+                c.drawLine(ex, ey, ex - (float) Math.cos(a - 0.6f) * 1.6f, ey - (float) Math.sin(a - 0.6f) * 1.6f, gv.stroke);
+                c.drawLine(ex, ey, ex - (float) Math.cos(a + 0.6f) * 1.6f, ey - (float) Math.sin(a + 0.6f) * 1.6f, gv.stroke);
+            }
+            c.restore();
         }
     }
 
@@ -1022,8 +1198,8 @@ final class WorldRenderer {
         }
         if (gv.world.aftermath == World.AFTER_RECOVERY) {
             // ((14.2) A fallen building being rebuilt: the site fenced off, scaffolding going up.)
-            for (int i = 0, n = gv.world.city.buildings.size(); i < n; i++) {
-                City.Building b = gv.world.city.buildings.get(i);
+            for (int i = 0, n = inView.size(); i < n; i++) {
+                City.Building b = inView.get(i);
                 if (b.rebuildT <= 0 || b.x1 < vx0 || b.x0 > vx1 || b.y1 < vy0 || b.y0 > vy1) continue;
                 float done = 1 - b.rebuildT / World.REBUILD_TIME;
                 gv.stroke.setStrokeWidth(1.6f);

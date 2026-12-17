@@ -59,6 +59,7 @@ final class World {
     final Society society = new Society(this);
     final Defenders defenders = new Defenders(this);
     final Neighbours neighbours = new Neighbours(this);
+    final Decay decay = new Decay(this);
 
     /** ((11.5) The length of (x, y): Math.hypot is careful about overflow we never get near, and many times slower.) */
     static double hypot(double x, double y) {
@@ -1163,6 +1164,7 @@ final class World {
         society.update(dt);
         defenders.update(dt);
         neighbours.update(dt);
+        decay.update(dt);
         lifeTimer -= dt;
         if (lifeTimer <= 0) {
             lifeTimer = 1;

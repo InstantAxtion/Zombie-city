@@ -128,8 +128,9 @@ final class BuildingRenderer {
     void drawInsides(Canvas c, float vx0, float vy0, float vx1, float vy1) {
         float zoomSee = Math.max(0, Math.min(1, (gv.scale / gv.dp - 2.2f) / 1.3f));
         if (zoomSee <= 0) return;
-        for (int i = 0, n = gv.world.city.buildings.size(); i < n; i++) {
-            City.Building b = gv.world.city.buildings.get(i);
+        java.util.ArrayList<City.Building> on = gv.worldRenderer.inView;
+        for (int i = 0, n = on.size(); i < n; i++) {
+            City.Building b = on.get(i);
             if (b.collapsed || b.x1 < vx0 || b.x0 > vx1 || b.y1 < vy0 || b.y0 > vy1) continue;
             drawInterior(c, b, 1);
         }
@@ -202,8 +203,9 @@ final class BuildingRenderer {
         drawTrees(c, vx0, vy0, vx1, vy1, cx, cy, see, ts, rowBottom, firstTree);
         if (!in3d) {
             // Bird's-eye: the flat roofs are already in the ground bitmap.
-            for (int i = 0, count = gv.world.city.buildings.size(); i < count; i++) {
-                City.Building b = gv.world.city.buildings.get(i);
+            java.util.ArrayList<City.Building> on = gv.worldRenderer.inView;
+            for (int i = 0, count = on.size(); i < count; i++) {
+                City.Building b = on.get(i);
                 if (b.collapsed || b.x1 < vx0 || b.x0 > vx1 || b.y1 < vy0 || b.y0 > vy1) continue;
                 drawDamage(c, b, b.x0, b.y0, b.x1, b.y1, 1);
                 if (b.flash > 0) drawGunGlow(c, b, b.x0, b.y0, b.x1, b.y1);
