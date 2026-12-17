@@ -32,10 +32,10 @@ final class MapLabels {
     boolean claim(RectF r) {
         if (uiCovers(r)) return false;
         for (int i = 0; i < gv.placedCount; i++) if (overlaps(r, gv.placed[i])) return false;
-        if (gv.placedCount < gv.placed.length) {
-            if (gv.placed[gv.placedCount] == null) gv.placed[gv.placedCount] = new RectF();
-            gv.placed[gv.placedCount++].set(r);
-        }
+        // ((2.0) With no room left to note it, it isn't drawn: it was drawn unchecked, over whatever was there.)
+        if (gv.placedCount >= gv.placed.length) return false;
+        if (gv.placed[gv.placedCount] == null) gv.placed[gv.placedCount] = new RectF();
+        gv.placed[gv.placedCount++].set(r);
         return true;
     }
 
@@ -278,25 +278,76 @@ final class MapLabels {
         }
     }
 
+    private Dispatch.Incident[] callSeen = new Dispatch.Incident[64];
+    private int[] callGroup = new int[64];
+    private static final java.util.Comparator<Dispatch.Incident> BIGGEST_CALL = new java.util.Comparator<Dispatch.Incident>() {
+        @Override
+        public int compare(Dispatch.Incident a, Dispatch.Incident b) {
+            return Integer.compare(b.zombiesNear, a.zombiesNear);
+        }
+    };
+
     /** ((27.3) From drawMapLabels.) The calls: how many of the dead, who's there and who's coming. */
     void drawCallLabels(Canvas c) {
-        for (int i = 0, n = gv.world.dispatch.incidents.size(); i < n; i++) {
-            Dispatch.Incident inc = gv.world.dispatch.incidents.get(i);
-            if (gv.scale / gv.dp < 0.6f && inc.zombiesNear < 6) continue;
+        // ((2.0) Calls close together on screen share one tag - how many calls, the dead at them all, everyone on the way -
+        // at the biggest of them: in a big outbreak there were dozens of tags, side by side over the whole screen, and
+        // none of them could be read.)
+        java.util.ArrayList<Dispatch.Incident> all = gv.world.dispatch.incidents;
+        int n0 = all.size();
+        if (callSeen.length < n0) {
+            callSeen = new Dispatch.Incident[n0 * 2];
+            callGroup = new int[n0 * 2];
+        }
+        int m = 0;
+        for (int i = 0; i < n0; i++) {
+            Dispatch.Incident inc = all.get(i);
+            if (inc.resolved) continue;
             float sx = gv.screenX(inc.x), sy = gv.screenY(inc.y) - 14 * gv.dp;
             if (sx < -40 * gv.dp || sx > gv.getWidth() + 40 * gv.dp || sy < 0 || sy > gv.barTop) continue;
-            int coming = inc.cops + inc.soldiers + gv.world.fleet.inbound(inc);
-            boolean backup = inc.backupNeed > 0;
-            String label = (backup ? "BACKUP " : "911 ") + inc.zombiesNear;
+            callSeen[m++] = inc;
+        }
+        // Biggest first: each of the rest goes in with the first one near enough to it.
+        java.util.Arrays.sort(callSeen, 0, m, BIGGEST_CALL);
+        float near = (gv.scale / gv.dp < 0.6f ? 150 : 95) * gv.dp;
+        for (int i = 0; i < m; i++) {
+            callGroup[i] = i;
+            float sx = gv.screenX(callSeen[i].x), sy = gv.screenY(callSeen[i].y);
+            for (int k = 0; k < i; k++) {
+                if (callGroup[k] != k) continue;
+                float dx = gv.screenX(callSeen[k].x) - sx, dy = gv.screenY(callSeen[k].y) - sy;
+                if (dx * dx + dy * dy < near * near) {
+                    callGroup[i] = k;
+                    break;
+                }
+            }
+        }
+        for (int i = 0; i < m; i++) {
+            if (callGroup[i] != i) continue;
+            Dispatch.Incident inc = callSeen[i];
+            int calls = 0, dead = 0, police = 0, army = 0;
+            boolean backup = false;
+            for (int k = i; k < m; k++) {
+                if (callGroup[k] != i) continue;
+                Dispatch.Incident o = callSeen[k];
+                calls++;
+                dead += o.zombiesNear;
+                police += o.cops + gv.world.fleet.inbound(o);
+                army += o.soldiers;
+                backup |= o.backupNeed > 0;
+            }
+            if (gv.scale / gv.dp < 0.6f && dead < 6) continue;
+            float sx = gv.screenX(inc.x), sy = gv.screenY(inc.y) - 14 * gv.dp;
+            int coming = police + army;
+            String label = (backup ? "BACKUP " : "911 ") + (calls > 1 ? "\u00d7" + calls + " \u00b7 " : "") + dead;
             // (10.24) Who's coming, spelled out: police, the army, or both.
-            String units = coming <= 0 ? null : inc.soldiers > 0 && inc.cops + gv.world.fleet.inbound(inc) > 0
-                    ? "POLICE " + (inc.cops + gv.world.fleet.inbound(inc)) + " + ARMY " + inc.soldiers
-                    : inc.soldiers > 0 ? "ARMY " + inc.soldiers : "POLICE " + coming;
+            String units = coming <= 0 ? null : army > 0 && police > 0 ? "POLICE " + police + " + ARMY " + army
+                    : army > 0 ? "ARMY " + army : "POLICE " + coming;
             float tw = gv.text.measureText(label), uw = units == null ? 0 : Math.max(12 * gv.dp, gv.text.measureText(units) + 7 * gv.dp);
             float w = tw + 10 * gv.dp + (units == null ? 0 : uw + 3 * gv.dp);
             gv.oval.set(sx - w / 2, sy - 10 * gv.dp, sx + w / 2, sy + 3.5f * gv.dp);
             if (!claim(gv.oval)) continue;
             gv.fill.setColor(backup ? 0xE02A58C0 : units == null ? 0xE0C0281E : 0xD08A1E16);
+            boolean armyOnly = army > 0 && police == 0;
             c.drawRoundRect(gv.oval, 6 * gv.dp, 6 * gv.dp, gv.fill);
             gv.text.setColor(0xFFFFFFFF);
             gv.text.setTextAlign(Paint.Align.LEFT);
@@ -305,7 +356,7 @@ final class MapLabels {
                 float ux = gv.oval.right - 2 * gv.dp - uw;
                 RectF u = gv.oval2;
                 u.set(ux, gv.oval.top + 2 * gv.dp, gv.oval.right - 2 * gv.dp, gv.oval.bottom - 2 * gv.dp);
-                gv.fill.setColor(inc.soldiers > 0 && inc.cops == 0 ? 0xFF4A7A2A : 0xFF2E6AD0);
+                gv.fill.setColor(armyOnly ? 0xFF4A7A2A : 0xFF2E6AD0);
                 c.drawRoundRect(u, 5 * gv.dp, 5 * gv.dp, gv.fill);
                 gv.text.setTextAlign(Paint.Align.CENTER);
                 c.drawText(units, u.centerX(), sy, gv.text);

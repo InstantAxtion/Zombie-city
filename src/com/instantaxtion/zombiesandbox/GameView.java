@@ -2114,7 +2114,7 @@ final class GameView extends View implements Menu.Host {
     final java.util.HashMap<String, String> spacedIslands = new java.util.HashMap<String, String>();
 
     /** Map labels already placed this frame: a label that would land on one of them (or on the panels) is skipped. */
-    final RectF[] placed = new RectF[80];
+    final RectF[] placed = new RectF[400];
     int placedCount;
 
     /** ((16.3) The place the camera is over, named for a moment as it moves into it, close in. */

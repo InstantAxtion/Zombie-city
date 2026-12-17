@@ -1449,14 +1449,25 @@ final class WorldRenderer {
         }
 
         if (detailed) {
-            for (int i = 0, n = gv.onScreen.size(); i < n; i++) {
+            // ((2.0) A few at a time, and not two side by side: in a crowd in a panic the street was covered in them.)
+            int shown = 0;
+            for (int i = 0, n = gv.onScreen.size(); i < n && shown < BUBBLES; i++) {
                 Entity e = gv.onScreen.get(i);
                 if (e.phoneTimer <= 0 && e.talkTimer <= 0) continue;
                 if (e.x < vx0 || e.x > vx1 || e.y < vy0 || e.y > vy1) continue;
+                boolean crowded = false;
+                for (int k = 0; k < shown && !crowded; k++)
+                    crowded = Math.abs(bubbleX[k] - e.x) < 40 && Math.abs(bubbleY[k] - e.y) < 30;
+                if (crowded) continue;
+                bubbleX[shown] = e.x;
+                bubbleY[shown++] = e.y;
                 gv.entityRenderer.drawSpeechIcon(c, e);
             }
         }
     }
+
+    private static final int BUBBLES = 10;
+    private final float[] bubbleX = new float[BUBBLES], bubbleY = new float[BUBBLES];
 
     /** ((28.5) Which side's dot a vehicle carries zoomed out: 1 the police's, 2 the army's, -1 none. */
     private final android.graphics.RectF tmp = new android.graphics.RectF();

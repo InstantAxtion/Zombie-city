@@ -1147,11 +1147,12 @@ final class Hud {
         int cut = s.length();
         while (true) {
             int sp = s.lastIndexOf(' ', cut - 1);
-            if (sp <= 0) return java.util.Collections.singletonList(s);
+            if (sp <= 0) return java.util.Collections.singletonList(fitText(s, width));
             cut = sp;
             if (gv.text.measureText(s.substring(0, cut)) <= width) break;
         }
-        return java.util.Arrays.asList(s.substring(0, cut), s.substring(cut + 1).trim());
+        // ((2.0) The second line cut to the width too: a long message ran on past the edge of the screen.)
+        return java.util.Arrays.asList(s.substring(0, cut), fitText(s.substring(cut + 1).trim(), width));
     }
 
     /** ((12.0) s at the text size set now, or a little smaller (down to 80%) if that's what it takes, then cut to fit.) */
@@ -1306,7 +1307,11 @@ final class Hud {
             String phase = foldPhase;
             String line = foldLine;
             // (Short of the buttons along the top in landscape.)
-            float room = (gv.portrait ? gv.getWidth() - gv.insetR - 10 * gv.dp : gv.topRects[0].left - 8 * gv.dp) - gv.statsRect.left - 24 * gv.dp;
+            // ((2.0) And short of the map in the corner, when it's up there: the line ran on under it, cut off mid-word.)
+            float right = gv.portrait ? gv.getWidth() - gv.insetR - 10 * gv.dp : gv.topRects[0].left - 8 * gv.dp;
+            if (!gv.miniRect.isEmpty() && gv.miniRect.top < gv.statsRect.top + 28 * gv.dp && gv.miniRect.left > gv.statsRect.left)
+                right = Math.min(right, gv.miniRect.left - 8 * gv.dp);
+            float room = right - gv.statsRect.left - 24 * gv.dp;
             String clock = "   " + World.clock(secs0);
             if (gv.text.measureText(line) > room) line = line.substring(0, line.length() - clock.length());
             if (gv.text.measureText(line) > room && !phase.isEmpty()) line = line.substring(0, line.length() - phase.length());
