@@ -894,6 +894,11 @@ final class GameView extends View implements Menu.Host {
         }
         hasGame = false;
         chunks.clear();
+        // ((1.9) And the close-ups still waiting to be painted of it, and the renderer's grid of its buildings.)
+        worldRenderer.forgetCity();
+        dl.forget();
+        chunkJobs.clear();
+        chunkPending.clear();
         // (And what was kept from it: the minimap's picture and the map-picture renderer's hold on it.)
         miniWorld = null;
         miniMap = null;

@@ -37,6 +37,36 @@ final class DrawLists {
     private World takenFrom;
     private int takenAt;
 
+    /** ((1.9) Lets go of the world it copied from, and all of it, when a new game starts loading. */
+    void forget() {
+        takenFrom = null;
+        entities.clear();
+        overwatch.clear();
+        vehicles.clear();
+        birds.clear();
+        pickups.clear();
+        infection.clear();
+        holdouts.clear();
+        grenades.clear();
+        explosions.clear();
+        drones.clear();
+        corpses.clear();
+        bases.clear();
+        animals.clear();
+        policeDrones.clear();
+        noiseRings.clear();
+        medkits.clear();
+        crashes.clear();
+        boats.clear();
+        barriers.clear();
+        mines.clear();
+        flares.clear();
+        callouts.clear();
+        zones.clear();
+        incidents.clear();
+        convoys.clear();
+    }
+
     void take(World w) {
         // ((1.0) Only when a step has run since the last copy: on a 120 Hz screen four frames in five drew between the
         // same two steps and copied twenty-five lists (tens of thousands of people) for nothing. Something the player

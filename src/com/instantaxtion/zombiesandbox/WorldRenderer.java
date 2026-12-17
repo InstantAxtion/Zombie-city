@@ -236,28 +236,13 @@ final class WorldRenderer {
             gv.chunkWorker = new Thread(new Runnable() {
                 public void run() {
                     while (true) {
-                        Object[] job;
                         try {
-                            job = gv.chunkJobs.takeFirst();
+                            // ((1.9) The job done in a method of its own: the last one's city stayed on this thread's
+                            // stack while it waited for the next, and the whole menu city with it once a game began.)
+                            closeUp(gv.chunkJobs.takeFirst());
                         } catch (InterruptedException e) {
                             return;
                         }
-                        City jc = (City) job[0];
-                        long key = (Long) job[1];
-                        // (Skipped if the view has moved on, or the map has changed since.)
-                        if (jc != gv.chunkCity || (Integer) job[5] != gv.chunkVersion || !gv.chunksOnScreen.contains(key)) {
-                            // (An out-of-date one isn't kept for later either.)
-                            if (jc == gv.chunkCity && (Integer) job[5] == gv.chunkVersion) gv.chunks.remove(key);
-                            gv.chunkPending.remove(key);
-                            continue;
-                        }
-                        try {
-                            android.graphics.Bitmap b = jc.renderRegion((Float) job[2], (Float) job[3], CHUNK, (Float) job[4]);
-                            if (jc == gv.chunkCity && (Integer) job[5] == gv.chunkVersion) gv.chunks.put(key, b);
-                        } catch (Throwable t) {
-                            // (Out of memory or similar: the soft picture will do.)
-                        }
-                        gv.chunkPending.remove(key);
                     }
                 }
             }, "map close-ups");
@@ -266,6 +251,26 @@ final class WorldRenderer {
             gv.chunkWorker.setPriority(Thread.NORM_PRIORITY - 1);
             gv.chunkWorker.start();
         }
+    }
+
+    /** One close-up of the map painted, on the close-ups thread (see above). */
+    private void closeUp(Object[] job) {
+        City jc = (City) job[0];
+        long key = (Long) job[1];
+        // (Skipped if the view has moved on, or the map has changed since.)
+        if (jc != gv.chunkCity || (Integer) job[5] != gv.chunkVersion || !gv.chunksOnScreen.contains(key)) {
+            // (An out-of-date one isn't kept for later either.)
+            if (jc == gv.chunkCity && (Integer) job[5] == gv.chunkVersion) gv.chunks.remove(key);
+            gv.chunkPending.remove(key);
+            return;
+        }
+        try {
+            android.graphics.Bitmap b = jc.renderRegion((Float) job[2], (Float) job[3], CHUNK, (Float) job[4]);
+            if (jc == gv.chunkCity && (Integer) job[5] == gv.chunkVersion) gv.chunks.put(key, b);
+        } catch (Throwable t) {
+            // (Out of memory or similar: the soft picture will do.)
+        }
+        gv.chunkPending.remove(key);
     }
 
     // ---- ((1.4) The buildings on screen, found from a coarse grid once a frame ----
@@ -318,6 +323,14 @@ final class WorldRenderer {
                     inView.add(b);
                 }
             }
+    }
+
+    /** ((1.9) Lets go of the city it was drawing (its buildings found by grid), when a new one starts loading. */
+    void forgetCity() {
+        bucketCity = null;
+        buckets = null;
+        bucketCount = -1;
+        inView.clear();
     }
 
     private static int clampB(int v, int n) {

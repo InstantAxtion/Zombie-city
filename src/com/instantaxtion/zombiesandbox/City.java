@@ -506,6 +506,9 @@ final class City {
         roadGen.tidyRoads();
         roadGen.mendLanePinches();
         roadGen.tidyBends();
+        // ((1.9) And once more at the very end: on Bridge City a paved district was left cut off from the rest by a
+        // strip of verge the later passes put back.)
+        roadGen.joinRoads();
         for (int[] e : cfg.edits) applyEdit(e[0], e[1], e[2], false);
         gen.computeSolid();
         for (int i = generated; i < buildingLots.size(); i++) gen.createBuilding(buildingLots.get(i));

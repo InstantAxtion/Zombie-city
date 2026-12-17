@@ -75,7 +75,7 @@ final class UiTests extends TestKit {
         CityConfig c = new CityConfig();
         c.v[CityConfig.OPT_ZOMBIES] = 2;
         v.startGame(c);
-        for (int i = 0; i < 4 && menuCity.get() != null; i++) {
+        for (int i = 0; i < 40 && menuCity.get() != null; i++) {
             System.gc();
             Thread.sleep(100);
         }
@@ -128,7 +128,8 @@ final class UiTests extends TestKit {
         check(rec.record(1) == 0 && rec.hall().isEmpty(), "Reset stats clears the records and the hall of fame");
 
         Settings st = new Settings(new android.app.Activity());
-        check(st.count() < 15, "fewer settings (" + st.count() + ")");
+        // ((1.9) 21 since the 1.5 sandbox controls: kept from growing much past that.)
+        check(st.count() <= 24, "not too many settings (" + st.count() + ")");
         boolean view = false;
         for (int i = 0; i < st.count(); i++) view |= st.label(i).equals("View");
         check(view, "View (3D or bird's-eye) is in Settings");

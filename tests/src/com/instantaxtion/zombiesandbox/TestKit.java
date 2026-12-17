@@ -202,8 +202,10 @@ abstract class TestKit {
             comp[i] = id;
             while (hd < tl) {
                 int cc = q[hd++], x = cc % w, y = cc / w;
-                for (int k = 0; k < 4; k++) {
-                    int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                // ((1.9) Over a bridge counts as joined, as it does for the game (CityRoads.joinRoads).)
+                int link = city.bridgeTo(cc);
+                for (int k = 0; k < (link >= 0 ? 5 : 4); k++) {
+                    int nx = k == 4 ? link % w : x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = k == 4 ? link / w : y + (k == 2 ? 1 : k == 3 ? -1 : 0);
                     if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
                     int j = ny * w + nx;
                     // ((31.4) And pavement and plazas, which vehicles drive over too (City.driveCost).)

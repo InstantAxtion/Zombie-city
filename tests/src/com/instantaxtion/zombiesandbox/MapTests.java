@@ -39,7 +39,8 @@ final class MapTests extends TestKit {
             last = c.tiles();
         }
         CityConfig old = new CityConfig();
-        check(old.applyCode("12-44") && old.v[CityConfig.OPT_SIZE] == CityConfig.MEDIUM, "old codes keep their size name");
+        // ((1.9) The old sizes are retired (31.5): a code for one is turned away, not built at some other size.)
+        check(!old.applyCode("12-44"), "codes for retired sizes are turned away");
     }
 
 
