@@ -2137,7 +2137,7 @@ final class ForcesTests extends TestKit {
             down = Math.max(down, n);
         }
         StringBuilder sf = new StringBuilder();
-        for (Entity e : team) sf.append(" [dead " + e.dead + " removed " + e.removed + " role " + e.role + " hp " + e.maxHp + " " + Dispatch.name(e) + " rig " + (e.rig != null) + " d " + (int) World.hypot(e.x - q[0], e.y - q[1]) + "]");
+        for (Entity e : team) sf.append(" [dead " + e.dead + " removed " + e.removed + " role " + e.role + " hp " + e.maxHp + " " + Dispatch.name(e) + " rig " + (e.rig != null ? e.rig.type + "/" + e.rig.kind + "/" + e.rig.state + "/pk" + e.rig.pickup : "-") + " d " + (int) World.hypot(e.x - q[0], e.y - q[1]) + "]");
         check(down >= 3, "roped down on the spot (" + down + ")" + sf);
         // A Humvee's mounted gun.
         int shots = w.fleet.shotsFrom;
@@ -2336,6 +2336,12 @@ final class ForcesTests extends TestKit {
         check(lm != null && lm.settlement && lm.tx0 == m.tx0 && lm.tx1 == m.tx1, "kept in a save");
     }
 
+    static String membersOf(World w, SurvivorBases.Base s) {
+        StringBuilder b = new StringBuilder();
+        for (Entity e : w.entities) if (e.base == s) b.append(e.dead ? "X" : "").append(e.type).append(e.militia ? "m" : "c").append((int) e.hp).append("of").append((int) e.maxHp).append('/').append(e.ammo + e.reserve).append(e.infected ? "i" : "").append(' ');
+        return b.toString();
+    }
+
     static void raidsAndConvoys() throws Exception {
         CityConfig c = cfg(CityConfig.SMALL, 275);
         World w = new World(c);
@@ -2365,7 +2371,8 @@ final class ForcesTests extends TestKit {
                 w.baseLife.joinBase(e, s, true);
             }
         }
-        a.stash = 100;
+        // (Not enough to fit out a pickup, which would take two of its guards: see BaseLife.basePickup.)
+        a.stash = 70;
         b.raidCd = 9999;
         // A few of the dead a block or two out from the survivors' base, away from the raiders'.
         float dx = a.cx() - b.cx(), dy = a.cy() - b.cy(), l = (float) Math.hypot(dx, dy);
@@ -2374,10 +2381,11 @@ final class ForcesTests extends TestKit {
         w.recount();
         w.outbreak = true;
         for (int f = 0; f < 30 * 150 && a.territory == 0; f++) {
+            a.stash = Math.min(a.stash, 70);
             w.update(1 / 30f);
             w.evCount = 0;
         }
-        check(a.raids >= 1 && a.territory >= 1, "the survivors went out and cleared a block (raids " + a.raids + ", ground " + a.territory + ")");
+        check(a.raids >= 1 && a.territory >= 1, "the survivors went out and cleared a block (raids " + a.raids + ", ground " + a.territory + ", quiet " + a.quietFor + ", inside " + a.inside + ", cd " + a.raidCd + ", fallen " + a.fallen + ", in list " + w.bases.contains(a) + ", zombies " + w.zombieCount() + ", members " + membersOf(w, a) + ")");
         check(w.zombieCount() < 4, "the dead out there were cleared (" + w.zombieCount() + " left)");
         for (int f = 0; f < 30 * 120 && w.baseRaids.raidOf(a) != null; f++) {
             w.update(1 / 30f);
@@ -2388,7 +2396,14 @@ final class ForcesTests extends TestKit {
         a.raidCd = 9999;
         b.raidCd = 0;
         int bStash = (int) b.stash;
-        check(w.convoys.supply(null, a, null, 120) != null, "a supply convoy sent");
+        // (Or the one already on its way there: a base low on rounds gets one of its own accord.)
+        boolean sent = w.convoys.supply(null, a, null, 120) != null;
+        StringBuilder cols = new StringBuilder();
+        for (Convoys.Column col : w.convoys.columns) {
+            cols.append(" [state " + col.state + (col.base == a ? " to a" : col.base == b ? " to b" : "") + "]");
+            if (col.base == a && col.state != Convoys.DONE) sent = true;
+        }
+        check(sent, "a supply convoy sent (" + w.convoys.columns.size() + " columns:" + cols + ")");
         for (int f = 0; f < 30 * 400 && b.robbed == 0; f++) {
             w.update(1 / 30f);
             w.evCount = 0;

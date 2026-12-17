@@ -70,7 +70,9 @@ final class BaseRaids {
         for (int i = 0; i < w.bases.size(); i++) {
             SurvivorBases.Base s = w.bases.get(i);
             s.raidCd -= 1;
-            if (s.raidCd > 0 || raidOf(s) != null || !s.walled || s.quietFor < 8 || s.inside > 0) continue;
+            if (raidOf(s) != null || !s.walled || s.quietFor < 8 || s.inside > 0) continue;
+            // ((1.9) Raiders' lookouts: a supply truck going by doesn't wait for their next outing.)
+            if (s.raidCd > 0 && !(s.raiders && prey(s) != null)) continue;
             s.raidCd = 20;
             send(s);
         }
@@ -213,7 +215,7 @@ final class BaseRaids {
     }
 
     /** A spot just outside a base's first gate. */
-    private float[] gateOutside(SurvivorBases.Base t) {
+    float[] gateOutside(SurvivorBases.Base t) {
         int g = t.gates.length > 0 ? t.gates[0] : -1;
         float gx = g >= 0 ? (g % w.city.w + 0.5f) * City.T : t.b.doorX, gy = g >= 0 ? (g / w.city.w + 0.5f) * City.T : t.b.doorY;
         float dx = gx - t.cx(), dy = gy - t.cy(), l = (float) Math.sqrt(dx * dx + dy * dy) + 0.001f;
@@ -282,8 +284,11 @@ final class BaseRaids {
             }
             float vd = (float) World.hypot(v.x - cx, v.y - cy);
             if (c != null && vd > 200) {
-                // Ahead of a moving convoy: across the road it's taking, halfway between it and where it's going.
-                float[] p = w.city.findWalkable((v.x + c.tx) / 2, (v.y + c.ty) / 2);
+                // Ahead of a moving convoy: across the road it's taking. ((1.9) Where it passes nearest their base, not
+                // halfway along: on foot, halfway was always behind a truck by the time they got there.)
+                float sx = c.tx - v.x, sy = c.ty - v.y, sl = sx * sx + sy * sy;
+                float u = sl > 0 ? Math.max(0.15f, Math.min(0.85f, ((s.cx() - v.x) * sx + (s.cy() - v.y) * sy) / sl)) : 0.5f;
+                float[] p = w.city.findWalkable(v.x + sx * u, v.y + sy * u);
                 r.tx = p != null ? p[0] : v.x;
                 r.ty = p != null ? p[1] : v.y;
             } else {

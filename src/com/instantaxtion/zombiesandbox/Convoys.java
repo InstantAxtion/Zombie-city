@@ -85,13 +85,21 @@ final class Convoys {
      * in, and the convoy never set off.
      */
     private float[] roadNear(float x, float y) {
+        return roadNear(x, y, null);
+    }
+
+    /** ((1.9) As above, but not a bit of road inside base b's own walls, which there's no way in to. */
+    private float[] roadNear(float x, float y, SurvivorBases.Base b) {
         City ci = w.city;
         int tx = (int) (x / City.T), ty = (int) (y / City.T);
         for (int r = 0; r <= 8; r++)
             for (int j = ty - r; j <= ty + r; j++)
                 for (int i = tx - r; i <= tx + r; i++) {
                     if (Math.max(Math.abs(i - tx), Math.abs(j - ty)) != r || i < 0 || j < 0 || i >= ci.w || j >= ci.h) continue;
-                    if (ci.tiles[j * ci.w + i] == City.ROAD) return new float[]{(i + 0.5f) * City.T, (j + 0.5f) * City.T};
+                    if (ci.tiles[j * ci.w + i] != City.ROAD) continue;
+                    float px = (i + 0.5f) * City.T, py = (j + 0.5f) * City.T;
+                    if (b != null && b.walled && b.contains(px, py, 0)) continue;
+                    return new float[]{px, py};
                 }
         return ci.nearestDrivable(x, y);
     }
@@ -123,9 +131,10 @@ final class Convoys {
         c.zone = z;
         c.base = b;
         c.station = st;
-        float[] t = z != null ? new float[]{z.x, z.y} : b != null ? new float[]{b.b.doorX, b.b.doorY}
+        // ((1.9) A walled base's from just outside its gate: from its door, the nearest road could be inside the walls.)
+        float[] t = z != null ? new float[]{z.x, z.y} : b != null ? (b.walled ? w.baseRaids.gateOutside(b) : new float[]{b.b.doorX, b.b.doorY})
                 : new float[]{st.gateX > 0 ? st.gateX : st.x, st.gateY > 0 ? st.gateY : st.y};
-        float[] road = roadNear(t[0], t[1]);
+        float[] road = roadNear(t[0], t[1], b);
         if (road == null) return null;
         c.tx = road[0];
         c.ty = road[1];
