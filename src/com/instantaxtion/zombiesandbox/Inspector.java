@@ -192,6 +192,9 @@ final class Inspector {
         // ((12.0) And where an everyday car is going.)
         String to = v.field != null && (v.tx > 0 || v.ty > 0) ? gv.world.city.placeName(v.tx, v.ty) : null;
         lines.add(st != null ? st : v.parked ? "Parked" : (Math.abs(v.speed) < 3 ? "Waiting" : "Driving") + (to != null ? ", on the way to " + to : ""));
+        // ((1.8) Undead)
+        if (v.deadInside == Undead.CAR_TRAPPED) lines.add("One of the dead is shut inside. It turned at the wheel.");
+        else if (v.deadInside == Undead.CAR_PUT_DOWN) lines.add("The one shut inside was put down through the window");
         // (Against the size of a car: about 0.15 m a unit at the pace things move here.)
         int kmh = Math.round(Math.abs(v.speed) * 0.55f);
         int aboard = v.crew.size() + v.riders.size() + v.passengers + (v.kind == Fleet.K_POLICE_BOAT ? 2 : 0);

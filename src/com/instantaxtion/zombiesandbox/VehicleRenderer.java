@@ -493,7 +493,12 @@ final class VehicleRenderer {
 
     /** ((27.3) From drawVehicleKind.) An everyday car: its model's body, roof and glass. */
     void drawCarDetails(Canvas c, Fleet.Vehicle v, float hl, float hw, int body, boolean shell) {
+        // ((1.8) Undead) A car with one of the dead shut in it rocks when the living pass.
+        float rock = v.deadInside == Undead.CAR_TRAPPED && v.rockT > 0 ? (float) Math.sin(gv.world.time * 36) * 0.45f : 0;
+        if (rock != 0) c.translate(0, rock);
         drawCarBody(c, v, body, hl, hw);
+        if (v.deadInside != 0) drawDeadInside(c, v, hl, hw);
+        if (rock != 0) c.translate(0, -rock);
         gv.fill.setColor(0x1EFFFFFF);
         c.drawRect(-hl * 0.5f, -hw * 0.8f, hl * 0.6f, -hw * 0.42f, gv.fill);
         if (!v.parked && !shell) {
@@ -506,6 +511,40 @@ final class VehicleRenderer {
             gv.fill.setColor(0xFF4A2E1A);
             for (int k = 0; k < Math.min(3, v.riders.size()); k++)
                 c.drawCircle(-1.8f + (k == 2 ? -2.5f : 0), k % 2 == 0 ? -1.6f : 1.6f, 1.1f, gv.fill);
+        }
+    }
+
+    /** ((1.8) Undead) Who's in the driver's seat: one of the dead, pawing at the glass, or slumped over the wheel. */
+    void drawDeadInside(Canvas c, Fleet.Vehicle v, float hl, float hw) {
+        float sx = hl * 0.05f, sy = -hw * 0.4f;
+        if (v.deadInside == Undead.CAR_TRAPPED) {
+            float bob = (float) Math.sin(gv.world.time * 2.3f + v.x) * 0.3f;
+            gv.fill.setColor(0xFF3E5A2A);
+            c.drawCircle(sx + bob, sy, 1.35f, gv.fill);
+            gv.fill.setColor(0xFF7C9A5E);
+            c.drawCircle(sx + bob + 0.3f, sy, 0.85f, gv.fill);
+            // Smears on the windscreen, and hands on it while the car's rocking.
+            gv.fill.setColor(0x66701010);
+            c.drawCircle(hl * 0.42f, sy + 0.6f, 0.9f, gv.fill);
+            c.drawCircle(hl * 0.38f, -sy * 0.3f, 0.6f, gv.fill);
+            if (v.rockT > 0) {
+                gv.fill.setColor(0xFF7C9A5E);
+                c.drawCircle(hl * 0.45f, sy - 0.9f, 0.6f, gv.fill);
+                c.drawCircle(hl * 0.45f, sy + 1.6f, 0.6f, gv.fill);
+            }
+        } else {
+            gv.fill.setColor(0xFF3E5A2A);
+            c.drawCircle(sx + 1.1f, sy + 0.2f, 1.2f, gv.fill);
+            if (gv.world.gore) {
+                gv.fill.setColor(0xAA7A0C0C);
+                c.drawCircle(hl * 0.42f, sy, 1.4f, gv.fill);
+                c.drawCircle(hl * 0.36f, sy + 1.3f, 0.7f, gv.fill);
+            }
+            // The window it was put down through.
+            gv.stroke.setStrokeWidth(0.25f);
+            gv.stroke.setColor(0xCCFFFFFF);
+            c.drawLine(sx - 1, -hw + 0.4f, sx + 1.2f, -hw + 1.4f, gv.stroke);
+            c.drawLine(sx + 1.2f, -hw + 0.4f, sx - 0.2f, -hw + 1.5f, gv.stroke);
         }
     }
 

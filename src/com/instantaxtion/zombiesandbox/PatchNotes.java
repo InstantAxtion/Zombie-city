@@ -2,11 +2,19 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "1.7";
-    static final int VERSION_CODE = 1700;
+    static final String VERSION = "1.8";
+    static final int VERSION_CODE = 1800;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "1.8  -  The Dead",
+                    "Walk past a building with the dead shut inside and the door rattles and thumps. Fingers show through the gap. Police and soldiers who hear it know the place is infested and say so on the radio.",
+                    "Some who turned at the wheel are still in their parked cars. The car rocks and they paw at the glass when someone goes by, and the noise draws the dead. Get too close and the door can give way. Police and soldiers put them down through the window.",
+                    "With gore on, the dead who have fed leave bloody footprints that fade over a few minutes.",
+                    "Arms reach out through the smashed windows of shops with the dead still inside.",
+                    "Tap a parked car to see if someone's shut inside.",
+            },
             {
                     "1.7  -  Audit",
                     "Fixed: the Sound Lab could crash. The civil-defence siren added in 1.1 had no name in its list.",

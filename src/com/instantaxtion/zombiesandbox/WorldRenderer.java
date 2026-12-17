@@ -459,6 +459,7 @@ final class WorldRenderer {
         }
 
         drawDecay(c, vx0, vy0, vx1, vy1);
+        drawUndead(c, vx0, vy0, vx1, vy1);
         drawBarricades(c, vx0, vy0, vx1, vy1);
         drawPickups(c, vx0, vy0, vx1, vy1);
         drawMemorials(c, vx0, vy0, vx1, vy1);
@@ -684,6 +685,77 @@ final class WorldRenderer {
     }
 
     /** ((1.4) Weeds through the roads, belongings dropped in the street, bodies in the water, an open hydrant. */
+    /** ((1.8) Undead) Bloody footprints (with gore on), and doors rattling with the dead behind them. */
+    private void drawUndead(Canvas c, float vx0, float vy0, float vx1, float vy1) {
+        Undead u = gv.world.undead;
+        float zoom = gv.scale / gv.dp, t = gv.world.time;
+        int n = u.printN;
+        if (gv.world.gore && n > 0 && zoom > 1.1f) {
+            for (int i = 0; i < n; i++) {
+                float x = u.printX[i], y = u.printY[i];
+                if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
+                float age = t - u.printAt[i];
+                if (age > 240 || age < 0) continue;
+                int a = (int) (170 * (1 - age / 240f));
+                float ca = (float) Math.cos(u.printA[i]), sa = (float) Math.sin(u.printA[i]);
+                gv.fill.setColor((a << 24) | 0x6E0A0A);
+                // The sole, and the toes ahead of it.
+                c.drawCircle(x, y, 0.55f, gv.fill);
+                c.drawCircle(x + ca * 0.9f, y + sa * 0.9f, 0.45f, gv.fill);
+                c.drawCircle(x + ca * 1.6f, y + sa * 1.6f, 0.35f, gv.fill);
+            }
+        }
+        if (zoom < 0.8f) return;
+        // Arms reaching out through the smashed windows of a shop with the dead still in it.
+        if (zoom > 1.1f) {
+            gv.stroke.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            for (int i = 0, nb = inView.size(); i < nb; i++) {
+                City.Building b = inView.get(i);
+                if (b.lurkers <= 0 || !b.smashed || b.collapsed) continue;
+                float cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, dx = b.doorX - cx, dy = b.doorY - cy;
+                float d = (float) Math.sqrt(dx * dx + dy * dy) + 0.001f;
+                dx /= d;
+                dy /= d;
+                float px = -dy, py = dx;
+                for (int k = 0, arms = Math.min(4, b.lurkers + 1); k < arms; k++) {
+                    float off = (k - (arms - 1) / 2f) * 4.5f + 3;
+                    float reach = 2.2f + (float) Math.sin(t * 2.1f + k * 1.7f + b.seed) * 1.1f;
+                    float bx = b.doorX + px * off, by = b.doorY + py * off;
+                    gv.stroke.setStrokeWidth(0.9f);
+                    gv.stroke.setColor(0xFF5E7A44);
+                    c.drawLine(bx, by, bx + dx * reach, by + dy * reach, gv.stroke);
+                    gv.fill.setColor(0xFF7C9A5E);
+                    c.drawCircle(bx + dx * reach, by + dy * reach, 0.6f, gv.fill);
+                }
+            }
+            gv.stroke.setStrokeCap(android.graphics.Paint.Cap.BUTT);
+        }
+        for (int i = 0; i < Undead.MAX_KNOCKS; i++) {
+            float age = t - u.knockAt[i];
+            if (age < 0 || age > 1.6f || u.knockAt[i] == 0) continue;
+            float x = u.knockX[i], y = u.knockY[i];
+            if (x < vx0 - 20 || x > vx1 + 20 || y < vy0 - 20 || y > vy1 + 20) continue;
+            float dx = u.knockDx[i], dy = u.knockDy[i], px = -dy, py = dx;
+            float shake = (float) Math.sin(age * 38) * 0.6f * (1 - age / 1.6f);
+            // The door shaking in its frame.
+            gv.stroke.setStrokeWidth(1.4f);
+            gv.stroke.setColor(0xFF4E342E);
+            c.drawLine(x - px * 3 + dx * shake, y - py * 3 + dy * shake, x + px * 3 + dx * shake, y + py * 3 + dy * shake, gv.stroke);
+            // Grey fingers through the gap.
+            gv.fill.setColor(0xFF7C9A5E);
+            for (int k = -1; k <= 1; k += 2) {
+                float hx = x + px * k * 1.6f + dx * (1.2f + shake), hy = y + py * k * 1.6f + dy * (1.2f + shake);
+                c.drawCircle(hx, hy, 0.75f, gv.fill);
+            }
+            // The thump, as rings at the door.
+            int a = (int) (200 * (1 - age / 1.6f));
+            gv.stroke.setStrokeWidth(0.6f);
+            gv.stroke.setColor((a << 24) | 0xE0E0E0);
+            float r = 4 + (age % 0.5f) * 14;
+            c.drawCircle(x + dx * 2, y + dy * 2, r, gv.stroke);
+        }
+    }
+
     private void drawDecay(Canvas c, float vx0, float vy0, float vx1, float vy1) {
         if (!gv.world.wear) return;
         Decay d = gv.world.decay;

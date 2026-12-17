@@ -313,6 +313,9 @@ final class Entity {
     /** ((1.3) Patching up someone hurt, and for how long; when they were last helped themselves. */
     transient Entity aidFor;
     transient float aidT, aidedAt = -999;
+    /** ((1.8) Undead) Blood on the feet of the dead who've fed: how long it lasts, where the last print was, which foot. */
+    transient float bloodyT, printX, printY;
+    transient boolean printLeft;
     /**
      * ((17.1) Inside a building: the one they mean to spend time in (on an errand, at work or home, or hiding) and for
      * how long; how long they've been on the way there; where in it they're making for; and the way through its rooms.
