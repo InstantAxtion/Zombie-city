@@ -47,13 +47,46 @@ final class TouchInput {
             e.rig = null;
             e.x = v.x;
             e.y = v.y;
-        } else e = gv.world.spawn(type, v.x, v.y);
+        } else {
+            // ((2.0) Nobody aboard (a car parked at its station, or one left where it stopped): whoever last drove it, or
+            // the one you are, or someone of the right sort standing by it, gets in. A new driver was made up every time,
+            // and left on foot each time you got out - a station car made officer after officer.)
+            e = driverNear(v, type);
+            if (e == null) e = gv.world.spawn(type, v.x, v.y);
+        }
         if (e == null) return;
         takeControl(e);
         gv.world.driveInto(e, v);
         gv.follow = null;
         gv.followV = null;
         gv.world.say("You're driving. Steer with the stick; Get out to leave it.");
+    }
+
+    /** ((2.0) Someone already about to take the wheel of v (nobody aboard): see driveVehicle. Null if nobody's near. */
+    private Entity driverNear(Fleet.Vehicle v, int type) {
+        World w = gv.world;
+        float reach = v.length() * 0.7f + 140;
+        Entity last = v.lastDriver;
+        if (canTakeWheel(last, type) && World.hypot(last.x - v.x, last.y - v.y) < reach) return last;
+        Entity me = w.controlled;
+        if (canTakeWheel(me, type) && World.hypot(me.x - v.x, me.y - v.y) < reach) return me;
+        Entity best = null;
+        float bd = reach * reach;
+        for (int i = 0, n = w.entities.size(); i < n; i++) {
+            Entity o = w.entities.get(i);
+            if (o.task != Dispatch.T_NONE || !canTakeWheel(o, type)) continue;
+            float d = (o.x - v.x) * (o.x - v.x) + (o.y - v.y) * (o.y - v.y);
+            if (d < bd) {
+                bd = d;
+                best = o;
+            }
+        }
+        return best;
+    }
+
+    private static boolean canTakeWheel(Entity o, int type) {
+        return o != null && !o.dead && !o.removed && o.hp > 0 && o.ride == null && o.rig == null && !o.isZombie()
+                && o.type != Entity.DOG && (o.type == type || (type == Entity.CIVILIAN && o.type == Entity.CIVILIAN));
     }
 
     void takeControl(Entity e) {

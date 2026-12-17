@@ -130,6 +130,8 @@ final class Fleet {
         transient int loops;
         transient boolean heldPatrol, heldLoop;
         transient Dispatch.Incident heldIncident;
+        /** ((2.0) Who last got out from behind its wheel: the one who takes it again (see TouchInput.driveVehicle). */
+        transient Entity lastDriver;
         transient float heldTx, heldTy;
         /** ((30.6) When its route search was first put off for want of time this step (-1: it wasn't): see FleetRouting.busyFor. */
         transient float deniedAt = -1;

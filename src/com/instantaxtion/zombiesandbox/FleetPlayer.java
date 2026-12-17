@@ -45,6 +45,7 @@ final class FleetPlayer {
     /** The player gets out; the car stays where it is, and anyone riding with them gets out too. */
     void leaveWheel(Vehicle v, Entity e) {
         v.player = null;
+        v.lastDriver = e;
         v.speed = 0;
         if (v.type == HELI) {
             // ((14.7) Down the rope where you are; it flies itself back to its pad.)
