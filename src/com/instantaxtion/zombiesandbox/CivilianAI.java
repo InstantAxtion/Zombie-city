@@ -791,7 +791,12 @@ final class CivilianAI {
     boolean getToSafety(Entity e, City.Building home) {
         e.paused = false;
         e.errand = null;
-        // ((12.4) Not indoors, home or anywhere else, while the dead are loose.)
+        // ((2.0) Most lock themselves in at home, or make for the nearest church, school or hall; only some go to a safe
+        // zone or the police, and a station with a crowd at it already turns the rest away. Everyone in the city making
+        // for the same few stations packed thousands into each car park, for the dead to walk into.)
+        if (World.WALK_IN && fleePlan(e, home)) return true;
+        // ((12.4) Not indoors, home or anywhere else, while the dead are loose - those whose plan is the police or a safe
+        // zone.)
         if (w.dispatch.hasRoom() && !e.refused && e.refusedUntil <= w.time && w.war.broadcasting()) {
             e.task = Dispatch.T_SEEK;
             return false;
@@ -799,6 +804,18 @@ final class CivilianAI {
         if (e.taskTimer <= 0) e.taskTimer = 2;
         // Nowhere to hide yet: hurry to the police station, and keep moving.
         City.Facility police = w.city.nearestFacility(City.FACILITY_POLICE, e.x, e.y);
+        if (police != null && e.fleePlan == PLAN_STATION && stationCrowd(police) > STATION_CROWD
+                && World.hypot(police.x - e.x, police.y - e.y) > police.r * 2.5f) {
+            // (Turned away: somewhere else to shelter, further afield this time.)
+            e.fleePlan = PLAN_TURNED_AWAY;
+            City.Building b = nearestShelter(e.x, e.y, 3000);
+            if (b == null) b = home;
+            if (b != null && w.city.enterable(b)) {
+                e.fleePlan = b == home ? PLAN_HOME : PLAN_SHELTER;
+                e.fleeTo = b;
+                return fleePlan(e, home);
+            }
+        }
         if (police != null) {
             float pd = (float) World.hypot(police.x - e.x, police.y - e.y);
             // (10.28) Each to a spot of their own round the station, not all in a crowd at its door.
@@ -826,6 +843,110 @@ final class CivilianAI {
         }
         w.movement.wander(e, e.speed * 1.5f);
         return true;
+    }
+
+    static final byte PLAN_HOME = 1, PLAN_SHELTER = 2, PLAN_STATION = 3, PLAN_TURNED_AWAY = 4;
+    /** ((2.0) How many people round a police station before it turns the rest away. */
+    static final int STATION_CROWD = 300;
+
+    /**
+     * ((2.0) Their plan for when the dead are loose, picked once (the same for the same person every time): six in ten
+     * lock themselves in at home, a quarter make for the nearest public building that will take them in (a church, a
+     * school, a hall), the rest for the police. Carried out here: to the door, then in to stay. False if the plan is the
+     * police, or has fallen through (and they go to the police after all).
+     */
+    boolean fleePlan(Entity e, City.Building home) {
+        if (e.fleePlan == 0) {
+            int r = (int) (((e.nameSeed * 2654435761L) >>> 16) % 100);
+            e.fleePlan = PLAN_STATION;
+            if (r < 60 && home != null && usable(home) && World.hypot(home.doorX - e.x, home.doorY - e.y) < 2400) {
+                e.fleePlan = PLAN_HOME;
+                e.fleeTo = home;
+            } else if (r < 85) {
+                City.Building b = nearestShelter(e.x, e.y, 1600);
+                if (b == null && home != null && usable(home)) b = home;
+                if (b != null) {
+                    e.fleePlan = b == home ? PLAN_HOME : PLAN_SHELTER;
+                    e.fleeTo = b;
+                }
+            }
+        }
+        if (e.fleePlan != PLAN_HOME && e.fleePlan != PLAN_SHELTER) return false;
+        City.Building b = e.fleeTo;
+        if (b == null || !usable(b)) {
+            e.fleePlan = PLAN_STATION;
+            e.fleeTo = null;
+            return false;
+        }
+        // Inside already: Indoors takes over (see indoorThink), and they stay till it's over.
+        if (e.stayIn == b) return false;
+        float dx = b.inX - e.x, dy = b.inY - e.y;
+        if (dx * dx + dy * dy < 160 * 160) {
+            w.indoors.beginStay(e, b, SHELTER_STAY, true);
+            if (e.stayIn != b) {
+                // (No room left in there: the police after all.)
+                e.fleePlan = PLAN_STATION;
+                e.fleeTo = null;
+                return false;
+            }
+            // Those with them go in with them.
+            for (int i = 0, n = w.spatial.gatherLiving(e.x, e.y, 60 + World.GRID_SLACK); i < n; i++) {
+                Entity o = w.gathered[i];
+                if (o.dead || o.leader != e || o.type != Entity.CIVILIAN || o.stayIn != null) continue;
+                w.indoors.beginStay(o, b, SHELTER_STAY, true);
+            }
+            return true;
+        }
+        w.wilds.walkToSpot(e, b.inX, b.inY, e.speed * 1.3f);
+        return true;
+    }
+
+    /** ((2.0) How long someone sheltering stays in (ended early once the dead are gone: see Indoors.indoorVisit). */
+    static final float SHELTER_STAY = 100000;
+
+    private boolean usable(City.Building b) {
+        return !b.collapsed && w.city.enterable(b) && w.spatial.countZombiesNear(b.doorX, b.doorY, 70) == 0;
+    }
+
+    /** ((2.0) The buildings that take people in: churches, schools, city halls, malls and stadiums. */
+    private java.util.ArrayList<City.Building> shelters;
+
+    City.Building nearestShelter(float x, float y, float range) {
+        if (shelters == null) {
+            shelters = new java.util.ArrayList<City.Building>();
+            for (int i = 0, n = w.city.buildings.size(); i < n; i++) {
+                City.Building b = w.city.buildings.get(i);
+                int k = b.kind;
+                if (k == City.CHURCH || k == City.SCHOOL || k == City.CITY_HALL || k == City.MALL || k == City.STADIUM) shelters.add(b);
+            }
+        }
+        City.Building best = null;
+        float bd = range * range;
+        for (int i = 0, n = shelters.size(); i < n; i++) {
+            City.Building b = shelters.get(i);
+            float d = (b.doorX - x) * (b.doorX - x) + (b.doorY - y) * (b.doorY - y);
+            if (d < bd && b.inside < World.room(b) * 3 / 2 && usable(b)) {
+                bd = d;
+                best = b;
+            }
+        }
+        return best;
+    }
+
+    private final java.util.HashMap<City.Facility, float[]> crowdSeen = new java.util.HashMap<City.Facility, float[]>();
+
+    /** ((2.0) Civilians round a police station, counted at most once a second. */
+    int stationCrowd(City.Facility f) {
+        float[] c = crowdSeen.get(f);
+        if (c == null) crowdSeen.put(f, c = new float[]{-9, 0});
+        if (w.time - c[0] >= 1) {
+            c[0] = w.time;
+            int k = 0;
+            for (int i = 0, n = w.spatial.gatherLiving(f.x, f.y, f.r * 2.5f); i < n; i++)
+                if (w.gathered[i].type == Entity.CIVILIAN) k++;
+            c[1] = k;
+        }
+        return (int) c[1];
     }
 
     private final java.util.HashMap<City.Facility, float[]> stationPoints = new java.util.HashMap<City.Facility, float[]>();

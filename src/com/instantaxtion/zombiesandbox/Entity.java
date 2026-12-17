@@ -390,6 +390,12 @@ final class Entity extends EntityCore {
     /** Civilians: their home, and the errand they are on (a place to go and how long to stay). */
     City.Building home, errand;
     /**
+     * ((2.0) Where they make for when the dead are loose (CivilianAI.fleePlan): 0 not chosen yet, then PLAN_HOME,
+     * PLAN_SHELTER or PLAN_STATION; and the building, for the first two.)
+     */
+    transient byte fleePlan;
+    transient City.Building fleeTo;
+    /**
      * Everyday life: what this person does with their day (J_ constants), where they work, and the state of
      * whatever they're doing now (a run, a delivery round, a stall, a chat).
      */

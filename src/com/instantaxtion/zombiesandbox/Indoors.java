@@ -208,12 +208,33 @@ final class Indoors {
         Entity z = w.spatial.nearest(e, 90, true, true);
         if (z != null && w.city.insideOf(z.x, z.y) == b) {
             // In here with them: get out.
+            // ((2.0) And not back: somewhere else to shelter after this.)
+            if (e.fleePlan == CivilianAI.PLAN_HOME || e.fleePlan == CivilianAI.PLAN_SHELTER) {
+                e.fleePlan = CivilianAI.PLAN_STATION;
+                e.fleeTo = null;
+            }
             e.stayIn = null;
             e.goal = World.G_FLEE;
             e.fleeTimer = Math.max(e.fleeTimer, 4);
             e.threatX = z.x;
             e.threatY = z.y;
             return false;
+        }
+        // ((2.0) Indoors when the dead get loose: most stay where they are, doors locked, rather than walk out into it.)
+        if (e.fleePlan == 0 && e.type == Entity.CIVILIAN && apocalypse() && e.aware && e != w.controlled) {
+            boolean stay = (((e.nameSeed * 2654435761L) >>> 16) % 100) < 75;
+            e.fleePlan = stay ? CivilianAI.PLAN_SHELTER : CivilianAI.PLAN_STATION;
+            if (stay) {
+                e.fleeTo = b;
+                e.stayT = CivilianAI.SHELTER_STAY;
+                e.stayHide = true;
+            }
+        }
+        // ((2.0) Sheltering from an outbreak that's over (or put down): out again before long.)
+        if (e.stayT > 600 && !apocalypse()) {
+            e.stayT = 5 + w.rnd.nextFloat() * 20;
+            e.fleePlan = 0;
+            e.fleeTo = null;
         }
         if (e.stayT <= 0) {
             // The dead about outside: wait it out a while longer.
