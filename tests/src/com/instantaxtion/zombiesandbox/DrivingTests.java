@@ -34,6 +34,8 @@ final class DrivingTests extends TestKit {
                 if (!v.patrol || v.parked || v.speed < 10 || f % 10 != 0) continue;
                 int tx = (int) (v.x / City.T), ty = (int) (v.y / City.T);
                 if (w.city.junctionIdAt(v.x, v.y) >= 0 || w.city.roadDirAt(tx, ty) == 0) continue;
+                // (Not at the map's edge, where traffic comes on and goes off.)
+                if (tx < 4 || ty < 4 || tx >= w.city.w - 4 || ty >= w.city.h - 4) continue;
                 float fx = (float) Math.cos(v.angle), fy = (float) Math.sin(v.angle);
                 int dx = Math.abs(fx) > Math.abs(fy) ? (int) Math.signum(fx) : 0, dy = dx == 0 ? (int) Math.signum(fy) : 0;
                 float act = (v.x - (tx + 0.5f) * City.T) * -dy + (v.y - (ty + 0.5f) * City.T) * dx;

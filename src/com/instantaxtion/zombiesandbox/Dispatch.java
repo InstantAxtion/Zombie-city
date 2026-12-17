@@ -3069,13 +3069,13 @@ final class Dispatch {
         for (int k = 0; k < z.wall.length; k++) {
             if (z.up[k] && z.hp[k] < 100) {
                 // Dented sections still standing are shored up once it's quiet there.
-                float[] p = z.innerOf(z.wall[k], city.w);
+                float[] p = mendSpot(z, k);
                 if (w.countZombiesNear(p[0], p[1], 50) == 0 && guardNear(z, p[0], p[1], 90)) z.hp[k] = Math.min(100, z.hp[k] + 10 * step);
                 continue;
             }
             if (z.up[k] || z.hp[k] >= 80) continue;
             down++;
-            float[] p = z.innerOf(z.wall[k], city.w);
+            float[] p = mendSpot(z, k);
             if (w.countZombiesNear(p[0], p[1], 50) > 0 || !guardNear(z, p[0], p[1], 40)) continue;
             z.hp[k] = Math.min(100, z.hp[k] + 28 * step);
         }
@@ -3091,6 +3091,20 @@ final class Dispatch {
     }
 
     private final ArrayList<Entity> zoneGuards = new ArrayList<Entity>();
+
+    /**
+     * ((1.9) Where a guard stands to mend wall section k: just inside it - or, where inside it is a building, in the gap
+     * itself. A section backing onto a building had its mending spot in the building, and was never mended.)
+     */
+    float[] mendSpot(SafeZone z, int k) {
+        float[] p = z.innerOf(z.wall[k], city.w);
+        int t = city.tileIndex(p[0], p[1]);
+        if (t >= 0 && (city.tiles[t] == City.BUILDING || city.solid[t])) {
+            int wt = z.wall[k];
+            return new float[]{(wt % city.w + 0.5f) * City.T, (wt / city.w + 0.5f) * City.T};
+        }
+        return p;
+    }
 
     private boolean guardNear(SafeZone z, float x, float y, float r) {
         for (int i = 0, n = zoneGuards.size(); i < n; i++) {
@@ -3184,7 +3198,7 @@ final class Dispatch {
             // stood in the gap and kept it from going up, and the rest of them came to it for good, leaving a real
             // breach further off unmended.)
             if (z.hp[k] >= 80) continue;
-            float[] p = z.innerOf(z.wall[k], city.w);
+            float[] p = mendSpot(z, k);
             float d = (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y);
             if (d < bd && (horde == Integer.MAX_VALUE || w.countZombiesNear(p[0], p[1], 80) < horde)) {
                 bd = d;
