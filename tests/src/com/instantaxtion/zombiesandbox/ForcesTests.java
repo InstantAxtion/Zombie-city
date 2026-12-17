@@ -369,7 +369,8 @@ final class ForcesTests extends TestKit {
             for (int a = 0; a < 16 && open; a++) {
                 double an = a * Math.PI / 8;
                 for (int d = 20; d <= 120 && open; d += 20)
-                    if (w.city.solidAt(q[0] + (float) Math.cos(an) * d, q[1] + (float) Math.sin(an) * d)) open = false;
+                    if (w.city.solidAt(q[0] + (float) Math.cos(an) * d, q[1] + (float) Math.sin(an) * d)
+                            || !w.city.los(q[0], q[1], q[0] + (float) Math.cos(an) * d, q[1] + (float) Math.sin(an) * d)) open = false;
             }
             if (open) spot = q;
         }
@@ -445,7 +446,7 @@ final class ForcesTests extends TestKit {
         for (int r = 0; r < 4000 && p == null; r++) {
             float x = 400 + w.rnd.nextFloat() * (w.city.worldW() - 800), y = 400 + w.rnd.nextFloat() * (w.city.worldH() - 800);
             boolean ok = true;
-            for (int dx = -9; dx <= 9 && ok; dx += 2) for (int dy = -9; dy <= 9 && ok; dy += 2) if (w.city.solidAt(x + dx * City.T, y + dy * City.T)) ok = false;
+            for (int dx = -9; dx <= 9 && ok; dx++) for (int dy = -9; dy <= 9 && ok; dy++) if (w.city.circleBlocked(x + dx * City.T, y + dy * City.T, 6)) ok = false;
             if (ok) p = new float[]{x, y};
         }
         check(p != null, "open ground");

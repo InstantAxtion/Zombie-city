@@ -507,7 +507,7 @@ final class WorldTests extends TestKit {
         w.viewY0 = at[1] - 200;
         w.viewX1 = at[0] + 300;
         w.viewY1 = at[1] + 200;
-        float zx = at[0] + 7 * City.T, zy = at[1];
+        float zx = at[0] + 6 * City.T, zy = at[1];
         Entity h = w.spawn(Entity.CIVILIAN, at[0], at[1]);
         Entity z = w.spawn(Entity.ZOMBIE, zx, zy);
         h.hasGun = false;
