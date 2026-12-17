@@ -22,7 +22,7 @@ final class SaveGame {
     // ((27.5) 80: the calls going on (CallSave), after the vehicles.)
     // ((27.5) 81: each base's raiding (raider base, ground cleared, raids, hold-ups, bases robbed), after the calls.)
     // ((28.0) 82: how many have volunteered so far, police and army, after the raiding (the cap is for the whole game).)
-    private static final int VERSION = 87;
+    private static final int VERSION = 89;
 
     private SaveGame() {
     }
@@ -249,6 +249,7 @@ final class SaveGame {
             w.dynamics.write(out);
             w.bridges.write(out);
             w.society.write(out);
+            w.defenders.write(out);
             out.writeBoolean(w.hospitalLost);
             out.writeInt(w.armedAtStores);
             out.writeBoolean(w.guardCalled);
@@ -603,6 +604,7 @@ final class SaveGame {
         out.writeBoolean(e.asked && e.task != Dispatch.T_ENLIST);
         out.writeInt(e.nameSeed);
         out.writeInt(e.kills);
+        out.writeByte((e.medal ? 1 : 0) | (e.smokeUsed ? 2 : 0));
         out.writeFloat(e.fresh);
         out.writeByte(e.weapon);
         out.writeByte(e.melee);
@@ -823,6 +825,7 @@ final class SaveGame {
             w.dynamics.read(in);
             w.bridges.read(in);
             w.society.read(in);
+            w.defenders.read(in);
             w.hospitalLost = in.readBoolean();
             w.armedAtStores = in.readInt();
             w.guardCalled = in.readBoolean();
@@ -1188,6 +1191,9 @@ final class SaveGame {
         e.asked = in.readBoolean();
         e.nameSeed = in.readInt();
         e.kills = in.readInt();
+        int dfl = in.readByte();
+        e.medal = (dfl & 1) != 0;
+        e.smokeUsed = (dfl & 2) != 0;
         e.fresh = in.readFloat();
         e.weapon = in.readByte();
         e.melee = in.readByte();

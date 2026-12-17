@@ -90,6 +90,7 @@ final class Inspector {
         float rot = gv.world.rot(e);
         if (rot > 0.02f) lines.add((rot > World.ROT_MAX * 0.75f ? "Badly rotted" : "Rotting") + ": slower, and goes down easier");
         if (e.migrating) lines.add("Leading a horde across the city");
+        if (e.medal) lines.add("Awarded the Medal of Valor");
         // ((12.0) The gun by name, and a bat or axe if they carry one.)
         if (e.canShoot()) lines.add(e.gunName() + " " + e.ammo + " + " + e.reserve + (e.grenades > 0 ? "   Grenades " + e.grenades : "")
                 + (e.melee > 0 ? "   " + Entity.MELEE_NAMES[e.melee] : "")

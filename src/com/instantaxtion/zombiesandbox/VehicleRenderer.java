@@ -1273,13 +1273,18 @@ final class VehicleRenderer {
 
     /** ((1.0) The TV station's helicopter: white with a blue stripe, the camera ball under the nose. */
     void drawNewsHeli(Canvas c, float x, float y, float angle, float rotor) {
+        drawLightHeli(c, x, y, angle, rotor, 0xFFF4F4F2, 0xFF2A5FB8);
+    }
+
+    /** ((1.2) A light helicopter in any livery: the news crew's, or the army's on a supply run. */
+    void drawLightHeli(Canvas c, float x, float y, float angle, float rotor, int body, int stripe) {
         gv.fill.setColor(0x30000000);
         c.drawCircle(x + 20, y + 26, 9, gv.fill);
         c.save();
         c.translate(x, y);
         c.rotate((float) Math.toDegrees(angle));
         c.scale(1.1f, 1.1f);
-        gv.stroke.setColor(0xFF2A5FB8);
+        gv.stroke.setColor(stripe);
         gv.stroke.setStrokeWidth(2);
         c.drawLine(-5, 0, -18, 0, gv.stroke);
         c.drawLine(-17, -3, -17, 3, gv.stroke);
@@ -1287,10 +1292,10 @@ final class VehicleRenderer {
         gv.stroke.setStrokeWidth(0.8f);
         c.drawLine(-5, -5, 6, -5, gv.stroke);
         c.drawLine(-5, 5, 6, 5, gv.stroke);
-        gv.fill.setColor(0xFFF4F4F2);
+        gv.fill.setColor(body);
         gv.oval.set(-7, -4.5f, 8, 4.5f);
         c.drawOval(gv.oval, gv.fill);
-        gv.fill.setColor(0xFF2A5FB8);
+        gv.fill.setColor(stripe);
         c.drawRect(-6, -1.2f, 6, 1.2f, gv.fill);
         gv.fill.setColor(0xFF7FB2D8);
         gv.oval.set(3, -3, 8, 3);

@@ -112,6 +112,8 @@ final class Fleet {
         transient int deck = -2;
         transient float deckX, deckY, deckA;
         boolean removedFromFleet;
+        /** ((1.2) When its loudspeaker last went (a police car telling people where to go), for the drawing. */
+        transient float paAt = -99;
         /** Seconds stopped; pulling out round something stopped in the lane (seconds left); queued behind traffic. */
         float stillT, passing;
         /**

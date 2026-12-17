@@ -1195,6 +1195,7 @@ final class WorldRenderer {
         }
         News nw = gv.world.news;
         if (nw.heliOn) gv.vehicleRenderer.drawNewsHeli(c, nw.heliX, nw.heliY, nw.heliAngle, nw.heliRotor);
+        drawDefenders(c, vx0, vy0, vx1, vy1);
         for (int i = 0, n = gv.dl.birds.size(); i < n; i++) {
             World.Bird b = gv.dl.birds.get(i);
             if (!b.flying || b.x < vx0 || b.x > vx1 || b.y < vy0 || b.y > vy1) continue;
@@ -1205,6 +1206,77 @@ final class WorldRenderer {
             gv.stroke.setStrokeWidth(0.9f);
             c.drawLine(b.x - 2.5f, b.y - wing, b.x, b.y, gv.stroke);
             c.drawLine(b.x, b.y, b.x + 2.5f, b.y - wing, gv.stroke);
+        }
+    }
+
+    /**
+     * ((1.2) What the police and army are up to overhead: loudspeaker rings round patrol cars, the leaflet plane and its
+     * paper drifting down, and the supply helicopter with its crate.
+     */
+    private void drawDefenders(Canvas c, float vx0, float vy0, float vx1, float vy1) {
+        Defenders d = gv.world.defenders;
+        float t = gv.world.time;
+        for (int i = 0, n = gv.dl.vehicles.size(); i < n; i++) {
+            Fleet.Vehicle v = gv.dl.vehicles.get(i);
+            if (v.type != Fleet.CRUISER || t - v.paAt > 2.5f || t < v.paAt) continue;
+            for (int k = 0; k < 2; k++) {
+                float u = (t * 0.9f + k * 0.5f) % 1f;
+                gv.stroke.setColor(((int) ((1 - u) * 90) << 24) | 0x5AA0FF);
+                gv.stroke.setStrokeWidth(1);
+                c.drawCircle(v.x, v.y, 10 + u * 50, gv.stroke);
+            }
+        }
+        float[] ps = d.shownPaper;
+        if (ps.length > 0) {
+            for (int i = 0; i + 3 < ps.length; i += 4) {
+                float x = ps[i], y = ps[i + 1], h = ps[i + 2];
+                if (x < vx0 - 30 || x > vx1 + 30 || y < vy0 - 30 || y > vy1 + 30) continue;
+                if (h > 0) {
+                    gv.fill.setColor(0x22000000);
+                    c.drawRect(x + h * 0.25f - 1, y + h * 0.3f - 0.7f, x + h * 0.25f + 1, y + h * 0.3f + 0.7f, gv.fill);
+                }
+                float a = ps[i + 3], ca = (float) Math.cos(a) * 1.3f, sa = (float) Math.sin(a) * 0.9f;
+                gv.fill.setColor(0xFFF6F3EA);
+                c.drawRect(x - Math.abs(ca) - 0.3f, y - Math.abs(sa) - 0.3f, x + Math.abs(ca) + 0.3f, y + Math.abs(sa) + 0.3f, gv.fill);
+            }
+        }
+        if (d.planeOn) {
+            float x = d.planeX, y = d.planeY;
+            gv.fill.setColor(0x26000000);
+            c.save();
+            c.translate(x + 40, y + 50);
+            c.rotate((float) Math.toDegrees(d.planeAngle));
+            c.drawRect(-22, -3, 22, 3, gv.fill);
+            c.drawRect(-4, -26, 6, 26, gv.fill);
+            c.restore();
+            c.save();
+            c.translate(x, y);
+            c.rotate((float) Math.toDegrees(d.planeAngle));
+            gv.fill.setColor(0xFF7E8A78);
+            gv.oval.set(-22, -3.4f, 22, 3.4f);
+            c.drawOval(gv.oval, gv.fill);
+            c.drawRect(-4, -26, 6, 26, gv.fill);
+            c.drawRect(-21, -9, -15, 9, gv.fill);
+            gv.fill.setColor(0xFF4A5446);
+            c.drawRect(-2, -26, 4, -22, gv.fill);
+            c.drawRect(-2, 22, 4, 26, gv.fill);
+            gv.fill.setColor(0xFF2A2E32);
+            c.drawCircle(20, 0, 1.6f, gv.fill);
+            c.restore();
+        }
+        if (d.heliOn) {
+            float cz = d.crateZ;
+            if (cz >= 0) {
+                float cx = d.crateX, cy = d.crateY;
+                gv.fill.setColor(0x30000000);
+                c.drawRect(cx - 3 + cz * 0.3f, cy - 3 + cz * 0.4f, cx + 3 + cz * 0.3f, cy + 3 + cz * 0.4f, gv.fill);
+                // The parachute.
+                gv.fill.setColor(0xFFDCD8C8);
+                c.drawCircle(cx, cy - 2, 6, gv.fill);
+                gv.fill.setColor(0xFF6B5A3A);
+                c.drawRect(cx - 2.5f, cy - 2.5f, cx + 2.5f, cy + 2.5f, gv.fill);
+            }
+            gv.vehicleRenderer.drawLightHeli(c, d.heliX, d.heliY, d.heliAngle, d.heliRotor, 0xFF56624A, 0xFF2E3A28);
         }
     }
 

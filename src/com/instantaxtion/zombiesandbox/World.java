@@ -57,6 +57,7 @@ final class World {
     final Dynamics dynamics = new Dynamics(this);
     final Bridges bridges = new Bridges(this);
     final Society society = new Society(this);
+    final Defenders defenders = new Defenders(this);
 
     /** ((11.5) The length of (x, y): Math.hypot is careful about overflow we never get near, and many times slower.) */
     static double hypot(double x, double y) {
@@ -1159,6 +1160,7 @@ final class World {
         dynamics.update(dt);
         bridges.update(dt);
         society.update(dt);
+        defenders.update(dt);
         lifeTimer -= dt;
         if (lifeTimer <= 0) {
             lifeTimer = 1;
@@ -2812,6 +2814,8 @@ final class World {
         /** ((1.0) Seconds until the next plea on the radio, and the goodbye said: see Dynamics.) */
         float pleaCd;
         boolean lastStand;
+        /** ((1.2) When a helicopter last dropped them supplies. */
+        float dropAt = -9999;
     }
 
     final java.util.ArrayList<Holdout> holdouts = new java.util.ArrayList<Holdout>();

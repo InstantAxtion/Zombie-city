@@ -2,11 +2,21 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "1.1";
-    static final int VERSION_CODE = 1100;
+    static final String VERSION = "1.2";
+    static final int VERSION_CODE = 1200;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "1.2  -  The Defenders",
+                    "Police cruisers use their loudspeakers to tell people nearby to head for the safe zones.",
+                    "A transport plane scatters leaflets over the city that show the way to safety.",
+                    "Riot police fire tear gas into a riot, and the rioters scatter.",
+                    "A soldier who gets cut off pops smoke and falls back, and the dead lose track of them.",
+                    "Army helicopters fly supply crates to groups holding out on rooftops when they run low.",
+                    "Afterwards there's an honour guard for the fallen, and a Medal of Valor for whoever put down the most of the dead.",
+                    "Fixes: the supply helicopter hovers over the roof while the crate goes down. Medals are kept in saves.",
+            },
             {
                     "1.1  -  The People",
                     "Protests outside City Hall, with riot police lined up on the steps. Sometimes it turns into a riot.",
