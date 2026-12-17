@@ -292,6 +292,38 @@ final class City {
      */
     boolean viewCoarse;
     static final int TILE_PX = 512;
+
+    /**
+     * ((2.0) In-between maps for the big maps: the whole map at a half, a quarter, ... of full size, in tiles drawn when
+     * they're wanted, like the sharp ones. Zoomed out past what the kept sharp tiles cover, the small whole map was shown
+     * blown up past its own pixels - grainy, like static. Now the level with about a pixel per screen pixel is shown.
+     */
+    final class FarLevel {
+        /** Of the full map picture. */
+        final float s;
+        final int pw, ph, cols, rows;
+        final Bitmap[] tiles;
+        final long[] seen;
+        final int[] edits;
+
+        FarLevel(float s) {
+            this.s = s;
+            pw = Math.max(1, (int) Math.ceil(mapW * s));
+            ph = Math.max(1, (int) Math.ceil(mapH * s));
+            cols = (pw + TILE_PX - 1) / TILE_PX;
+            rows = (ph + TILE_PX - 1) / TILE_PX;
+            tiles = new Bitmap[cols * rows];
+            seen = new long[cols * rows];
+            edits = new int[cols * rows];
+        }
+    }
+
+    /** ((2.0) Largest first; empty on the small maps. */
+    volatile FarLevel[] farLevels = new FarLevel[0];
+    private int farHeld;
+    static final int FAR_CAP = Platform.big(48, 128);
+    /** ((2.0) The picture the view draws this frame: -1 sharp tiles, a far level, or farLevels.length the small whole map. */
+    int viewLevel = -1;
     Bitmap.Config mapConfig;
     /** (Only while the whole map is being drawn; null otherwise.) */
     Bitmap bitmap;
@@ -953,7 +985,12 @@ final class City {
             tileEdits = new int[mapCols * mapRows];
             tilesHeld = 0;
             tilesPending.clear();
+            java.util.ArrayList<FarLevel> lv = new java.util.ArrayList<FarLevel>();
+            for (float fs = 0.5f; fs > ovScale * 1.25f; fs *= 0.5f) lv.add(new FarLevel(fs));
+            farLevels = lv.toArray(new FarLevel[0]);
+            farHeld = 0;
         } else {
+            farLevels = new FarLevel[0];
             overview = null;
             cutTiles();
         }
@@ -1020,6 +1057,23 @@ final class City {
                     c.clipRect(x0, y0, x1, y1);
                     painter.paint(c);
                 }
+            // ((2.0) And the in-between maps the same way.)
+            for (FarLevel L : farLevels) {
+                int lx0 = (int) (px0 * L.s) / TILE_PX, ly0 = (int) (py0 * L.s) / TILE_PX;
+                int lx1 = Math.min(L.cols - 1, (int) (px1 * L.s) / TILE_PX), ly1 = Math.min(L.rows - 1, (int) (py1 * L.s) / TILE_PX);
+                for (int ty = ly0; ty <= ly1; ty++)
+                    for (int tx = lx0; tx <= lx1; tx++) {
+                        int k = ty * L.cols + tx;
+                        L.edits[k]++;
+                        Bitmap tb = L.tiles[k];
+                        if (tb == null) continue;
+                        Canvas c = new Canvas(tb);
+                        c.translate(-tx * TILE_PX, -ty * TILE_PX);
+                        c.scale(detail * L.s, detail * L.s);
+                        c.clipRect(x0, y0, x1, y1);
+                        painter.paint(c);
+                    }
+            }
         }
     }
 
@@ -1034,11 +1088,120 @@ final class City {
     void viewAt(float sx0, float sy0, float sx1, float sy1, float screenPerPixel) {
         if (overview == null) {
             viewCoarse = false;
+            viewLevel = -1;
             return;
         }
-        int cols = (int) (Math.max(sx0, sx1 - 1e-3f) / TILE_PX) - (int) (sx0 / TILE_PX) + 1;
-        int rows = (int) (Math.max(sy0, sy1 - 1e-3f) / TILE_PX) - (int) (sy0 / TILE_PX) + 1;
-        viewCoarse = screenPerPixel <= ovScale * 1.25f || cols * rows > MAX_TILES * 3 / 4;
+        FarLevel[] fl = farLevels;
+        int n = fl.length;
+        // ((2.0) The smallest picture with at least 0.6 of its pixels per screen pixel (so blown up no more than 1.7
+        // times); the next smaller one if that's more tiles than are kept.)
+        float want = screenPerPixel * 0.6f;
+        int lv = -1;
+        if (ovScale >= want || screenPerPixel <= ovScale * 1.25f) lv = n;
+        else for (int k = 0; k < n; k++) if (fl[k].s >= want) lv = k;
+        while (lv < n && tilesOver(sx0, sy0, sx1, sy1, lv < 0 ? TILE_PX : TILE_PX / fl[lv].s) > (lv < 0 ? MAX_TILES : FAR_CAP) * 3 / 4) lv++;
+        viewLevel = lv;
+        viewCoarse = lv >= 0;
+    }
+
+    private static int tilesOver(float sx0, float sy0, float sx1, float sy1, float tp) {
+        int cols = (int) (Math.max(sx0, sx1 - 1e-3f) / tp) - (int) (sx0 / tp) + 1;
+        int rows = (int) (Math.max(sy0, sy1 - 1e-3f) / tp) - (int) (sy0 / tp) + 1;
+        return cols * rows;
+    }
+
+    /** ((2.0) Far level lv's tile i: here if drawn, otherwise asked for (on the map's thread) and null for now. */
+    Bitmap farTile(final int lv, final int i) {
+        final FarLevel L = farLevels[lv];
+        L.seen[i] = tileFrame;
+        Bitmap b = L.tiles[i];
+        if (b != null) return b;
+        final int key = ((lv + 1) << 24) | i;
+        if (tilesPending.add(key)) {
+            try {
+                tileExec().submit(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            FarLevel[] now = farLevels;
+                            if (lv < now.length && now[lv] == L) drawFarTile(L, i);
+                        } catch (Throwable t) {
+                            // (Out of memory or similar: the small whole map does meanwhile.)
+                        } finally {
+                            tilesPending.remove(key);
+                        }
+                    }
+                });
+            } catch (RuntimeException e) {
+                tilesPending.remove(key);
+            }
+        }
+        return null;
+    }
+
+    private void drawFarTile(FarLevel L, int i) {
+        int tx = i % L.cols, ty = i / L.cols;
+        int x0 = tx * TILE_PX, y0 = ty * TILE_PX, tw = Math.min(TILE_PX, L.pw - x0), th = Math.min(TILE_PX, L.ph - y0);
+        float res = detail * L.s;
+        for (int tries = 0; tries < 3; tries++) {
+            int edits;
+            synchronized (tilesPending) {
+                edits = L.edits[i];
+            }
+            Bitmap b = Bitmap.createBitmap(tw, th, mapConfig);
+            renderPart(new Canvas(b), res, x0 / res, y0 / res, (x0 + tw) / res, (y0 + th) / res);
+            synchronized (tilesPending) {
+                if (edits != L.edits[i]) continue;
+                if (L.tiles[i] == null) farHeld++;
+                L.tiles[i] = b;
+                if (farHeld > FAR_CAP) letGoOfFar();
+            }
+            return;
+        }
+    }
+
+    /** ((2.0) The far tiles not seen for longest let go, down to FAR_CAP across the levels. */
+    private void letGoOfFar() {
+        FarLevel[] fl = farLevels;
+        while (farHeld > FAR_CAP) {
+            FarLevel worstL = null;
+            int worst = -1;
+            long oldest = Long.MAX_VALUE;
+            for (FarLevel L : fl)
+                for (int k = 0; k < L.tiles.length; k++)
+                    if (L.tiles[k] != null && L.seen[k] < oldest) {
+                        oldest = L.seen[k];
+                        worst = k;
+                        worstL = L;
+                    }
+            if (worstL == null) return;
+            worstL.tiles[worst] = null;
+            farHeld--;
+        }
+    }
+
+    /** ((2.0) The map from world (wx0, wy0) to (wx1, wy1), at res pixels per world unit, into c (its top left there). */
+    private synchronized void renderPart(Canvas c, float res, float wx0, float wy0, float wx1, float wy1) {
+        c.scale(res, res);
+        c.translate(-wx0, -wy0);
+        c.clipRect(wx0, wy0, wx1, wy1);
+        setRes(res);
+        regionOnly = true;
+        rwx0 = wx0;
+        rwy0 = wy0;
+        rwx1 = wx1;
+        rwy1 = wy1;
+        rx0 = Math.max(0, (int) (wx0 / T) - 3);
+        ry0 = Math.max(0, (int) (wy0 / T) - 3);
+        rx1 = Math.min(w, (int) (wx1 / T) + 3);
+        ry1 = Math.min(h, (int) (wy1 / T) + 3);
+        try {
+            art.render(c);
+            for (Building bd : buildings) if (bd.collapsed && !offRegion(bd.x0, bd.y0, bd.x1, bd.y1)) art.drawRubble(c, bd);
+            for (int[] t : charred) charTile(c, t[0], t[1]);
+        } finally {
+            regionOnly = false;
+        }
     }
 
     /** ((31.3) Part of the map (in the full picture's pixels) from the small whole map. */
@@ -1060,19 +1223,10 @@ final class City {
         Bitmap b = mapTiles[i];
         if (b != null) return b;
         if (tilesPending.add(i)) {
-            if (tileExec == null) tileExec = java.util.concurrent.Executors.newSingleThreadExecutor(new java.util.concurrent.ThreadFactory() {
-                @Override
-                public Thread newThread(Runnable r) {
-                    Thread t = new Thread(r, "map tiles");
-                    t.setDaemon(true);
-                    t.setPriority(Thread.NORM_PRIORITY - 1);
-                    return t;
-                }
-            });
             final int ti = i;
             final Bitmap[] tiles = mapTiles;
             try {
-                tileExec.submit(new Runnable() {
+                tileExec().submit(new Runnable() {
                     @Override
                     public void run() {
                         try {
@@ -1091,6 +1245,19 @@ final class City {
         return null;
     }
 
+    private static synchronized java.util.concurrent.ExecutorService tileExec() {
+        if (tileExec == null) tileExec = java.util.concurrent.Executors.newSingleThreadExecutor(new java.util.concurrent.ThreadFactory() {
+            @Override
+            public Thread newThread(Runnable r) {
+                Thread t = new Thread(r, "map tiles");
+                t.setDaemon(true);
+                t.setPriority(Thread.NORM_PRIORITY - 1);
+                return t;
+            }
+        });
+        return tileExec;
+    }
+
     /** ((31.3) Draws sharp tile i from the city as it is now (again, if the map changed under it meanwhile). */
     private void drawTile(Bitmap[] tiles, int i) {
         int tx = i % mapCols, ty = i / mapCols;
@@ -1101,30 +1268,7 @@ final class City {
                 edits = tileEdits[i];
             }
             Bitmap b = Bitmap.createBitmap(tw, th, mapConfig);
-            synchronized (this) {
-                Canvas c = new Canvas(b);
-                c.scale(detail, detail);
-                float wx0 = x0 / detail, wy0 = y0 / detail, wx1 = (x0 + tw) / detail, wy1 = (y0 + th) / detail;
-                c.translate(-wx0, -wy0);
-                c.clipRect(wx0, wy0, wx1, wy1);
-                setRes(detail);
-                regionOnly = true;
-                rwx0 = wx0;
-                rwy0 = wy0;
-                rwx1 = wx1;
-                rwy1 = wy1;
-                rx0 = Math.max(0, (int) (wx0 / T) - 3);
-                ry0 = Math.max(0, (int) (wy0 / T) - 3);
-                rx1 = Math.min(w, (int) (wx1 / T) + 3);
-                ry1 = Math.min(h, (int) (wy1 / T) + 3);
-                try {
-                    art.render(c);
-                    for (Building bd : buildings) if (bd.collapsed && !offRegion(bd.x0, bd.y0, bd.x1, bd.y1)) art.drawRubble(c, bd);
-                    for (int[] t : charred) charTile(c, t[0], t[1]);
-                } finally {
-                    regionOnly = false;
-                }
-            }
+            renderPart(new Canvas(b), detail, x0 / detail, y0 / detail, (x0 + tw) / detail, (y0 + th) / detail);
             // (The check and the putting in together, under the lock paintMap marks changes under.)
             synchronized (tilesPending) {
                 if (edits != tileEdits[i]) continue;
@@ -1170,11 +1314,16 @@ final class City {
         float kx = dst.width() / Math.max(1e-3f, sx1 - sx0), ky = dst.height() / Math.max(1e-3f, sy1 - sy0);
         // ((31.3) Shown no bigger than the small whole map is: from that, and no sharp tiles wanted. (kx is only screen
         // pixels where dst is; the game's view draws in world units on a zoomed canvas, and says so with viewAt.)
-        if (overview != null && (kx <= ovScale * 1.25f || viewCoarse)) {
+        FarLevel[] fl = farLevels;
+        if (overview != null && (kx <= ovScale * 1.25f || (viewCoarse && viewLevel >= fl.length))) {
             drawOverview(c, sx0, sy0, sx1, sy1, dst, paint);
             return;
         }
         tileFrame++;
+        if (overview != null && viewCoarse && viewLevel >= 0) {
+            drawFar(c, viewLevel, fl[viewLevel], sx0, sy0, sx1, sy1, dst, kx, ky, paint);
+            return;
+        }
         int c0 = Math.max(0, (int) (sx0 / TILE_PX)), c1 = Math.min(mapCols - 1, (int) ((sx1 - 1e-3f) / TILE_PX));
         int r0 = Math.max(0, (int) (sy0 / TILE_PX)), r1 = Math.min(mapRows - 1, (int) ((sy1 - 1e-3f) / TILE_PX));
         for (int ty = r0; ty <= r1; ty++)
@@ -1195,6 +1344,31 @@ final class City {
                 tileSrc.set((int) Math.floor(ix0 - ox), (int) Math.floor(iy0 - oy), (int) Math.ceil(ix1 - ox), (int) Math.ceil(iy1 - oy));
                 tileDst.set(dst.left + (ox + tileSrc.left - sx0) * kx, dst.top + (oy + tileSrc.top - sy0) * ky,
                         dst.left + (ox + tileSrc.right - sx0) * kx, dst.top + (oy + tileSrc.bottom - sy0) * ky);
+                c.drawBitmap(b, tileSrc, tileDst, paint);
+            }
+    }
+
+    /** ((2.0) Like the sharp tiles below, from far level lv (each of its pixels L.s of the full picture's). */
+    private void drawFar(Canvas c, int lv, FarLevel L, float sx0, float sy0, float sx1, float sy1, RectF dst, float kx, float ky, Paint paint) {
+        float tp = TILE_PX / L.s;
+        int c0 = Math.max(0, (int) (sx0 / tp)), c1 = Math.min(L.cols - 1, (int) ((sx1 - 1e-3f) / tp));
+        int r0 = Math.max(0, (int) (sy0 / tp)), r1 = Math.min(L.rows - 1, (int) ((sy1 - 1e-3f) / tp));
+        for (int ty = r0; ty <= r1; ty++)
+            for (int tx = c0; tx <= c1; tx++) {
+                Bitmap b = farTile(lv, ty * L.cols + tx);
+                float ox = tx * tp, oy = ty * tp;
+                if (b == null) {
+                    float qx0 = Math.max(sx0, ox), qy0 = Math.max(sy0, oy), qx1 = Math.min(sx1, ox + tp), qy1 = Math.min(sy1, oy + tp);
+                    if (qx1 <= qx0 || qy1 <= qy0) continue;
+                    ovDst.set(dst.left + (qx0 - sx0) * kx, dst.top + (qy0 - sy0) * ky, dst.left + (qx1 - sx0) * kx, dst.top + (qy1 - sy0) * ky);
+                    drawOverview(c, qx0, qy0, qx1, qy1, ovDst, paint);
+                    continue;
+                }
+                float ix0 = Math.max(sx0, ox), iy0 = Math.max(sy0, oy), ix1 = Math.min(sx1, ox + b.getWidth() / L.s), iy1 = Math.min(sy1, oy + b.getHeight() / L.s);
+                if (ix1 <= ix0 || iy1 <= iy0) continue;
+                tileSrc.set((int) Math.floor((ix0 - ox) * L.s), (int) Math.floor((iy0 - oy) * L.s), (int) Math.ceil((ix1 - ox) * L.s), (int) Math.ceil((iy1 - oy) * L.s));
+                tileDst.set(dst.left + (ox + tileSrc.left / L.s - sx0) * kx, dst.top + (oy + tileSrc.top / L.s - sy0) * ky,
+                        dst.left + (ox + tileSrc.right / L.s - sx0) * kx, dst.top + (oy + tileSrc.bottom / L.s - sy0) * ky);
                 c.drawBitmap(b, tileSrc, tileDst, paint);
             }
     }
