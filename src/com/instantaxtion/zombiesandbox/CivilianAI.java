@@ -52,6 +52,7 @@ final class CivilianAI {
         if (e.roof != null && w.refuges.step(e)) return;
         if (e.crowdAt != null && w.crowds.step(e, dt)) return;
         if (e.gather != null && w.society.step(e, dt)) return;
+        if ((e.mourn != null || e.aidFor != null) && w.neighbours.step(e, dt)) return;
         if (e.caravan && w.caravans.step(e, dt)) return;
         if (e.bitPlan != 0 && e.infected && w.zombieAI.bittenStep(e)) return;
         if (e.fleeTimer > 0 && e != w.controlled && e.leader == null && !w.fleet.shelters.isEmpty() && shelterStep(e)) return;

@@ -186,6 +186,8 @@ final class City {
         boolean smashed, looted;
         /** ((1.1) Painted on the roof by those holding out: 1 SOS, 2 HELP; how many say they're alive (0: not said). */
         volatile byte roofSign;
+        /** ((1.3) A note pinned to the front door by the family who left. */
+        volatile String note;
         volatile int roofAlive;
         /** ((1.1) Searched and marked by the door: the dead found, plus one (0: not searched). */
         int searched;

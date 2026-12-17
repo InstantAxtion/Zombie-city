@@ -20,9 +20,19 @@ final class Society {
         boolean warned;
         final ArrayList<Entity> crowd = new ArrayList<Entity>();
         final ArrayList<Entity> line = new ArrayList<Entity>();
+        /** ((1.3) The one playing, the couple, or the players: they keep to the middle. */
+        final ArrayList<Entity> centre = new ArrayList<Entity>();
+        float bx, by, bvx, bvy;
     }
 
     static final int G_PROTEST = 1, G_RUMOUR = 2, G_PANIC_BUY = 3, G_PRAYER = 4, G_VIGIL = 5;
+    /** ((1.3) Before it starts: a street musician, a wedding outside a church, a game in the park, a market. */
+    static final int G_BUSKER = 6, G_WEDDING = 7, G_MATCH = 8, G_MARKET = 9;
+    /**
+     * ((1.3) For the drawing: what's going on in the middle of the crowd now. kind, x, y (the one playing or the couple),
+     * and the ball's x, y. Null for nothing.
+     */
+    volatile float[] show;
     private Gathering now;
     private int protests, rumours, buys, prayers, vigils;
     private float gatherCd = 150, signT = 4, markT = 6, sirenT = -1, sirenEmit;
@@ -91,6 +101,12 @@ final class Society {
                 if (vigils < 1) startVigil();
                 return;
             }
+            // ((1.3) Before it starts: the city's ordinary days out.)
+            if (!w.outbreak && w.aftermath == World.AFTER_NONE) {
+                peacetime();
+                if (now != null) gatherCd = 120 + w.rnd.nextFloat() * 120;
+                return;
+            }
             if (!w.outbreak || w.aftermath != World.AFTER_NONE) return;
             int dead = w.zombieCount();
             // Early on, while most still think it can be handled: before the dead are everywhere.
@@ -105,6 +121,11 @@ final class Society {
         }
         Gathering g = now;
         g.t += dt;
+        // ((1.3) A day out ends when the alert goes out: everyone heads off home.)
+        if (g.kind >= G_BUSKER && (w.outbreak && w.alert >= 1 || w.aftermath != World.AFTER_NONE)) {
+            end(g, false);
+            return;
+        }
         for (int i = g.crowd.size() - 1; i >= 0; i--) {
             Entity e = g.crowd.get(i);
             if (e.dead || e.gather == null) g.crowd.remove(i);
@@ -119,12 +140,22 @@ final class Society {
             end(g, true);
             return;
         }
+        if (g.kind >= G_BUSKER) {
+            for (int i = g.centre.size() - 1; i >= 0; i--) if (g.centre.get(i).gather == null) g.centre.remove(i);
+            peaceStep(g, dt);
+            if (now == null) return;
+        }
         if (g.crowd.size() < 4 || g.t >= g.until) {
+            if (g.kind >= G_BUSKER) {
+                peaceEnd(g);
+                end(g, false);
+                return;
+            }
             w.dispatch.say(Dispatch.WHO_INFO, null, "News: The crowd at " + g.place + " is breaking up.", g.x, g.y);
             end(g, false);
             return;
         }
-        if ((g.lineT -= dt) <= 0) {
+        if (g.kind < G_BUSKER && (g.lineT -= dt) <= 0) {
             g.lineT = 22 + w.rnd.nextFloat() * 12;
             Entity v = g.crowd.get(w.rnd.nextInt(g.crowd.size()));
             if (g.kind == G_PROTEST) {
@@ -287,6 +318,171 @@ final class Society {
 
     private int vigilWait;
 
+    // ---- ((1.3) Before it starts: the city's days out ----
+
+    private static final String[] TUNES = {"a guitar", "a saxophone", "a fiddle", "an accordion", "steel drums", "a trumpet"};
+    private static final String[] BUSKING = {"is playing to a crowd", "has drawn a crowd", "has people dancing", "is getting a round of applause"};
+    private static final String[] STALLS = {"fruit and vegetables", "flowers", "bread and cakes", "honey and jam", "second-hand books"};
+
+    private String peaceName(Gathering g) {
+        switch (g.kind) {
+            case G_BUSKER: return "a street musician in " + g.place;
+            case G_WEDDING: return "a wedding at " + g.place;
+            case G_MATCH: return "a game in " + g.place;
+            default: return "the market in " + g.place;
+        }
+    }
+
+    private void peacetime() {
+        if (w.city.openAreas.isEmpty()) return;
+        int pick = w.rnd.nextInt(4);
+        if (pick == 1) {
+            // A wedding: a church with nobody hiding in it.
+            City.Building best = null;
+            for (City.Building b : w.city.buildings)
+                if (!b.collapsed && (b.kind == City.CHURCH || b.kind == City.SPIRE) && (best == null || w.rnd.nextFloat() < 0.4f)) best = b;
+            if (best == null) pick = 0;
+            else {
+                Gathering g = gather(G_WEDDING, best, "the church on " + street(best), 14, 26, null);
+                if (g == null) return;
+                g.until = 110 + w.rnd.nextFloat() * 50;
+                centre(g, 2, 1, 0);
+                w.emit(Sfx.BELL, g.x, g.y);
+                w.dispatch.say(Dispatch.WHO_INFO, null, "Wedding bells at " + g.place + ": the guests are waiting outside for the happy couple.", g.x, g.y);
+                w.stats.card("A wedding at " + g.place, g.x, g.y);
+                return;
+            }
+        }
+        // The others: out in a park or a square.
+        float[] area = null;
+        for (int k = 0; k < 10; k++) {
+            float[] a = w.city.openAreas.get(w.rnd.nextInt(w.city.openAreas.size()));
+            if (a[2] == 2) continue;
+            // A game wants grass; music and a market a square if there is one.
+            if (pick == 2 ? a[2] == 0 : a[2] == 1 || area == null) area = a;
+            if (pick == 2 ? a[2] == 0 : a[2] == 1) break;
+        }
+        if (area == null) return;
+        float[] at = w.dailyLife.areaPoint(area);
+        if (at == null) return;
+        String place = w.city.placeName(at[0], at[1]);
+        if (pick == 2) {
+            Gathering g = gather(G_MATCH, null, place, 14, 24, at);
+            if (g == null) return;
+            g.until = 130 + w.rnd.nextFloat() * 70;
+            centre(g, 8, 2, 14);
+            g.bx = g.x;
+            g.by = g.y;
+            w.dispatch.say(Dispatch.WHO_INFO, null, "A pick-up game of football in " + place + " has drawn a crowd.", g.x, g.y);
+            w.stats.card("A football game in " + place, g.x, g.y);
+        } else if (pick == 3) {
+            Gathering g = gather(G_MARKET, null, place, 14, 28, at);
+            if (g == null) return;
+            g.until = 150 + w.rnd.nextFloat() * 90;
+            w.dispatch.say(Dispatch.WHO_INFO, null, "It's market day in " + place + ": stalls selling " + STALLS[w.rnd.nextInt(STALLS.length)]
+                    + " and " + STALLS[w.rnd.nextInt(STALLS.length)] + ".", g.x, g.y);
+            w.stats.card("Market day in " + place, g.x, g.y);
+        } else {
+            Gathering g = gather(G_BUSKER, null, place, 8, 16, at);
+            if (g == null) return;
+            g.until = 100 + w.rnd.nextFloat() * 60;
+            centre(g, 1, 1, 0);
+            w.dispatch.say(Dispatch.WHO_INFO, null, "A street musician with " + TUNES[w.rnd.nextInt(TUNES.length)] + " is playing in " + place + ".", g.x, g.y);
+            w.stats.card("A street musician in " + place, g.x, g.y);
+        }
+    }
+
+    /** Some of the crowd go in the middle: the one playing, the couple, the players. */
+    private void centre(Gathering g, int n, int mode, float spread) {
+        for (int i = 0; i < g.crowd.size() && g.centre.size() < n; i++) {
+            Entity e = g.crowd.get(i);
+            float[] p = mode == 1 && n == 2 ? w.city.findWalkable(g.x + (g.centre.size() * 2 - 1) * 3, g.y) : w.city.findWalkable(
+                    g.x + (w.rnd.nextFloat() * 2 - 1) * spread, g.y + (w.rnd.nextFloat() * 2 - 1) * spread);
+            if (p == null) p = new float[]{g.x, g.y};
+            e.gather = new float[]{g.x, g.y, p[0], p[1], mode};
+            g.centre.add(e);
+        }
+    }
+
+    private void peaceStep(Gathering g, float dt) {
+        float sx = g.x, sy = g.y;
+        if (!g.centre.isEmpty()) {
+            Entity c = g.centre.get(0);
+            sx = c.x;
+            sy = c.y;
+        }
+        if (g.kind == G_MATCH) {
+            // The ball: kicked about between the players, kept on the pitch.
+            if (!g.centre.isEmpty() && w.rnd.nextFloat() < dt * 1.2f) {
+                Entity k = g.centre.get(w.rnd.nextInt(g.centre.size()));
+                if (World.hypot(k.x - g.bx, k.y - g.by) < 14) {
+                    float a = w.rnd.nextFloat() * World.TAU, sp = 25 + w.rnd.nextFloat() * 35;
+                    g.bvx = (float) Math.cos(a) * sp;
+                    g.bvy = (float) Math.sin(a) * sp;
+                } else {
+                    // Nobody near it: it rolls to whoever's closest.
+                    float d = (float) World.hypot(k.x - g.bx, k.y - g.by) + 0.001f;
+                    g.bvx = (k.x - g.bx) / d * 20;
+                    g.bvy = (k.y - g.by) / d * 20;
+                }
+            }
+            float nx = g.bx + g.bvx * dt, ny = g.by + g.bvy * dt;
+            if (World.hypot(nx - g.x, ny - g.y) > 24 || w.city.solidAt(nx, ny)) {
+                g.bvx = -g.bvx * 0.5f;
+                g.bvy = -g.bvy * 0.5f;
+            } else {
+                g.bx = nx;
+                g.by = ny;
+            }
+            g.bvx *= 1 - Math.min(1, dt * 1.5f);
+            g.bvy *= 1 - Math.min(1, dt * 1.5f);
+            if ((g.lineT -= dt) <= 0 && w.rnd.nextFloat() < 0.5f) {
+                g.lineT = 25 + w.rnd.nextFloat() * 20;
+                w.dispatch.say(Dispatch.WHO_INFO, null, "Goal! A cheer goes up from the game in " + g.place + ".", g.x, g.y);
+            }
+        } else if (g.kind == G_BUSKER) {
+            if ((g.lineT -= dt) <= 0) {
+                g.lineT = 30 + w.rnd.nextFloat() * 20;
+                w.dispatch.say(Dispatch.WHO_INFO, null, "The street musician in " + g.place + " " + BUSKING[w.rnd.nextInt(BUSKING.length)] + ".", g.x, g.y);
+            }
+        } else if (g.kind == G_WEDDING) {
+            // The couple come out to bells and confetti.
+            if (!g.warned && g.t > 20) {
+                g.warned = true;
+                w.emit(Sfx.BELL, g.x, g.y);
+                confetti(sx, sy, 60);
+                w.dispatch.say(Dispatch.WHO_INFO, null, "The happy couple are out of " + g.place + " to cheers and confetti.", g.x, g.y);
+            }
+            g.lineT = 999;
+        } else g.lineT = 999;
+        // (Written in place: a new array every step was garbage for the collector.)
+        float[] sh = show;
+        if (sh == null) show = sh = new float[5];
+        sh[0] = g.kind;
+        sh[1] = sx;
+        sh[2] = sy;
+        sh[3] = g.bx;
+        sh[4] = g.by;
+    }
+
+    private void confetti(float x, float y, int n) {
+        int[] cols = {0xFFFFFFFF, 0xFFF4A6C8, 0xFFA6D8F4, 0xFFF4E3A6, 0xFFB8F4A6};
+        for (int k = 0; k < n; k++) {
+            float a = w.rnd.nextFloat() * World.TAU, sp = 10 + w.rnd.nextFloat() * 30;
+            w.effects.particle(x, y, (float) Math.cos(a) * sp, (float) Math.sin(a) * sp, 1.5f + w.rnd.nextFloat() * 1.5f, 1.2f,
+                    cols[k % cols.length], World.P_DOT);
+        }
+    }
+
+    private void peaceEnd(Gathering g) {
+        if (g.kind == G_WEDDING) {
+            w.emit(Sfx.BELL, g.x, g.y);
+            confetti(g.x, g.y, 40);
+        }
+        if (g.kind == G_MATCH)
+            w.dispatch.say(Dispatch.WHO_INFO, null, "The game in " + g.place + " is over. " + (w.rnd.nextBoolean() ? "The shirts won." : "The skins won."), g.x, g.y);
+    }
+
     private String street(City.Building b) {
         String p = w.city.placeName(b.doorX, b.doorY);
         int amp = p.indexOf(" & ");
@@ -329,10 +525,13 @@ final class Society {
     }
 
     private boolean free(Entity e) {
+        // ((1.3) Before it starts, only those out and about: not someone at home or at work.)
+        if (!w.outbreak && e.stayIn != null) return false;
         return !e.dead && e.type == Entity.CIVILIAN && e != w.controlled && !e.infected && e.task == Dispatch.T_NONE && e.leader == null
                 && e.fleeTimer <= 0 && e.gather == null && e.crowdAt == null && e.roof == null && !e.caravan && !e.militia && e.holdout == null
                 && e.base == null && e.raid == null && e.scavenge == null && !e.inmate && e.zone == null && e.ride == null && e.rig == null
-                && e.riotUntil <= w.time && e.bitPlan == 0;
+                && e.riotUntil <= w.time && e.bitPlan == 0
+                && e.mourn == null && e.aidFor == null;
     }
 
     /** Riot police (or any police) between the crowd and the doors. */
@@ -368,6 +567,8 @@ final class Society {
     }
 
     private void end(Gathering g, boolean run) {
+        show = null;
+        g.centre.clear();
         for (Entity e : g.crowd) release(e, run);
         for (Entity e : g.line) if (!e.dead && e.task == Dispatch.T_HOLD) Dispatch.release(e);
         g.crowd.clear();
@@ -401,9 +602,29 @@ final class Society {
             }
         }
         float dx = g[2] - e.x, dy = g[3] - e.y;
+        // ((1.3) The players in a game run about after the ball.)
+        if (g.length > 4 && g[4] == 2 && (w.rnd.nextFloat() < dt * 1.5f || dx * dx + dy * dy < 25)) {
+            Gathering gg = now;
+            if (gg != null) {
+                float[] p = w.city.findWalkable(gg.bx + w.rnd.nextFloat() * 24 - 12, gg.by + w.rnd.nextFloat() * 24 - 12);
+                if (p != null && World.hypot(p[0] - g[0], p[1] - g[1]) < 26) {
+                    g[2] = p[0];
+                    g[3] = p[1];
+                }
+            }
+            w.wilds.walkToSpot(e, g[2], g[3], e.speed * 1.4f);
+            return true;
+        }
         if (dx * dx + dy * dy < 25) {
+            // ((1.3) The one in the middle stays put.)
+            if (g.length > 4 && g[4] == 1) {
+                w.movement.steer(e, 0, 0, 0);
+                return true;
+            }
             // A new place in the crowd every so often.
-            float a = w.rnd.nextFloat() * World.TAU, r = 6 + w.rnd.nextFloat() * 30;
+            // ((1.3) For a day out, round the edge: a ring of people watching, not a crush in the middle.)
+            boolean ring = e.gatherKind >= G_BUSKER && e.gatherKind != G_MARKET;
+            float a = w.rnd.nextFloat() * World.TAU, r = ring ? (e.gatherKind == G_MATCH ? 30 : 13) + w.rnd.nextFloat() * 14 : 6 + w.rnd.nextFloat() * 30;
             float[] p = w.city.findWalkable(g[0] + (float) Math.cos(a) * r, g[1] + (float) Math.sin(a) * r);
             if (p != null) {
                 g[2] = p[0];
@@ -421,6 +642,7 @@ final class Society {
     Object[] watchable() {
         Gathering g = now;
         if (g == null || g.crowd.isEmpty()) return null;
+        if (g.kind >= G_BUSKER) return new Object[]{g.centre.isEmpty() ? g.crowd.get(0) : g.centre.get(0), World.cap(peaceName(g))};
         return new Object[]{g.crowd.get(0), g.kind == G_PROTEST ? "The protest at City Hall" : g.kind == G_VIGIL ? "The vigil at " + g.place : "The crowd at " + g.place};
     }
 
@@ -569,6 +791,7 @@ final class Society {
     void read(java.io.DataInputStream in) throws java.io.IOException {
         loaded = true;
         now = null;
+        show = null;
         sirensDone = in.readBoolean();
         protests = in.readInt();
         rumours = in.readInt();

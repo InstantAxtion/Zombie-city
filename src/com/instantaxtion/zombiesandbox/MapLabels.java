@@ -164,7 +164,9 @@ final class MapLabels {
                 float ly = city0.islandLabel != null ? city0.islandLabel[i * 2 + 1] : (q[1] + q[3]) / 2f * City.T;
                 float sx = gv.screenX(lx), sy = gv.screenY(ly);
                 if (sx < -200 * gv.dp || sx > gv.getWidth() + 200 * gv.dp || sy < 20 * gv.dp || sy > gv.barTop) continue;
-                String label = spaced(city0.islandNames[i]);
+                // ((1.3) Spaced out once, not every frame.)
+                String label = gv.spacedIslands.get(city0.islandNames[i]);
+                if (label == null) gv.spacedIslands.put(city0.islandNames[i], label = spaced(city0.islandNames[i]));
                 float tw = gv.text.measureText(label);
                 gv.oval.set(sx - tw / 2, sy - 17 * gv.dp, sx + tw / 2, sy + 4 * gv.dp);
                 if (!claim(gv.oval)) continue;

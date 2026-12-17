@@ -2,11 +2,21 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "1.2";
-    static final int VERSION_CODE = 1200;
+    static final String VERSION = "1.3";
+    static final int VERSION_CODE = 1300;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "1.3  -  Everyday Life",
+                    "Before it starts: street musicians in the squares, weddings outside the churches with bells and confetti, football in the park, and market days.",
+                    "Family members stop and grieve by the ones they lost, if the dead aren't close. They run if the body starts to move.",
+                    "Strangers patch up people who are hurt once it's safe to stop.",
+                    "Families leave a note on the front door saying which safe zone they went to. Tap the house to read it.",
+                    "Life goes on in the safe zones: babies born, weddings, a school for the children, songs round the fire, and soup when food runs short.",
+                    "A wall of missing posters goes up by City Hall. Afterwards, survivors find the people they lost.",
+                    "Performance: fewer throwaway objects every frame for roof signs and island names.",
+            },
             {
                     "1.2  -  The Defenders",
                     "Police cruisers use their loudspeakers to tell people nearby to head for the safe zones.",

@@ -2079,6 +2079,7 @@ final class GameView extends View implements Menu.Host {
 
     /** (11.5) The districts' names, letter-spaced for the map. */
     final java.util.HashMap<City.District, String> spacedNames = new java.util.HashMap<City.District, String>();
+    final java.util.HashMap<String, String> spacedIslands = new java.util.HashMap<String, String>();
 
     /** Map labels already placed this frame: a label that would land on one of them (or on the panels) is skipped. */
     final RectF[] placed = new RectF[80];

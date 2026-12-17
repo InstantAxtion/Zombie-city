@@ -110,6 +110,7 @@ final class Death {
     void onDeath(Entity e) {
         w.stories.died(e);
         w.dynamics.died(e);
+        w.neighbours.died(e);
         if (e.alpha) w.zombieAI.alphaDown(e);
         if (e.type == Entity.GIANT) w.zombieAI.giantDown(e);
         if (e.type == Entity.COP) w.copsLost++;

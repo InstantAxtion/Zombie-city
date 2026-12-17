@@ -292,15 +292,27 @@ final class Inspector {
         if (e.bitPlan == 2 && e.infected) return "Bitten - walking off alone";
         if (e.caravan) return "Leading a caravan of survivors to a safe zone";
         if (e.crowdAt != null) return e.brokeOut ? "Breaking out of the quarantine" : "In the crowd at the quarantine line";
-        if (e.gather != null) {
+        float[] gth = e.gather;
+        if (gth != null) {
             switch (e.gatherKind) {
                 case Society.G_PROTEST: return "At the protest outside City Hall";
                 case Society.G_RUMOUR: return "Heard there's a vaccine; in the crowd for it";
                 case Society.G_PANIC_BUY: return "Stocking up before it gets worse";
                 case Society.G_PRAYER: return "Praying outside the church";
+                // ((1.3) Days out before it all started.)
+                case Society.G_BUSKER: return gth.length > 4 ? "Busking in the street" : "Listening to a street musician";
+                case Society.G_WEDDING: return gth.length > 4 ? "Just married!" : "A guest at a wedding";
+                case Society.G_MATCH: return gth.length > 4 ? "Playing football in the park" : "Watching a football game";
+                case Society.G_MARKET: return "Browsing the market stalls";
                 default: return "At the candlelight vigil";
             }
         }
+        // ((1.3) Grieving; helping someone hurt.)
+        if (e.mourn != null) {
+            String who = e.mournFor;
+            return "Grieving for " + (who != null ? who : "someone they lost");
+        }
+        if (e.aidFor != null) return "Patching up someone who's hurt";
         String s = doingNow(e);
         // ((11.3) And how they're holding up.) ((12.0) Both, when it's both.)
         boolean hurt = e.hp < e.maxHp * 0.35f;
@@ -524,6 +536,9 @@ final class Inspector {
             if (b.smashed || b.looted) lines.add((b.smashed ? "Windows smashed" : "") + (b.smashed && b.looted ? ", " : "")
                     + (b.looted ? "shelves stripped bare" : ""));
         }
+        // ((1.3) The note the family left.)
+        String note = b.note;
+        if (note != null && !b.collapsed) lines.add("On the door: \"" + note + "\"");
         String role = null;
         switch (b.kind) {
             case City.POWER: role = gv.world.blackout ? "BLACKOUT: overrun. Clear the zombies out to get the power back." : "Keeps the lights, sirens and broadcasts on"; break;

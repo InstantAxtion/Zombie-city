@@ -555,7 +555,81 @@ final class WorldRenderer {
      * ((1.1) The search marks sprayed by the doors of buildings where a group held out (an orange X: the number of dead
      * found at the bottom), and the civil-defence siren poles, rings going out from them while they sound.
      */
+    /** ((1.3) A day out before it all started: notes over a street musician, the ball in a game, the market's stalls, a heart over a wedding. */
+    private void drawDayOut(Canvas c, int kind, float x, float y, float ballX, float ballY, float vx0, float vy0, float vx1, float vy1) {
+        if (gv.scale / gv.dp < 0.8f) return;
+        float t = gv.world.time;
+        if (x < vx0 - 40 || x > vx1 + 40 || y < vy0 - 40 || y > vy1 + 40) return;
+        gv.labelPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+        gv.labelPaint.setFakeBoldText(true);
+        if (kind == Society.G_BUSKER) {
+            gv.labelPaint.setTextSize(4.5f);
+            for (int k = 0; k < 3; k++) {
+                float ph = (t * 0.55f + k / 3f) % 1f;
+                gv.labelPaint.setColor(((int) (255 * (1 - ph)) << 24) | 0xFFE680);
+                c.drawText(k == 1 ? "\u266B" : "\u266A", x + (float) Math.sin(t * 2 + k * 2.1f) * 4, y - 5 - ph * 15, gv.labelPaint);
+            }
+        } else if (kind == Society.G_WEDDING) {
+            gv.labelPaint.setTextSize(5.5f);
+            gv.labelPaint.setColor(0xFFF06292);
+            c.drawText("\u2665", x, y - 6 - (float) Math.abs(Math.sin(t * 2)) * 2, gv.labelPaint);
+        } else if (kind == Society.G_MATCH && ballX != 0) {
+            gv.fill.setColor(0xFFFFFFFF);
+            c.drawCircle(ballX, ballY, 1.2f, gv.fill);
+            gv.stroke.setColor(0xFF202020);
+            gv.stroke.setStrokeWidth(0.3f);
+            c.drawCircle(ballX, ballY, 1.2f, gv.stroke);
+        } else if (kind == Society.G_MARKET) {
+            // The stalls round the square, each with its striped awning.
+            int[] cols = {0xFFC62828, 0xFF2E7D32, 0xFF1565C0, 0xFFF9A825, 0xFF6A1B9A};
+            for (int k = 0; k < 6; k++) {
+                float a = k * World.TAU / 6 + 0.3f, sx = x + (float) Math.cos(a) * 24, sy = y + (float) Math.sin(a) * 24;
+                gv.fill.setColor(0xFFF5F5F0);
+                c.drawRect(sx - 4, sy - 2.5f, sx + 4, sy + 2.5f, gv.fill);
+                gv.fill.setColor(cols[k % cols.length]);
+                for (int j = 0; j < 4; j += 2) c.drawRect(sx - 4 + j * 2, sy - 2.5f, sx - 2 + j * 2, sy + 2.5f, gv.fill);
+            }
+        }
+    }
+
+    /** ((1.3) Notes pinned to front doors, and the wall of missing posters. */
+    private void drawNeighbours(Canvas c, float vx0, float vy0, float vx1, float vy1) {
+        if (gv.scale / gv.dp < 1.2f) return;
+        float[][] ns = gv.world.neighbours.notes;
+        if (ns.length > 0) {
+            for (float[] m : ns) {
+                if (m[0] < vx0 - 20 || m[0] > vx1 + 20 || m[1] < vy0 - 20 || m[1] > vy1 + 20) continue;
+                // On the other side of the door from a search mark.
+                float ox = m[0] + (float) Math.sin(m[2]) * 5 - (float) Math.cos(m[2]) * 1.2f;
+                float oy = m[1] - (float) Math.cos(m[2]) * 5 - (float) Math.sin(m[2]) * 1.2f;
+                gv.fill.setColor(0xFFF8F6EC);
+                c.drawRect(ox - 1.6f, oy - 2, ox + 1.6f, oy + 2, gv.fill);
+                gv.stroke.setColor(0xFF5A5A5A);
+                gv.stroke.setStrokeWidth(0.25f);
+                for (int k = 0; k < 3; k++) c.drawLine(ox - 1.1f, oy - 1.1f + k * 1.1f, ox + (k == 2 ? 0.2f : 1.1f), oy - 1.1f + k * 1.1f, gv.stroke);
+            }
+        }
+        float[] b = gv.world.neighbours.board;
+        if (b != null && b[0] > vx0 - 30 && b[0] < vx1 + 30 && b[1] > vy0 - 30 && b[1] < vy1 + 30) {
+            // A board on two legs, covered in posters.
+            gv.fill.setColor(0xFF6D4C30);
+            c.drawRect(b[0] - 11, b[1] - 6, b[0] + 11, b[1] + 6, gv.fill);
+            int n = (int) b[2];
+            for (int k = 0; k < n; k++) {
+                int col = k % 8, row = (k / 8) % 6;
+                float px = b[0] - 10 + col * 2.6f + ((k * 7) % 3) * 0.2f, py = b[1] - 5.4f + row * 1.85f;
+                gv.fill.setColor((k * 37) % 5 == 0 ? 0xFFF2E6A0 : 0xFFF4F4EE);
+                c.drawRect(px, py, px + 2.2f, py + 1.6f, gv.fill);
+            }
+        }
+    }
+
     void drawSocietyMarks(Canvas c, float vx0, float vy0, float vx1, float vy1) {
+        float[] sh = gv.world.society.show;
+        if (sh != null) drawDayOut(c, (int) sh[0], sh[1], sh[2], sh[3], sh[4], vx0, vy0, vx1, vy1);
+        float[] zs = gv.world.neighbours.zoneShow;
+        if (zs != null) drawDayOut(c, (int) zs[0], zs[1], zs[2], 0, 0, vx0, vy0, vx1, vy1);
+        drawNeighbours(c, vx0, vy0, vx1, vy1);
         float[][] ms = gv.world.society.marks;
         if (ms.length > 0 && gv.scale / gv.dp > 1.2f) {
             gv.stroke.setColor(0xFFF07A1E);

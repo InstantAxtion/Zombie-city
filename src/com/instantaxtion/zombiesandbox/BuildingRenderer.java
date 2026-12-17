@@ -80,6 +80,16 @@ final class BuildingRenderer {
      * ((1.1) SOS or HELP painted big across a roof by those holding out inside, in white with a hand-done wobble, and
      * underneath how many say they're still alive.
      */
+    /** ((1.3) "12 ALIVE", made once per number: a new string every frame for every roof was garbage on a phone. */
+    private final String[] aliveTexts = new String[64];
+
+    private String aliveText(int n) {
+        if (n >= aliveTexts.length) return n + " ALIVE";
+        String t = aliveTexts[n];
+        if (t == null) aliveTexts[n] = t = n + " ALIVE";
+        return t;
+    }
+
     private void drawRoofSign(Canvas c, City.Building b, float cx, float cy, float s, float a) {
         float bw = (b.x1 - b.x0) * s, bh = (b.y1 - b.y0) * s;
         float mx = cx + ((b.x0 + b.x1) / 2 - cx) * s, my = cy + ((b.y0 + b.y1) / 2 - cy) * s;
@@ -100,7 +110,7 @@ final class BuildingRenderer {
         c.drawText(text, mx, ty, gv.labelPaint);
         if (alive > 0 && size * 0.38f * gv.scale >= 4f) {
             gv.labelPaint.setTextSize(size * 0.38f);
-            c.drawText(alive + " ALIVE", mx, ty + size * 0.48f, gv.labelPaint);
+            c.drawText(aliveText(alive), mx, ty + size * 0.48f, gv.labelPaint);
         }
         c.restore();
         gv.labelPaint.setAlpha(255);
