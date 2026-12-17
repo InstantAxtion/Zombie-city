@@ -662,8 +662,8 @@ final class SaveGame {
             int n = in.readInt();
             for (int i = 0; i < n; i++) {
                 int v = in.readInt();
-                // ((31.5) Only the maps and sizes on offer.)
-                if ((i == CityConfig.OPT_PRESET && CityConfig.retired(i, v)) || (i == CityConfig.OPT_SIZE && CityConfig.retired(i, v))
+                // ((31.5) Only the maps and sizes on offer. ((1.9) And Tiny, which normalize still builds: the tests' size.))
+                if ((i == CityConfig.OPT_PRESET && CityConfig.retired(i, v)) || (i == CityConfig.OPT_SIZE && v != CityConfig.TINY && CityConfig.retired(i, v))
                         || (i == CityConfig.OPT_COUNTRY && v != Country.USA))
                     throw new IOException("This save's map is no longer in the game");
                 if (i < cfg.v.length) cfg.v[i] = Math.max(0, Math.min(cfg.values(i).length - 1, v));

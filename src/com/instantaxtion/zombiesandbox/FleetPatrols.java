@@ -649,7 +649,8 @@ final class FleetPatrols {
      */
     /** ((30.8) Officers to a patrol car: four on map version 50 (see Population.roadCars), two before. */
     int crewOf() {
-        return 4;
+        // ((1.9) Realism: two to a car, as most departments run them (four since 30.8, to thin the traffic).)
+        return CityConfig.REALISM ? 2 : 4;
     }
 
     /** ((30.8) Police cars already stopped (at a scene, or waiting for their officers) close round this one. */

@@ -327,6 +327,33 @@ final class Combat {
      * zombie that's running.
      */
     float headshotChance(Entity e, Entity t, float d, float range) {
+        float c = headshotBase(e, t, d, range);
+        return CityConfig.REALISM ? c * realHead(e) : c;
+    }
+
+    /**
+     * ((1.9) Realism: real-world hit rates. Police in real shootings hit with about one shot in three, soldiers in two
+     * in five, a frightened civilian one in five, a sniper or marksman five in six. Measured at the dead in a full
+     * outbreak, the game had police hitting with 71% of shots and soldiers 66%.)
+     */
+    static final float AIM_COP = 0.43f, AIM_SOLDIER = 0.6f, AIM_CIVILIAN = 0.36f, AIM_SCOPED = 0.88f;
+    /**
+     * ((1.9) And of the hits, how many find the head: about one in five for police and soldiers, one in eight for a
+     * civilian (2.5% of a soldier's hits and 11% of the police's before, by measure).)
+     */
+    static final float HEAD_COP = 1.9f, HEAD_SOLDIER = 8.8f, HEAD_CIVILIAN = 3.2f;
+
+    static float realAim(Entity e) {
+        if (e.role == Entity.ROLE_SNIPER || e.role == Entity.ROLE_MARKSMAN) return AIM_SCOPED;
+        return e.type == Entity.COP ? AIM_COP : e.type == Entity.SOLDIER ? AIM_SOLDIER : AIM_CIVILIAN;
+    }
+
+    static float realHead(Entity e) {
+        if (e.role == Entity.ROLE_SNIPER || e.role == Entity.ROLE_MARKSMAN) return 1;
+        return e.type == Entity.COP ? HEAD_COP : e.type == Entity.SOLDIER ? HEAD_SOLDIER : HEAD_CIVILIAN;
+    }
+
+    private float headshotBase(Entity e, Entity t, float d, float range) {
         // ((12.4) The more of them someone has put down, the surer their aim at the head: a third as likely again for
         // each rank, up to more than twice as likely for the elite. Nobody has to learn it first now: the 11.7 body
         // shots until word got round are gone.)
@@ -411,6 +438,7 @@ final class Combat {
         boolean soldier = e.type == Entity.SOLDIER;
         e.ammo--;
         w.shotsFired++;
+        if (t.isUndead()) w.shotsBy[e.type]++;
         handling(e, soldier, d);
         float dmg = shotDmg, accuracy = shotAccuracy;
         if (e.weapon == Entity.W_SHOTGUN && d < 60) pellets(e, t, dmg);
@@ -428,6 +456,7 @@ final class Combat {
         if (marked) hit *= 1.25f;
         if (World.COVER && !t.isUndead() && !marked && w.armedAI.inCover(t, e.x, e.y)) hit *= 0.5f;
         if (World.COVER) hit *= 1 - 0.45f * e.suppress;
+        if (CityConfig.REALISM) hit *= realAim(e);
         if (w.rnd.nextFloat() < hit) hits(e, t, d, range, dmg, mx, my);
         else misses(e, t, d, dmg, mx, my);
         muzzle(e, soldier, mx, my);
@@ -581,6 +610,10 @@ final class Combat {
         // Only a hit to the head really stops a zombie; body shots just wear it down.
         boolean headshot = t.isUndead() && w.rnd.nextFloat() < headshotChance(e, t, d, range) * (t.armored ? 0.6f : 1) * (t.type == Entity.BRUTE ? 0.4f : t.type == Entity.BRUISER ? 0.7f : 1)
                 * (t.spottedUntil > w.time && e.isArmed() ? World.SPOTTED_AIM : 1);
+        if (t.isUndead()) {
+            w.hitsBy[e.type]++;
+            if (headshot) w.headsBy[e.type]++;
+        }
         if (headshot && t.type == Entity.GIANT) {
             // ((25.0) A shot to a giant's head hurts it, and no more.)
             t.hp -= dmg * World.GUN_DAMAGE * 8;

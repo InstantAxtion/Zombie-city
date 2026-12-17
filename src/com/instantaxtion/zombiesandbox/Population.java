@@ -58,7 +58,7 @@ final class Population {
         stockArmouries();
         baseStrengths();
         // Every city with a police station has a SWAT team (two on the big maps).
-        w.dispatch.swatTeams = w.city.nearestFacility(City.FACILITY_POLICE, 0, 0) == null ? 0 : w.city.w >= 300 ? 2 : 1;
+        w.dispatch.swatTeams = w.city.nearestFacility(City.FACILITY_POLICE, 0, 0) == null ? 0 : w.city.w >= 300 && !CityConfig.REALISM ? 2 : 1;
         w.exodus.launchBoats();
         if (w.courtArmoury != null) w.courtArmoury.ammo = 1200 * World.AMMO_MORE;
         w.inmates = 0;
@@ -81,8 +81,9 @@ final class Population {
         marksmenAndAgents(cfg);
         mountedAndTraffic(cfg, stations);
         if (w.city.prison != null) populatePrison();
-        w.dispatch.riotVans = Math.min(3, stations);
-        w.dispatch.bearcats = Math.min(3, stations);
+        // ((1.9) Realism: a city this size has one tactical team and one riot squad, not three of each.)
+        w.dispatch.riotVans = Math.min(CityConfig.REALISM ? 1 : 3, stations);
+        w.dispatch.bearcats = Math.min(CityConfig.REALISM ? 1 : 3, stations);
         w.dispatch.policeAir = stations > 0 ? 2 : 0;
         stationUnits();
         populateWilds(cops > 0);
@@ -143,7 +144,8 @@ final class Population {
      */
     int roadCars(int cars) {
         // (Every officer, not five in six: nobody walks a beat now.)
-        return Math.max(1, (int) Math.ceil(cars / World.PATROL_SHARE / 2));
+        // ((1.9) Realism: two to a car again, so a car for each pair.)
+        return Math.max(1, (int) Math.ceil(cars / World.PATROL_SHARE / (CityConfig.REALISM ? 1 : 2)));
     }
 
     /** The police: most out in patrol cars, the rest at their precincts. */
@@ -200,7 +202,8 @@ final class Population {
     private void marksmenAndAgents(final CityConfig cfg) {
         // A marksman at each precinct (since 10.10).
         for (City.Facility f : w.city.facilities)
-            if (f.kind == City.FACILITY_POLICE && !f.fed) spawnCop(Entity.ROLE_MARKSMAN, f.x + w.rnd.nextFloat() * 20 - 10, f.y + w.rnd.nextFloat() * 20 - 10);
+            // ((1.9) Realism: not at a small town's station, which has no marksman of its own.)
+            if (f.kind == City.FACILITY_POLICE && !f.fed && !(CityConfig.REALISM && f.satellite)) spawnCop(Entity.ROLE_MARKSMAN, f.x + w.rnd.nextFloat() * 20 - 10, f.y + w.rnd.nextFloat() * 20 - 10);
         // ((16.9) The FBI field office's own agents, there from the start, with their cars on the lot (see
         // Fleet.stockStations). More of them on the bigger maps.)
         for (City.Facility f : w.city.facilities) {
@@ -660,7 +663,8 @@ final class Population {
                 // shamble and a 24 to 29 run, slower than anyone running from them (16 to 22 and 32 to 38 before).)
                 e.hp = 90;
                 e.radius = 3.8f;
-                e.speed = 12 + w.rnd.nextFloat() * 4;
+                // ((1.9) Realism: a shamble of 0.9 to 1.2 m/s (10 to 14), slower than anyone's walk.)
+                e.speed = CityConfig.REALISM ? 10 + w.rnd.nextFloat() * 4 : 12 + w.rnd.nextFloat() * 4;
                 e.runSpeed = 24 + w.rnd.nextFloat() * 5;
                 e.skin = w.rnd.nextBoolean() ? 0xFF7C9A5E : 0xFF8FA173;
                 break;
@@ -825,7 +829,8 @@ final class Population {
         // riot squads all stood by out at the hamlets.)
         ArrayList<City.Facility> sorted = new ArrayList<City.Facility>();
         for (City.Facility f : pol) if (!f.satellite && !f.fed) sorted.add(f);
-        for (City.Facility f : pol) if (f.satellite || f.fed) sorted.add(f);
+        // ((1.9) And only at them while there are any: with one or two city precincts, the rest went to the hamlets.)
+        if (sorted.isEmpty()) for (City.Facility f : pol) if (f.satellite || f.fed) sorted.add(f);
         pol = sorted;
         if (!pol.isEmpty()) {
             int have = 0, riot = 0;

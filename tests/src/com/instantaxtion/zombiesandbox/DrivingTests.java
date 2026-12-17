@@ -622,7 +622,7 @@ final class DrivingTests extends TestKit {
         c.v[CityConfig.OPT_SIZE] = CityConfig.TINY;
         c.v[CityConfig.OPT_ZOMBIES] = 3;
         v.startGame(c);
-        v.awaitLoad();
+        awaitLoad(v);
         draw(v, size);
         ((Menu) field(v, "menu")).screen = Menu.NONE;
         World w = (World) field(v, "world");

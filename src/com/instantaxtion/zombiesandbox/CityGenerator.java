@@ -266,12 +266,13 @@ final class CityGenerator extends CityPart {
             if (k == APARTMENT) b.capacity = Math.max(8, Math.min(40, l[2] * l[3] / 3));
             Random rr = new Random(l[5] * 31L + 7);
             if (b.capacity > 0) {
-                // Two people to a flat, a flat for every two tiles of floor, on every floor.
-                if (k == HOUSE) b.residents = 1 + rr.nextInt(4) + (l[2] * l[3] >= 24 ? 1 : 0);
-                else if (k == APARTMENT) b.residents = Math.min(160, l[2] * l[3] * Math.max(1, l[7]) / 9);
-                else if (k == SHOP && l[7] >= 2) b.residents = 1 + rr.nextInt(3);
-                // Some office blocks are flats (and some old buildings have flats upstairs).
-                else if (k == OFFICE && l[7] >= 2 && rr.nextFloat() < 0.2f) b.residents = Math.min(60, l[2] * l[3] * l[7] / 18);
+                // ((1.9) Real households: a house is one (1 to 6, 2.5 on average); a block of flats one flat of 80 m2 to
+                // every 100 m2 of floor (a tile is 3.5 m across on the map), 2.2 to a flat; flats over some shops; a few
+                // office blocks turned into flats.)
+                if (k == HOUSE) b.residents = household(rr);
+                else if (k == APARTMENT) b.residents = flats(l[2] * l[3] * Math.max(1, l[7]), rr);
+                else if (k == SHOP && l[7] >= 2 && rr.nextFloat() < 0.6f) b.residents = flats(l[2] * l[3] * (l[7] - 1), rr);
+                else if (k == OFFICE && l[7] >= 2 && rr.nextFloat() < 0.2f) b.residents = flats(l[2] * l[3] * l[7], rr);
                 // Home is somewhere the whole household can shelter.
                 b.capacity = Math.max(b.capacity, Math.min(b.residents, 40));
                 city.totalResidents += b.residents;
@@ -1590,6 +1591,21 @@ final class CityGenerator extends CityPart {
      * scaled up (or down) together. A house keeps to a household (nine at the most); what's left over goes into the
      * flats (apartment blocks, offices and shops with flats upstairs), in proportion to how many they had.
      */
+    /** ((1.9) Square metres of floor in a tile (3.52 m across on the map's scale). */
+    static final float TILE_M2 = 12.4f;
+
+    /** ((1.9) The people in one household: one in four live alone, a third in twos, the rest in families (2.5 on average). */
+    static int household(Random rr) {
+        float r = rr.nextFloat();
+        return r < 0.28f ? 1 : r < 0.63f ? 2 : r < 0.78f ? 3 : r < 0.91f ? 4 : r < 0.97f ? 5 : 6;
+    }
+
+    /** ((1.9) Everyone in the flats on this many tiles of floor: one 80 m2 flat to every 100 m2, each a household of about 2.2. */
+    static int flats(int floorTiles, Random rr) {
+        int units = Math.max(1, Math.round(floorTiles * TILE_M2 * 0.8f / 80f));
+        return Math.max(1, Math.round(units * (2.0f + rr.nextFloat() * 0.4f)));
+    }
+
     void balancePopulation(int target) {
         if (city.totalResidents <= 0 || target <= 0) return;
         float k = target / (float) city.totalResidents;

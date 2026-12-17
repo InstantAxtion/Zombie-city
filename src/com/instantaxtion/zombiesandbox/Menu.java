@@ -2279,7 +2279,7 @@ final class Menu {
                 // The seed is the one in the preview.
                 config.keepCity = false;
                 // ((29.0) Always Strong, with reinforcements, whatever the code or an older choice said.)
-                config.force = CityConfig.FORCE_STRONG;
+                config.force = CityConfig.REALISM ? 1 : CityConfig.FORCE_STRONG;
                 config.v[CityConfig.OPT_RESERVES] = CityConfig.RESERVES_ON;
                 host.startGame(config);
                 break;

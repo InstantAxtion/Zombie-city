@@ -372,6 +372,8 @@ final class World {
     float viewX0, viewY0, viewX1 = -1, viewY1 = -1;
     float fieldTimer;
     final int[] counts = new int[Entity.TYPE_COUNT];
+    /** ((1.9) Shots at the dead, by who fired (Entity type): fired, on target, and to the head. For the Stats and the balance. */
+    final int[] shotsBy = new int[Entity.TYPE_COUNT], hitsBy = new int[Entity.TYPE_COUNT], headsBy = new int[Entity.TYPE_COUNT];
     int humans, zombies, turned, zombiesKilled, civiliansLost;
     /** People who got away on evacuation trains. */
     int evacuated;
@@ -381,7 +383,9 @@ final class World {
     static float STAMINA_DRAIN = 0.1f;
     /** Balance: how much of a gun's damage counts against zombies, and how likely a bite is to infect. */
     // ((31.6) BITE_INFECT 2.2 to 1.9: the city wins more often.)
-    static float GUN_DAMAGE = 0.2f, BITE_INFECT = 1.9f;
+    // ((1.9) Realism: a bite that breaks the skin nearly always passes it on - 94 in 100 (76 before), the rest the
+    // ones that only caught a sleeve.)
+    static float GUN_DAMAGE = 0.2f, BITE_INFECT = CityConfig.REALISM ? 2.35f : 1.9f;
     /** Chance any hit on a zombie is a headshot that drops it on the spot. */
     static float HEADSHOT = 0.04f;
     /** ((12.1) Balance) How much of the time police and soldiers land the stopping shot they're trained for. */
@@ -389,7 +393,9 @@ final class World {
     /** (12.9) How close one of the dead can come before someone with an empty gun gets away from it. */
     static final float DRY_KEEP = 60;
     /** ((12.1) Balance) Chance a zombie brought down by body shots alone gets back up a few seconds later. */
-    static float GET_UP = 0.6f;
+    // ((1.9) Realism: only the brain stops one for good; brought down by the body alone, most get back up (85 in 100,
+    // from 60).)
+    static float GET_UP = CityConfig.REALISM ? 0.85f : 0.6f;
     /** How far (in tiles of walking) idle zombies can smell the living. */
     /** How far (in tiles, by the way round) the dead can smell the living: the street, not across town. */
     static int SCENT = 40;
@@ -540,11 +546,13 @@ final class World {
         City.Facility base = city.mainBase();
         int cops = cfg.cops(city.totalResidents), soldiers = cfg.soldiers(city.totalResidents);
         // (A small town's own police station out in the country has its own officers, on top of the city's.)
-        for (City.Facility f : city.facilities) if (f.kind == City.FACILITY_POLICE && f.satellite) cops += 6;
+        // ((1.9) Realism: a small town's department has three on shift.)
+        for (City.Facility f : city.facilities) if (f.kind == City.FACILITY_POLICE && f.satellite) cops += CityConfig.REALISM ? 3 : 6;
         // (10.35) The police always outnumber the army: every soldier on the map (both bases and the checkpoints)
         // comes to no more than two in five of the police force, the town's base taking most of it.
         int satBases = 0;
         for (City.Facility f : city.facilities) if (f.kind == City.FACILITY_BASE && f.satellite && f != base && !f.qrf) satBases++;
+        if (CityConfig.REALISM) return new int[]{cops, soldiers, satBases > 0 ? CityConfig.ARMORY_STAFF : 0};
         int military = Math.max(6, Math.round(cops * 0.4f) - city.checkpointPosts.size());
         int townShare = satBases > 0 && base != null ? military * 3 / 5 : military;
         int satEach = satBases > 0 ? Math.max(6, (military - (base != null ? townShare : 0)) / satBases) : 0;

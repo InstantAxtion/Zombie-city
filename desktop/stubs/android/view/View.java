@@ -19,6 +19,9 @@ public class View {
     public int getHeight() { return h; }
 
     /** (Desktop) The window's size changed. */
+    /** ((1.9) For the tests: the same as layoutTo. */
+    public void layout(int nw, int nh) { layoutTo(nw, nh); }
+
     public void layoutTo(int nw, int nh) {
         int ow = w, oh = h;
         w = nw;

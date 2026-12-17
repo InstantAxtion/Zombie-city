@@ -6,12 +6,12 @@ import java.lang.reflect.Field;
 /** Map generation: every preset and size, the 28.0 maps, islands and rivers, roads and routes, buildings. */
 final class MapTests extends TestKit {
     static void register() {
-        test("maps: every map builds, the classic map at every size, the themed maps with an army base; every city its own", FAST, 25, MapTests.class,
+        test("maps: every map on offer builds, with an army base; the sizes; every city its own", FAST, 25, MapTests.class,
                 "everyMapBuilds", "sizesAndOldSizes", "everyCityItsOwn");
         test("maps: the nine 28.0 maps - each its own place, one road network, base and police on it", FAST, 10, MapTests.class,
                 "bridgeSwampLighthouse");
-        test("maps: islands, the river, the theme park, the space center and the wild country", FULL, 15, MapTests.class,
-                "archipelagoRoads", "archipelagoPalms", "riverAndBridges", "riverStreets", "themePark", "spaceCenter", "countryside");
+        test("maps: islands and the wild country", FULL, 15, MapTests.class,
+                "archipelagoRoads", "archipelagoPalms", "countryside");
         test("roads and routes: one network, no roads to nowhere, drives joined up; the quick route tables agree with the long way", FAST, 20, MapTests.class,
                 "oneRoadNetwork", "quickRoutes", "keptSearch", "pickupGrid");
         test("buildings: kinds and uses, old layouts rebuild, landmarks paint, walk-in rooms, the prison, malls and FBI office", FULL, 25, MapTests.class,
@@ -19,24 +19,14 @@ final class MapTests extends TestKit {
     }
 
     static void everyMapBuilds() throws Exception {
-        // Every map at the smallest size; the classic map at every size. (Island maps at Tiny too, not the one size the
-        // game gives them: it's whether they build.)
-        for (int p = 0; p < CityConfig.PRESETS.length + 5; p++) {
-            // (Maps taken out of the game don't build.)
-            if (p < CityConfig.PRESETS.length && CityConfig.removed(p)) continue;
-            boolean sizes = p >= CityConfig.PRESETS.length;
-            // ((31.4) The maps on offer at the size the game gives them; the retired ones (and sizes) only have to build.)
-            boolean offered = !sizes && !CityConfig.retired(CityConfig.OPT_PRESET, p);
-            int size = sizes ? p - CityConfig.PRESETS.length + 1 : offered ? CityConfig.GIGANTIC : CityConfig.TINY;
-            CityConfig c = cfg(sizes ? 0 : p, size, 1000 + p);
-            c.v[CityConfig.OPT_SIZE] = size;
+        // ((1.9) The maps on offer (31.5: the others' code is gone), at the size the game gives them, each with an army base.)
+        for (int p : CityConfig.OFFERED) {
+            CityConfig c = cfg(p, CityConfig.GIGANTIC, 1000 + p);
             City city = new City(c, 0.1f);
             String name = CityConfig.PRESETS[c.v[CityConfig.OPT_PRESET]] + " size " + c.v[CityConfig.OPT_SIZE];
-            check(city.buildings.size() > (offered ? 500 : 10), name + " has buildings (" + city.buildings.size() + ")");
+            check(city.buildings.size() > 500, name + " has buildings (" + city.buildings.size() + ")");
+            check(city.mainBase() != null, name + " has an army base");
         }
-        // ((26.1) Every map has an army base: the themed ones too.)
-        for (int preset : new int[]{CityConfig.THEME_PARK, CityConfig.SPACE_CENTER, 9})
-            check(new City(cfg(preset, CityConfig.LARGE, 5), 0.1f).mainBase() != null, CityConfig.PRESETS[preset] + " has an army base");
     }
 
     static void sizesAndOldSizes() throws Exception {
@@ -178,118 +168,6 @@ final class MapTests extends TestKit {
             else if (b.kind == City.WAREHOUSE) outerOther++;
         }
         check(palms > 200 && outerHouses > 100 && outerOther < outerHouses / 10, "palms (" + palms + "), and houses, not works, on the outer islands (" + outerHouses + "/" + outerOther + ")");
-    }
-
-    static void riverAndBridges() throws Exception {
-        City city = new City(cfg(CityConfig.RIVER_CITY, CityConfig.SMALL, 2201));
-        check(city.river != null, "River City has a river");
-        int wet = 0;
-        for (int i = 0; i < city.tiles.length; i++) if (city.river[i] && city.tiles[i] == City.WATER) wet++;
-        int L = city.riverAcross ? city.w : city.h, mid = L / 2;
-        int bends = 0;
-        for (int a = 1; a < L; a++) if (city.riverEdge0[a] != city.riverEdge0[a - 1]) bends++;
-        check(wet > L * 6, "the river runs right across (" + wet + " tiles of water)");
-        check(bends > L / 20, "and winds (" + bends + " changes of course)");
-        check(city.riverBridges >= 2 && city.riverBridges <= 5, "a few bridges (" + city.riverBridges + ")");
-        // Each road bridge carries a street straight on: road at both ends, in line.
-        int aligned = 0, roadBridges = 0;
-        for (int a = 0; a < L; a++) {
-            int b0 = city.riverEdge0[a], b1 = city.riverEdge1[a];
-            int t0 = city.riverAcross ? b0 * city.w + a : a * city.w + b0, t1 = city.riverAcross ? b1 * city.w + a : a * city.w + b1;
-            if (city.bridge == null || !city.bridge[t0] || city.tiles[t0] != City.ROAD) continue;
-            roadBridges++;
-            int o0 = city.riverAcross ? (b0 - 1) * city.w + a : a * city.w + b0 - 1, o1 = city.riverAcross ? (b1 + 1) * city.w + a : a * city.w + b1 + 1;
-            // (A car parked at the end of one is still the street.)
-            if ((city.tiles[o0] == City.ROAD || city.tiles[o0] == City.CAR) && (city.tiles[o1] == City.ROAD || city.tiles[o1] == City.CAR)) aligned++;
-        }
-        check(roadBridges > 0 && aligned == roadBridges, "bridges line up with the streets (" + aligned + " of " + roadBridges + " tiles)");
-        // The far bank can be walked to.
-        int b0 = city.riverEdge0[mid] - 3, b1 = city.riverEdge1[mid] + 3;
-        float[] north = city.riverAcross ? city.findWalkable((mid + 0.5f) * City.T, b0 * City.T) : city.findWalkable(b0 * City.T, (mid + 0.5f) * City.T);
-        float[] south = city.riverAcross ? city.findWalkable((mid + 0.5f) * City.T, b1 * City.T) : city.findWalkable(b1 * City.T, (mid + 0.5f) * City.T);
-        int W = city.w, start = city.tileIndex(north[0], north[1]), goal = city.tileIndex(south[0], south[1]);
-        boolean[] seen = new boolean[W * city.h];
-        int[] q = new int[W * city.h];
-        int hd = 0, tl = 0;
-        q[tl++] = start;
-        seen[start] = true;
-        while (hd < tl && !seen[goal]) {
-            int cc = q[hd++];
-            int[] nb = {cc - 1, cc + 1, cc - W, cc + W};
-            for (int j : nb) if (j >= 0 && j < seen.length && !seen[j] && !city.solid[j]) { seen[j] = true; q[tl++] = j; }
-        }
-        check(seen[goal], "the far bank can be walked to");
-    }
-
-    static void riverStreets() throws Exception {
-        // River City: no street runs into the water but onto a bridge.
-        City rv = new City(cfg(CityConfig.RIVER_CITY, CityConfig.LARGE, 11), 0.1f);
-        int stubs = 0, wide = 0;
-        for (int y = 1; y < rv.h - 1; y++)
-            for (int x = 1; x < rv.w - 1; x++) {
-                int t = y * rv.w + x;
-                if (rv.tiles[t] != City.ROAD || (rv.bridge != null && rv.bridge[t])) continue;
-                // A road tile with water ahead along its way and road behind: a street ending in the river
-                // (however wide; a street along the bank, with the water at its side, is fine).
-                int dir = rv.roadDirAt(x, y);
-                boolean ns = rv.tiles[t - rv.w] == City.ROAD || rv.tiles[t + rv.w] == City.ROAD;
-                boolean we = rv.tiles[t - 1] == City.ROAD || rv.tiles[t + 1] == City.ROAD;
-                if (ns && !we && (rv.tiles[t - rv.w] == City.WATER || rv.tiles[t + rv.w] == City.WATER)) stubs++;
-                else if (we && !ns && (rv.tiles[t - 1] == City.WATER || rv.tiles[t + 1] == City.WATER)) stubs++;
-                else if (dir == 2 && ((rv.tiles[t - 1] == City.WATER && rv.tiles[t + 1] == City.ROAD) || (rv.tiles[t + 1] == City.WATER && rv.tiles[t - 1] == City.ROAD))) wide++;
-                else if (dir == 1 && ((rv.tiles[t - rv.w] == City.WATER && rv.tiles[t + rv.w] == City.ROAD) || (rv.tiles[t + rv.w] == City.WATER && rv.tiles[t - rv.w] == City.ROAD))) wide++;
-            }
-        // (A wide street's end a tile or two from the water at a junction on the bank, or the ring road at the
-        // map's edge, is allowed for.)
-        check(stubs == 0 && wide <= 3, "no street runs into the river (" + stubs + " tiles, " + wide + " wide)");
-        check(rv.riverC != null && rv.bankAt(rv.riverC.length / 2, true) < rv.bankAt(rv.riverC.length / 2, false), "the banks' true line is known");
-    }
-
-    static void themePark() throws Exception {
-        City city = new City(cfg(CityConfig.THEME_PARK, CityConfig.MASSIVE, 2501), 0.05f);
-        check(city.parkRect != null && city.ferry != null && city.causewayEnd != null, "the park, the ferry and the road to the mainland");
-        java.util.HashSet<String> rides = new java.util.HashSet<String>();
-        for (float[] d : city.decor) {
-            Landmarks.Def ld = (int) d[0] == City.D_LANDMARK ? Landmarks.get((int) d[5]) : null;
-            if (ld != null && ld.districts == 0) rides.add(ld.name);
-        }
-        check(rides.contains("Thunder Mountain Coaster") && rides.contains("Ferris Wheel") && rides.size() >= 8, "the coaster, the wheel and its rides: " + rides);
-        boolean clinic = false;
-        for (City.Building b : city.buildings) if (Variants.get(b.variant) != null && "Staff Clinic".equals(Variants.get(b.variant).name)) clinic = city.island((int) (b.x0 / City.T), (int) (b.y0 / City.T)) == 1;
-        check(clinic, "the staff clinic, in the staff town on the mainland");
-        // One bridge: the bridge tiles are all in one run across the strait.
-        int cols = 0;
-        for (int x = 0; x < city.w; x++) {
-            boolean any = false;
-            for (int y = 0; y < city.h; y++) if (city.bridge[y * city.w + x]) any = true;
-            if (any) cols++;
-        }
-        check(cols > 0 && cols <= 5, "one bridge to the mainland (" + cols + " columns of bridge)");
-        City other = new City(cfg(CityConfig.MEDIUM, 2502), 0.05f);
-        for (float[] d : other.decor) {
-            Landmarks.Def ld = (int) d[0] == City.D_LANDMARK ? Landmarks.get((int) d[5]) : null;
-            check(ld == null || ld.districts != 0, "no theme park rides elsewhere: " + (ld == null ? "" : ld.name));
-        }
-    }
-
-    static void spaceCenter() throws Exception {
-        City city = new City(cfg(CityConfig.SPACE_CENTER, CityConfig.MASSIVE, 2601), 0.05f);
-        java.util.HashSet<String> ours = new java.util.HashSet<String>();
-        for (float[] d : city.decor) {
-            Landmarks.Def ld = (int) d[0] == City.D_LANDMARK ? Landmarks.get((int) d[5]) : null;
-            if (ld != null && ld.districts == 0) ours.add(ld.name);
-        }
-        for (String n : new String[]{"Launch Pad A", "Vehicle Assembly Building", "Crawlerway", "Mission Control", "Landing Strip"})
-            check(ours.contains(n), n + " is there: " + ours);
-        boolean hangar = false;
-        for (City.Building b : city.buildings)
-            if (Variants.get(b.variant) != null && "Vehicle Assembly Building".equals(Variants.get(b.variant).name)) hangar = b.capacity >= 150 && b.doorX > 0;
-        check(hangar, "the assembly building takes people in");
-        City other = new City(cfg(CityConfig.MEDIUM, 2602), 0.05f);
-        for (float[] d : other.decor) {
-            Landmarks.Def ld = (int) d[0] == City.D_LANDMARK ? Landmarks.get((int) d[5]) : null;
-            check(ld == null || !ours.contains(ld.name), "none of the space center's on Metropolis: " + (ld == null ? "" : ld.name));
-        }
     }
 
     static void countryside() throws Exception {

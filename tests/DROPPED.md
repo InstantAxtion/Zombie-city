@@ -62,3 +62,16 @@ check can be brought back if it's missed; the old suite is `tests/src/.../GameTe
   three fifths, and still failed on a quarter of seeds: a column of backup cars stuck behind a car waiting at a
   junction knot gave up and let its officers out up to 860 away). Backup held up far from its call now looks for
   another way past up to three times; 36 to 40 of the 40 get out near the call on eight seeds.
+
+## 1.9: the suite running again
+
+The suite hadn't compiled since 31.5, which took out the retired maps and a few methods only the tests still used.
+`test.sh` now builds on the desktop version's Android stand-ins (`desktop/stubs`, kept up with the game) instead of
+`tests/stubs`. The removed methods are back as test helpers (`TestKit.awaitLoad`, `wireAt`, `aidFor`, `restorePost`)
+or read-only accessors (`Mixer.loopGain`, `shockLevel`, `playing`).
+
+- Dropped with their maps (31.5): River City's river and streets (`riverAndBridges`, `riverStreets`), the Theme Park
+  (`themePark`) and the Space Center (`spaceCenter`).
+- `everyMapBuilds`: the eight maps on offer at the size the game gives them, each with an army base (it went through
+  every preset, the retired ones too, and every size of the classic map).
+- `barricadeKinds`: on Bridge City instead of River City.

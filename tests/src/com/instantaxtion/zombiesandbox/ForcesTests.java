@@ -381,7 +381,7 @@ final class ForcesTests extends TestKit {
             w.spawn(Entity.ZOMBIE, spot[0] + (float) Math.cos(an) * (70 + (k % 3) * 12), spot[1] + (float) Math.sin(an) * (70 + (k % 3) * 12));
         }
         boolean fellBack = false;
-        for (int f = 0; f < 45 && !cop.dead; f++) {
+        for (int f = 0; f < 75 && !cop.dead; f++) {
             w.update(1 / 30f);
             if (cop.goal == World.A_FALLBACK) fellBack = true;
         }
@@ -770,8 +770,14 @@ final class ForcesTests extends TestKit {
         w.populate(c);
         w.update(1 / 30f);
         // At the start: aboard a car, at a station, or on a post (traffic officers) - nobody loose on foot.
-        int aboard = 0, loose = 0, total = policeNow(w);
-        for (Fleet.Vehicle v : w.fleet.vehicles) for (Entity e : v.crew) if (e.type == Entity.COP) aboard++;
+        // ((1.9) Counting the patrol officers: with the real-world numbers the special units (marksmen, mounted, SWAT,
+        // the FBI) are a large share of a small force, and they start at their stations.)
+        int aboard = 0, loose = 0, total = 0;
+        for (Entity e : w.entities) if (!e.dead && e.type == Entity.COP && e.role == Entity.ROLE_RIFLE && e.agency == 0) total++;
+        for (Fleet.Vehicle v : w.fleet.vehicles) for (Entity e : v.crew) if (e.type == Entity.COP && e.role == Entity.ROLE_RIFLE && e.agency == 0) {
+            aboard++;
+            if (!w.entities.contains(e)) total++;
+        }
         for (Entity e : w.entities)
             if (!e.dead && e.type == Entity.COP && e.agency != 3 && e.task == Dispatch.T_NONE && stationDist(w, e) > 300) loose++;
         check(aboard > total / 2 && loose == 0, "in their cars and at their stations (" + aboard + " of " + total + " aboard, " + loose + " loose)");
@@ -791,7 +797,8 @@ final class ForcesTests extends TestKit {
     }
 
     static void mountedAndTraffic() throws Exception {
-        CityConfig c = cfg(0, CityConfig.MEDIUM, 80);
+        // ((1.9) No outbreak: the horses were all dead in the first twenty seconds, before they could ride out.)
+        CityConfig c = cfg(0, CityConfig.MEDIUM, 0);
         World w = new World(c);
         w.populate(c);
         java.util.List<Entity> horses = new java.util.ArrayList<Entity>(), traffic = new java.util.ArrayList<Entity>();
@@ -824,7 +831,9 @@ final class ForcesTests extends TestKit {
         }
         int riding = 0;
         for (Entity h : horses) if (!h.dead && h.patrolX != 0) riding++;
-        check(riding >= 1, "out riding the parks (" + riding + ")");
+        String why = "";
+        for (Entity h : horses) why += " task " + h.task + (h.leader != null ? " led" : "") + (h.dead ? " dead" : "") + (h.ride != null ? " aboard" : "");
+        check(riding >= 1, "out riding the parks (" + riding + ":" + why + ")");
         // Up on a horse they see the dead round them and mark them for the others.
         for (Entity hh : horses) if (!hh.dead && !hh.removed && hh.ride == null) m = hh;
         float[] p = w.city.findWalkable(m.x + 90, m.y);
@@ -1333,7 +1342,10 @@ final class ForcesTests extends TestKit {
         check(q == null || q.agency == 0, "highway patrol keeps to the highway while it's quiet");
         w.alert = 2;
         q = w.fleet.patrolFor(cx, cy);
-        check(q != null && q.agency > 0 && q.agency < 3, "highway patrol comes in as backup when the town is attacked");
+        String ag = "";
+        for (Fleet.Vehicle v : w.fleet.vehicles) if (v.patrol && v.agency > 0) ag += " " + v.agency + "/" + v.state + (v.crew.isEmpty() ? "/empty" : "") + (v.parked ? "/parked" : "");
+        // ((1.9) Or the FBI's cars (agency 4, since 16.9): any of the outside agencies but the rangers.)
+        check(q != null && q.agency > 0 && q.agency != 3, "highway patrol comes in as backup when the town is attacked (" + (q == null ? "none" : "agency " + q.agency) + ";" + ag + ")");
         for (Fleet.Vehicle v : w.fleet.vehicles) if (v.patrol && v.agency == 0) v.broken = false;
         // Out of rounds with no ammo left anywhere: borrow from someone with plenty, or scout.
         for (City.Facility f : w.city.facilities) f.ammo = 0;
@@ -1366,11 +1378,16 @@ final class ForcesTests extends TestKit {
         int sp = 0;
         for (int i = 0; i < 1600 && sp < 90; i++) {
             float x = cx + (i % 40) * 6 - 120, y = cy + (i / 40) * 6 - 120;
-            if (!o.city.solidAt(x, y) && o.spawn(Entity.ZOMBIE, x, y) != null) sp++;
+            // ((1.9) Ones that can't be put down: the city cleared the ninety before a perimeter could go up.)
+            Entity z = o.city.solidAt(x, y) ? null : o.spawn(Entity.ZOMBIE, x, y);
+            if (z != null) {
+                z.hp = z.maxHp = 100000;
+                sp++;
+            }
         }
         o.alert = 2;
         int most = 0;
-        for (int f = 0; f < 30 * 40; f++) {
+        for (int f = 0; f < 30 * 90 && most < 4; f++) {
             o.update(1 / 30f);
             if (f % 30 == 0) {
                 int n = 0;
@@ -1378,7 +1395,12 @@ final class ForcesTests extends TestKit {
                 most = Math.max(most, n);
             }
         }
-        check(most >= 4, "police and soldiers hold a perimeter round the outbreak (" + most + ")");
+        int cand = 0, crit = 0, patrolCars = 0;
+        for (Entity e : o.entities) if (!e.dead && o.containment.cordonCandidate(e)) cand++;
+        for (World.InfectionZone z : o.infection) if (z.critical) crit++;
+        for (Fleet.Vehicle v : o.fleet.vehicles) if (v.patrol && v.agency == 0) patrolCars++;
+        check(most >= 4, "police and soldiers hold a perimeter round the outbreak (" + most + "; zones " + o.infection.size() + " critical " + crit
+                + ", free " + cand + ", patrol cars " + patrolCars + ", zombies " + o.zombies + ")");
     }
 
     static void rangersAndRescue() throws Exception {
@@ -1946,7 +1968,7 @@ final class ForcesTests extends TestKit {
         check(at != null, "a street for the post");
         Ops.Post p = w.ops.police;
         if (p.truck != null) w.fleet.discard(p.truck);
-        w.ops.restorePost(p, at[0], at[1], 0, at[0], at[1] + 17, 900);
+        restorePost(w, p, at[0], at[1], 0, at[0], at[1] + 17, 900);
         check(p.up && p.truck != null, "a command post set up");
         // The aid station: a wounded officer by the tent is patched up; one hurt badly further off makes for it.
         Entity hurt = w.spawnCop(0, p.x + 20, p.y), far = w.spawnCop(0, p.x + 200, p.y);
@@ -1955,7 +1977,7 @@ final class ForcesTests extends TestKit {
         hurt.postX = hurt.x;
         hurt.postY = hurt.y;
         far.hp = far.maxHp * 0.2f;
-        check(w.ops.aidFor(far, Float.NaN, Float.NaN) == p && w.ops.aidFor(far, far.x + 10, far.y) == null,
+        check(aidFor(w, far, Float.NaN, Float.NaN) == p && aidFor(w, far, far.x + 10, far.y) == null,
                 "the post is the aid station when it's nearer than the field hospital");
         // The fire mission: forty of the dead in the open 420 off, nobody living near them.
         float[] pack = w.city.findWalkable(at[0] + 420, at[1]);

@@ -557,6 +557,8 @@ final class CityConfig implements OptionSet {
      * in the country presets, the People option a share of it), from the homes there are before that and in missions.
      */
     int civilians(int residents, int tiles) {
+        // ((1.9) Realism: those who live here, the share the People option says are in town (Most: 70%).)
+        if (REALISM) return Math.round(residents * RESIDENT_SHARE[v[OPT_CIVILIANS]]);
         // ((29.7) As many as the size had before it shrank.)
         float sc = shrinkScale();
         if (sc < 1) tiles = Math.round(tiles / sc);
@@ -573,10 +575,18 @@ final class CityConfig implements OptionSet {
         return Math.round(target * dens * RESIDENT_SHARE[v[OPT_CIVILIANS]] / RESIDENT_SHARE[PEOPLE_ABOUT] * POP_MORE);
     }
     /**
-     * Police on duty when the game starts: about one officer for every sixteen residents (far more than a real city
-     * has on shift), eight more per station, at least twelve.
+     * Police on duty when the game starts. ((1.9) Realism: the US average of 2.4 sworn officers to each thousand people,
+     * a third of them on shift, and two more for each station. Before: one for every sixteen residents, eight a station.)
      */
+    /** ((1.9) Realism: real-world numbers of people, police, stations and soldiers. */
+    static final boolean REALISM = true;
+    /** ((1.9) Sworn officers to each thousand people (the US average), and the share of them on duty at one time. */
+    static final float SWORN_PER_1000 = 2.4f, ON_DUTY = 0.33f;
+    /** ((1.9) Soldiers ready at the army base: a company; full-time staff at a National Guard armory. */
+    static final int GARRISON = 120, ARMORY_STAFF = 6;
+
     int cops(int residents) {
+        if (REALISM) return Math.round(Math.max(6, Math.round(residents * SWORN_PER_1000 / 1000f * ON_DUTY) + policeStations() * 2) * FORCE_SCALE[force]);
         residents = fullResidents(residents);
         // About one officer for every 16 residents the game simulates, plus eight for each station ((12.2) more than
         // ever: one in 24 and six a station up to 12.0, one in 48 and three in 12.1).
@@ -599,6 +609,7 @@ final class CityConfig implements OptionSet {
     int soldiers(int residents) {
         residents = fullResidents(residents);
         if (!militaryBase()) return 0;
+        if (REALISM) return Math.round(GARRISON * FORCE_SCALE[force]);
         // (10.33: bigger garrisons.)
         // ((12.2) Bigger again: one in 40 and twelve more, up to 160 (one in 50 up to 120 to 12.0, one in 70 in 12.1).)
         // ((13.0) Up to 300 with the more bases: 160 before.)
@@ -654,6 +665,13 @@ final class CityConfig implements OptionSet {
         // ((13.0) Twice as many, and two more again on the Colossal map.)
         int n2 = was * 2 + (s >= COLOSSAL ? 2 : 0);
         // ((30.4) Map version 47: in step with the smaller maps - about half as many on maps half as wide as they were.)
+        // ((1.9) Realism: a town or small city has one police headquarters (a second on the biggest maps); on the island
+        // maps one to each of the three main islands. Outlying towns keep their own small departments (CityOutskirts).)
+        if (REALISM && n2 > 0) {
+            int p = v[OPT_PRESET];
+            if (p == ISLANDS || p == ARCHIPELAGO) return 3;
+            return 1 + (s >= GIGANTIC ? 1 : 0) + (s >= VAST ? 1 : 0);
+        }
         return n2;
     }
 
@@ -762,7 +780,7 @@ final class CityConfig implements OptionSet {
         v[OPT_CIVILIANS] = PEOPLE_ABOUT;
         outskirts = 0;
         // ((29.0) Every new game: the police and army at their strongest, and reinforcements on. Neither is a choice now.)
-        force = FORCE_STRONG;
+        force = REALISM ? 1 : FORCE_STRONG;
         v[OPT_RESERVES] = RESERVES_ON;
         normalize();
     }
@@ -777,7 +795,7 @@ final class CityConfig implements OptionSet {
             while (retired(i, v[i]));
         }
         v[OPT_SIZE] = GIGANTIC;
-        force = FORCE_STRONG;
+        force = REALISM ? 1 : FORCE_STRONG;
         normalize();
         v[OPT_CIVILIANS] = PEOPLE_ABOUT;
         outskirts = 0;

@@ -9,10 +9,12 @@ set -euo pipefail
 cd "$(dirname "$0")"
 rm -rf build/test
 mkdir -p build/test
-javac -nowarn -encoding UTF-8 -d build/test $(find tests/stubs tests/src -name '*.java') \
-    $(find src -name '*.java' ! -name MainActivity.java ! -name Sound.java) 2>&1 | grep -v -e '^Note:' -e '^Picked up JAVA_TOOL_OPTIONS' || true
+# ((1.9) On the desktop version's stand-ins for Android (kept up with the game; tests/stubs had fallen behind it).)
+javac -nowarn -encoding UTF-8 -d build/test $(find desktop/stubs tests/src -name '*.java') \
+    desktop/src/com/instantaxtion/zombiesandbox/R.java desktop/src/com/instantaxtion/zombiesandbox/Recorded.java \
+    $(find src -name '*.java' ! -name MainActivity.java ! -name Sound.java ! -name Recorded.java) 2>&1 | grep -v -e '^Note:' -e '^Picked up JAVA_TOOL_OPTIONS' || true
 [ -f build/test/com/instantaxtion/zombiesandbox/GameTests.class ] || { echo "compile failed"; exit 1; }
-run() { java -Djava.awt.headless=true -Xmx2g -cp build/test com.instantaxtion.zombiesandbox.GameTests "$@" 2>&1 | grep --line-buffered -v '^Picked up JAVA_TOOL_OPTIONS'; }
+run() { java ${JOPT:-} -Djava.awt.headless=true -Xmx2g -cp build/test com.instantaxtion.zombiesandbox.GameTests "$@" 2>&1 | grep --line-buffered -v '^Picked up JAVA_TOOL_OPTIONS'; }
 if [ "${1:-}" = "--list" ]; then
     run --list
     exit 0

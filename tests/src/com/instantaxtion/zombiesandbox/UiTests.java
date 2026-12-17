@@ -26,7 +26,7 @@ final class UiTests extends TestKit {
             CityConfig c = new CityConfig();
             c.v[CityConfig.OPT_ZOMBIES] = 3;
             v.startGame(c);
-            v.awaitLoad();
+            awaitLoad(v);
             draw(v, size);
             m.screen = Menu.NONE;
             for (int k = 0; k < 20; k++) draw(v, size);
@@ -80,7 +80,7 @@ final class UiTests extends TestKit {
             Thread.sleep(100);
         }
         check(menuCity.get() == null, "the menu's city is let go of as soon as the game starts building");
-        v.awaitLoad();
+        awaitLoad(v);
         Menu m = (Menu) field(v, "menu");
         for (int k = 0; k < 10; k++) draw(v, size);
         m.screen = Menu.NONE;
@@ -94,7 +94,7 @@ final class UiTests extends TestKit {
             Thread.sleep(100);
         }
         check(first.get() == null, "and the last game, once saved, while the next one builds");
-        v.awaitLoad();
+        awaitLoad(v);
         for (int k = 0; k < 10; k++) draw(v, size);
         m.screen = Menu.NONE;
         for (int k = 0; k < 10; k++) draw(v, size);
@@ -145,7 +145,7 @@ final class UiTests extends TestKit {
         CityConfig c2 = new CityConfig();
         c2.v[CityConfig.OPT_ZOMBIES] = 2;
         v.startGame(c2);
-        v.awaitLoad();
+        awaitLoad(v);
         for (int k = 0; k < 3; k++) draw(v, size);
         m.screen = Menu.NONE;
         World gw = (World) field(v, "world");
@@ -234,7 +234,7 @@ final class UiTests extends TestKit {
         CityConfig c = cfg(CityConfig.SMALL, 51);
         c.v[CityConfig.OPT_ZOMBIES] = 3;
         v.startGame(c);
-        v.awaitLoad();
+        awaitLoad(v);
         for (int k = 0; k < 3; k++) draw(v, size);
         menu.screen = Menu.NONE;
         World w = (World) field(v, "world");
@@ -361,7 +361,7 @@ final class UiTests extends TestKit {
         CityConfig gc = cfg(CityConfig.TINY, 97);
         gc.v[CityConfig.OPT_ZOMBIES] = 3;
         v.startGame(gc);
-        v.awaitLoad();
+        awaitLoad(v);
         for (int i = 0; i < 3; i++) draw(v, size);
         menu.screen = Menu.NONE;
         World gw = (World) field(v, "world");
@@ -381,7 +381,7 @@ final class UiTests extends TestKit {
         c.v[CityConfig.OPT_SIZE] = CityConfig.TINY;
         c.v[CityConfig.OPT_ZOMBIES] = 3;
         v.startGame(c);
-        v.awaitLoad();
+        awaitLoad(v);
         draw(v, size);
         ((Menu) field(v, "menu")).screen = Menu.NONE;
         World w = (World) field(v, "world");
@@ -441,7 +441,7 @@ final class UiTests extends TestKit {
         CityConfig gc = cfg(CityConfig.TINY, 83);
         gc.v[CityConfig.OPT_ZOMBIES] = 2;
         v.startGame(gc);
-        v.awaitLoad();
+        awaitLoad(v);
         for (int i = 0; i < 3; i++) draw(v, size);
         menu.screen = Menu.NONE;
         java.lang.reflect.Method hidden = GameView.class.getDeclaredMethod("hiddenTool", int.class);
@@ -567,7 +567,7 @@ final class UiTests extends TestKit {
         CityConfig gc = cfg(CityConfig.TINY, 83);
         gc.v[CityConfig.OPT_ZOMBIES] = 2;
         v.startGame(gc);
-        v.awaitLoad();
+        awaitLoad(v);
         for (int i = 0; i < 3; i++) draw(v, size);
         menu.screen = Menu.NONE;
         World gw = (World) field(v, "world");

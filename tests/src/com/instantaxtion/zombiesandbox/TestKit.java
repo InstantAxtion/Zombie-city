@@ -451,7 +451,7 @@ abstract class TestKit {
         BufferedImage img = new BufferedImage(size[0], size[1], BufferedImage.TYPE_INT_ARGB);
         java.lang.reflect.Method onDraw = GameView.class.getDeclaredMethod("onDraw", Canvas.class);
         onDraw.setAccessible(true);
-        onDraw.invoke(v, new Canvas(img.createGraphics()));
+        onDraw.invoke(v, new Canvas(img.createGraphics(), size[0], size[1]));
     }
 
     /**
@@ -491,5 +491,52 @@ abstract class TestKit {
             }
             throw e;
         }
+    }
+
+    // ---- ((1.9) Helpers the tests had from the game until 31.5 took them out as unused there.)
+
+    /** A new game started with startGame, built and on screen. */
+    static void awaitLoad(GameView v) throws Exception {
+        Thread t = (Thread) field(v, "loader");
+        if (t != null) t.join();
+        draw(v, new int[]{Math.max(1, v.getWidth()), Math.max(1, v.getHeight())});
+    }
+
+    /** Razor wire on the tile at (x, y). */
+    static boolean wireAt(World w, float x, float y) throws Exception {
+        boolean[] wired = (boolean[]) field(w.defences, "wired");
+        if (wired == null) return false;
+        int t = w.city.tileIndex(x, y);
+        return t >= 0 && wired[t];
+    }
+
+    /** The aid station for one of the wounded (Ops: their side's command post, up, in reach, nearer than (hx, hy)). */
+    static Ops.Post aidFor(World w, Entity e, float hx, float hy) {
+        Ops.Post p = e.type == Entity.COP ? w.ops.police : e.type == Entity.SOLDIER ? w.ops.army : null;
+        if (p == null || !p.up) return null;
+        float d = (float) World.hypot(p.x - e.x, p.y - e.y);
+        if (d > World.HOSPITAL_REACH || w.spatial.countZombiesNear(p.x, p.y, 120) > 0) return null;
+        return Float.isNaN(hx) || d < World.hypot(hx - e.x, hy - e.y) ? p : null;
+    }
+
+    /** A command post set up at (x, y), its tent at (tentX, tentY). */
+    static void restorePost(World w, Ops.Post p, float x, float y, float angle, float tentX, float tentY, float hp) {
+        Fleet.Vehicle v = w.fleet.commandPost(x, y, x, y, null, p.army ? Fleet.K_ARMY_POST : Fleet.K_COMMAND);
+        if (v == null) return;
+        City.Facility home = p.home();
+        if (home != null) {
+            float[] g = w.city.nearestDrivable(home.gateX > 0 ? home.gateX : home.x, home.gateY > 0 ? home.gateY : home.y);
+            if (g != null) {
+                v.homeX = g[0];
+                v.homeY = g[1];
+            }
+        }
+        v.angle = angle;
+        v.hp = Math.max(1, Math.min(v.maxHp, hp));
+        v.place = w.city.placeName(x, y);
+        p.truck = v;
+        p.up = true;
+        p.x = tentX;
+        p.y = tentY;
     }
 }

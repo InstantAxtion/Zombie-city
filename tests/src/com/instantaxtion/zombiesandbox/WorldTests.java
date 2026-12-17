@@ -1405,7 +1405,8 @@ final class WorldTests extends TestKit {
             if (!w.dispatch.zones.isEmpty()) break;
             if (!w.city.inTown(a[0], a[1])) continue;
             w.dispatch.orderZone(a[0], a[1]);
-            if (!w.dispatch.zones.isEmpty() && w.dispatch.zones.get(0).wall.length <= 10) w.dispatch.removeZoneAt(w.dispatch.zones.get(0).x, w.dispatch.zones.get(0).y);
+            // ((1.9) Nor a park too small for more than a tent or two.)
+            if (!w.dispatch.zones.isEmpty() && (w.dispatch.zones.get(0).wall.length <= 10 || w.dispatch.zones.get(0).tents.size() < 3)) w.dispatch.removeZoneAt(w.dispatch.zones.get(0).x, w.dispatch.zones.get(0).y);
         }
         check(!w.dispatch.zones.isEmpty(), "a safe zone is set up");
         Dispatch.SafeZone z = w.dispatch.zones.get(0);
@@ -1443,8 +1444,12 @@ final class WorldTests extends TestKit {
             w.update(1 / 30f);
             w.evCount = 0;
             mended = z.up[k];
+            // (Kept open: a quiet zone stands down after a minute and a quarter, its guards driven off.)
+            z.quietTime = z.emptyTime = 0;
         }
-        check(mended, "the guards mend the breach");
+        int guards = 0;
+        for (Entity e : w.entities) if (!e.dead && e.task == Dispatch.T_GUARD && e.zone == z) guards++;
+        check(mended, "the guards mend the breach (" + guards + " guards, hp " + (int) z.hp[k] + ", " + w.countZombiesNear(z.innerOf(z.wall[k], w.city.w)[0], z.innerOf(z.wall[k], w.city.w)[1], 50) + " dead by it)");
         // The dead at the wall claw at it.
         for (int i = 0; i < 6; i++) {
             int kk = (i * z.wall.length / 6 + 1) % z.wall.length;
@@ -1510,7 +1515,7 @@ final class WorldTests extends TestKit {
         step(w, nobody);
         // Wire: one coil to a tile.
         float[] coil = w.layWire(sx, sy);
-        check(coil != null && w.defences.wires.size() == 1 && w.defences.wireAt(w, sx, sy) && coil[2] == Defences.WIRE_HP, "a coil laid");
+        check(coil != null && w.defences.wires.size() == 1 && wireAt(w, sx, sy) && coil[2] == Defences.WIRE_HP, "a coil laid");
         check(w.layWire(sx, sy) == null, "not two on a tile");
         // One of the dead in it: slowed to a third, torn at, and the coil wears.
         Entity z = w.spawn(Entity.ZOMBIE, coil[0], coil[1]);
@@ -1539,7 +1544,7 @@ final class WorldTests extends TestKit {
             brute.hp = brute.maxHp;
             w.defences.snag(w, brute, 0.1f);
         }
-        check(w.defences.wires.isEmpty() && !w.defences.wireAt(w, sx, sy), "worn through");
+        check(w.defences.wires.isEmpty() && !wireAt(w, sx, sy), "worn through");
         brute.hp = 0;
         // A machine-gun nest: two gunners who hold, sandbags, ammunition.
         int walls = w.barriers.size(), crates = w.pickups.size();
@@ -1616,7 +1621,7 @@ final class WorldTests extends TestKit {
         World l = SaveGame.load(file);
         file.delete();
         check(l.defences.wires.size() >= coils - 2 && l.defences.wires.size() <= coils && l.defences.wires.get(0)[2] == 123 && l.defences.wireKills == w.defences.wireKills && l.defences.nests == 1
-                && l.barrages == 1 && l.defences.wireAt(l, w.defences.wires.get(0)[0], w.defences.wires.get(0)[1]), "wire and the counts are kept in a save (" + l.defences.wires.size() + " of " + coils + " coils, first "
+                && l.barrages == 1 && wireAt(l, w.defences.wires.get(0)[0], w.defences.wires.get(0)[1]), "wire and the counts are kept in a save (" + l.defences.wires.size() + " of " + coils + " coils, first "
                 + (l.defences.wires.isEmpty() ? -1 : l.defences.wires.get(0)[2]) + ", kills " + l.defences.wireKills + "/" + w.defences.wireKills + ", nests " + l.defences.nests + ", barrages " + l.barrages + ")");
         w.clearBarricades();
         check(w.defences.wires.isEmpty() && w.barriers.isEmpty(), "cleared with the barricades");
@@ -1794,7 +1799,7 @@ final class WorldTests extends TestKit {
     }
 
     static void barricadeKinds() throws Exception {
-        CityConfig c = cfg(CityConfig.RIVER_CITY, CityConfig.SMALL, 2201);
+        CityConfig c = cfg(CityConfig.BRIDGE_CITY, CityConfig.SMALL, 2201);
         World w = new World(c);
         City city = w.city;
         // Barricades: three kinds, kept in a save.

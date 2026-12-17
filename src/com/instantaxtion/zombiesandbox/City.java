@@ -534,7 +534,7 @@ final class City {
         // (A city built before 10.20 gets its police and rescue helipads too, on open ground as it is,
         // without touching a tile, so it still rebuilds exactly as it was.)
         // ((10.63) Map version 25: every map about as populous as the next, whatever its size or kind.)
-        gen.balancePopulation(cfg.residentsTarget());
+        // ((1.9) No longer: the homes hold who they really would (CityGenerator.household, flats).)
         gen.clearDoorways();
         Arrays.fill(humanDist, FAR);
         Arrays.fill(zombieDist, FAR);
@@ -3069,6 +3069,21 @@ final class City {
                     if (Math.max(Math.abs(i - tx), Math.abs(j - ty)) != r) continue;
                     if (i < 0 || j < 0 || i >= w || j >= h || driveCost(j * w + i) < 0) continue;
                     return new float[]{i * T + T / 2f, j * T + T / 2f};
+                }
+        return null;
+    }
+
+    /** ((1.9) The nearest road tile (not a junction or the highway) to (x, y), within six tiles, or null. */
+    float[] nearestStreet(float x, float y) {
+        int tx = (int) (x / T), ty = (int) (y / T);
+        for (int r = 0; r <= 6; r++)
+            for (int j = ty - r; j <= ty + r; j++)
+                for (int i = tx - r; i <= tx + r; i++) {
+                    if (Math.max(Math.abs(i - tx), Math.abs(j - ty)) != r) continue;
+                    if (i < 0 || j < 0 || i >= w || j >= h || tiles[j * w + i] != ROAD) continue;
+                    float px = i * T + T / 2f, py = j * T + T / 2f;
+                    if (junctionIdAt(px, py) >= 0 || onHighway(px, py)) continue;
+                    return new float[]{px, py};
                 }
         return null;
     }

@@ -356,7 +356,9 @@ final class Posts {
             face = (float) Math.atan2(dy, dx);
         } else {
             // ((Every other guard on the wall) to the nearest breach within a walk, not one with a horde at it.)
-            float[] breach = z.breaches > 0 && e.slot % 2 == 0 ? w.dispatch.nearestBreach(z, e.x, e.y, 480, 5) : null;
+            // ((1.9) Within a walk, or the width of the zone if that's further: on a big park's wall no guard was within
+            // 480 of a breach on the far side, and it was never mended.)
+            float[] breach = z.breaches > 0 && e.slot % 2 == 0 ? w.dispatch.nearestBreach(z, e.x, e.y, Math.max(480, z.baseR * 2.9f), 5) : null;
             if (breach != null) {
                 // Covering a breach (and mending it once it's clear), then back to their post.
                 px = breach[0];

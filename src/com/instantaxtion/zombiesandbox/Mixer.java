@@ -112,6 +112,22 @@ final class Mixer {
     }
 
     /** A blast close by: the ears ring and everything goes dull for a while (0 to 1, the most kept). */
+    // ((1.9) Read-only, for the tests: a loop's level, the blast deafness, and the voices sounding.)
+    float loopGain(int loop) {
+        Loop l = loops.get(loop);
+        return l == null ? 0 : l.gain;
+    }
+
+    float shockLevel() {
+        return shock;
+    }
+
+    int playing() {
+        int n = 0;
+        for (int i = 0; i < VOICES; i++) if (voices[i].on) n++;
+        return n;
+    }
+
     void shock(float amount) {
         shock = Math.max(shock, Math.max(0, Math.min(1, amount)));
     }

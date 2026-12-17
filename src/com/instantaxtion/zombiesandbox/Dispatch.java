@@ -2680,7 +2680,9 @@ final class Dispatch {
                 int slot = k + tries * 3;
                 float ang = base + ((slot % 5) - 2) * 0.6f + (slot / 5) * 0.31f;
                 float r = 60 + ((slot * 37) % 101);
-                float[] p = city.nearestDrivable(a.x + (float) Math.cos(ang) * r, a.y + (float) Math.sin(ang) * r);
+                // ((1.9) The nearest street, not the nearest drivable tile: by a square or a car park that was always
+                // paving, never road, so every car came to the one fallback point.)
+                float[] p = city.nearestStreet(a.x + (float) Math.cos(ang) * r, a.y + (float) Math.sin(ang) * r);
                 if (p == null || World.hypot(p[0] - a.x, p[1] - a.y) > 200) continue;
                 int t = city.tileIndex(p[0], p[1]);
                 if (t < 0 || city.tiles[t] != City.ROAD || city.junctionIdAt(p[0], p[1]) >= 0 || city.onHighway(p[0], p[1])) continue;
