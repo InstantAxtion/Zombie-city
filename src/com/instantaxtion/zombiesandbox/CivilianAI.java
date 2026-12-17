@@ -805,6 +805,17 @@ final class CivilianAI {
             float a = (e.nameSeed & 255) / 256f * World.TAU, rr = police.r * (1.3f + ((e.nameSeed >> 8) & 7) * 0.25f);
             float sx = police.x + (float) Math.cos(a) * rr, sy = police.y + (float) Math.sin(a) * rr;
             if (pd > rr + 60 && w.movement.followField(e, w.city.field(police), e.speed * 1.6f)) return true;
+            // ((2.0) Further off than the station's way on foot reaches: to one meeting point at the station shared by
+            // everyone heading there, not each to their own spot round it. The search back from a goal is kept once two
+            // people have wanted it, so each one after costs next to nothing; with everyone's own spot as the goal
+            // every one of them was planned from scratch across the whole map - the biggest cost of a panic there.)
+            if (pd > rr + 60) {
+                float[] m = stationPoint(police);
+                if (m != null) {
+                    w.wilds.walkToSpot(e, m[0], m[1], e.speed * 1.2f);
+                    return true;
+                }
+            }
             if (!w.city.solidAt(sx, sy) && World.hypot(sx - e.x, sy - e.y) > 6) {
                 w.wilds.walkToSpot(e, sx, sy, e.speed * 1.2f);
                 return true;
@@ -815,6 +826,18 @@ final class CivilianAI {
         }
         w.movement.wander(e, e.speed * 1.5f);
         return true;
+    }
+
+    private final java.util.HashMap<City.Facility, float[]> stationPoints = new java.util.HashMap<City.Facility, float[]>();
+
+    /** ((2.0) The open ground nearest a station's middle: where everyone coming from far off heads first. */
+    float[] stationPoint(City.Facility f) {
+        float[] p = stationPoints.get(f);
+        if (p == null && !stationPoints.containsKey(f)) {
+            p = w.city.findWalkable(f.x, f.y);
+            stationPoints.put(f, p);
+        }
+        return p;
     }
 
     /** The middle of the nearest town, hamlet or campsite. */

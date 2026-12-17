@@ -125,8 +125,14 @@ final class Refuges {
             if (g == null || World.hypot(g[0] - cx, g[1] - cy) > 30) continue;
             String place = b.name != null ? b.name : w.city.placeName(cx, cy);
             Refuge r = new Refuge(b, g[0], g[1], place);
-            for (int k = 0, m = w.entities.size(); k < m && r.up.size() < PER_ROOF; k++) {
-                Entity o = w.entities.get(k);
+            // ((2.0) Those near from the grid of who's where, not by going through everyone in the city: on the biggest
+            // maps, each rooftop someone ran for meant looking at eighty thousand people - an eighth of a panic's step.)
+            if (w.hashSize < 0) w.spatial.buildHash();
+            int near = w.spatial.gatherLiving(e.x, e.y, 45 + World.GRID_SLACK);
+            Entity[] got = java.util.Arrays.copyOf(w.gathered, near);
+            if (!e.aloft && e.roof == null) up(r, e, 0);
+            for (int k = 0; k < near && r.up.size() < PER_ROOF; k++) {
+                Entity o = got[k];
                 if (o.dead || o.type != Entity.CIVILIAN || o.roof != null || o.ride != null || o.rig != null || o.infected
                         || o == w.controlled || o.aloft || World.hypot(o.x - e.x, o.y - e.y) > 45) continue;
                 up(r, o, r.up.size());

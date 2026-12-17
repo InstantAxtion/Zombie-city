@@ -2703,6 +2703,23 @@ final class City {
     }
 
     /**
+     * ((2.0) A pavement or square within about r tiles of (x, y): where someone who lives there is out and about. On the
+     * biggest maps the residents who started out of doors used to be anywhere in the whole city, and the first thing
+     * thousands of them did was walk home across it - the longest walking routes there are, most of a quiet step.)
+     */
+    float[] streetSpotNear(Random rnd, float x, float y, int r) {
+        int cx = (int) (x / T), cy = (int) (y / T);
+        for (int k = 0; k < 60; k++) {
+            int tx = cx + rnd.nextInt(2 * r + 1) - r, ty = cy + rnd.nextInt(2 * r + 1) - r;
+            if (tx < 0 || ty < 0 || tx >= w || ty >= h) continue;
+            byte t = tiles[ty * w + tx];
+            if (t == SIDEWALK || t == PLAZA)
+                return new float[]{tx * T + 3 + rnd.nextFloat() * (T - 6), ty * T + 3 + rnd.nextFloat() * (T - 6)};
+        }
+        return null;
+    }
+
+    /**
      * (10.56) Somewhere in town people would be out and about: on a pavement or a square (not standing in a field
      * or someone's lawn, as the start of the game used to put them). Falls back to anywhere walkable in town.
      */

@@ -765,25 +765,6 @@ final class Combat {
         w.emit(Sfx.RIFLE, fx, fy);
     }
 
-    /** ((31.0) A gunship's cannon shell bursting at (x, y): the dead close round it hit hard, the living never fired near. */
-    void cannonBurst(float fx, float fy, float x, float y) {
-        w.shotsFired++;
-        int n = w.spatial.gatherZ(x, y, 14);
-        for (int i = 0; i < n; i++) {
-            Entity z = w.gathered[i];
-            if (z.dead || !z.isZombie()) continue;
-            float d = (float) Math.hypot(z.x - x, z.y - y);
-            if (d > 13) continue;
-            z.hp -= (z.big() ? 30 : 60) * (1 - d / 26);
-            z.hurt = 1;
-            z.killedByZombie = false;
-            w.effects.bloodBurst(z.x, z.y, 3, 0, 0);
-        }
-        w.effects.tracer(fx, fy, x, y);
-        w.particle(x, y, 0, 0, 0.5f, 5, 0xFFE8C060, World.P_SMOKE);
-        w.emit(Sfx.CANNON, fx, fy);
-    }
-
     /** A marksman's careful shot from above (the police helicopter): most of them drop the zombie for good. */
     void marksmanShot(float fx, float fy, Entity t) {
         w.shotsFired++;

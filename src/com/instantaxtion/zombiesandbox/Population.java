@@ -493,13 +493,13 @@ final class Population {
                     boolean together = size >= 2 && w.rnd.nextFloat() < 0.3f;
                     boolean out = w.rnd.nextFloat() < 0.4f;
                     // ((10.56) Those out are out on the streets, not dotted about the fields.)
-                    float[] p = out ? w.city.randomStreetSpot(w.rnd) : new float[]{b.doorX + w.rnd.nextFloat() * 16 - 8, b.doorY + w.rnd.nextFloat() * 16 - 8};
+                    float[] p = out ? outNear(b) : new float[]{b.doorX + w.rnd.nextFloat() * 16 - 8, b.doorY + w.rnd.nextFloat() * 16 - 8};
                     Entity leader = null;
                     for (int k = 0; k < size; k++) {
                         Entity e;
                         if (together && leader != null) e = follower(leader, Entity.CIVILIAN);
                         else {
-                            float[] q = k == 0 || together ? p : w.rnd.nextFloat() < 0.4f ? w.city.randomStreetSpot(w.rnd)
+                            float[] q = k == 0 || together ? p : w.rnd.nextFloat() < 0.4f ? outNear(b)
                                     : new float[]{b.doorX + w.rnd.nextFloat() * 16 - 8, b.doorY + w.rnd.nextFloat() * 16 - 8};
                             e = spawn(Entity.CIVILIAN, q[0], q[1]);
                         }
@@ -540,6 +540,12 @@ final class Population {
         }
         // A city with nowhere to live (or more people than homes): the rest find a place nearby.
         if (left > 0) spawnRandom(Entity.CIVILIAN, left);
+    }
+
+    /** ((2.0) Out and about not far from home: within forty tiles, a walk of a few minutes (anywhere in town if there's no street that near). */
+    private float[] outNear(City.Building b) {
+        float[] p = w.city.streetSpotNear(w.rnd, b.doorX, b.doorY, 40);
+        return p != null ? p : w.city.randomStreetSpot(w.rnd);
     }
 
     void armCivilian(Entity e, int rounds) {
