@@ -347,6 +347,8 @@ final class War {
                 for (int i = 0, n = w.spatial.gatherLiving(ct.doorX, ct.doorY, 45); i < n; i++) {
                     Entity e = w.gathered[i];
                     if (e.type != Entity.COP || e.dead) continue;
+                    // ((1.7) At the door, not anywhere in the grid cells round it.)
+                    if (Math.abs(e.x - ct.doorX) > 45 || Math.abs(e.y - ct.doorY) > 45) continue;
                     int full = World.fullReserve(e);
                     if (e.reserve < full / 2) {
                         e.reserve = full;

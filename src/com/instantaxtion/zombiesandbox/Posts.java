@@ -130,6 +130,9 @@ final class Posts {
         float bx = base.x - e.x, by = base.y - e.y;
         if (bx * bx + by * by > base.r * base.r * 6) return false;
         int duty = soldierDutyOf(e, base);
+        // ((1.7) A base with no sentry posts at all (none of their spots on open ground): no sentry duty there,
+        // rather than a division by zero picking one.)
+        if (duty == 0 && base.posts.isEmpty()) return false;
         if (duty == 0) {
             // ((11.3) Sentry: one each side of a post, standing still and facing out - not milling round it.)
             int slot = e.squad * 8 + e.member;

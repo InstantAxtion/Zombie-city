@@ -259,7 +259,7 @@ final class Defenders {
             w.dispatch.chatter(Dispatch.WHO_MILITARY, e, "Popping smoke! Falling back!", e.x, e.y);
             for (int k = 0, m = w.spatial.gatherZ(e.x, e.y, 90); k < m; k++) {
                 Entity z = w.gathered[k];
-                if (z.dead) continue;
+                if (z.dead || (z.x - e.x) * (z.x - e.x) + (z.y - e.y) * (z.y - e.y) > 90 * 90) continue;
                 z.memory = 0;
                 z.charge = 0;
             }

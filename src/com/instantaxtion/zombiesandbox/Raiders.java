@@ -45,6 +45,7 @@ final class Raiders {
         java.util.ArrayList<Entity> gang = new java.util.ArrayList<Entity>();
         for (int i = 0, n = w.spatial.gatherLiving(boss.x, boss.y, 220); i < n && gang.size() < 4; i++) {
             Entity o = w.gathered[i];
+            if ((o.x - boss.x) * (o.x - boss.x) + (o.y - boss.y) * (o.y - boss.y) > 220 * 220) continue;
             if (o != boss && mayRaid(o)) gang.add(o);
         }
         if (gang.size() < 2) return;

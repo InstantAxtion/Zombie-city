@@ -328,7 +328,8 @@ final class BaseRaids {
             int defenders = 0;
             for (int k = 0, n = w.spatial.gatherLiving(r.tx, r.ty, 150); k < n; k++) {
                 Entity o = w.gathered[k];
-                if (!o.dead && o.base == t && o.canShoot() && o.ammo + o.reserve > 0) defenders++;
+                if (!o.dead && o.base == t && o.canShoot() && o.ammo + o.reserve > 0
+                        && (o.x - r.tx) * (o.x - r.tx) + (o.y - r.ty) * (o.y - r.ty) <= 150 * 150) defenders++;
             }
             if (near < 60 && defenders == 0) r.clearT += 1;
             else r.clearT = 0;

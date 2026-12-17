@@ -379,22 +379,32 @@ final class Decay {
     }
 
     void read(java.io.DataInputStream in) throws java.io.IOException {
-        int n = Math.min(in.readInt(), MAX_WEEDS);
-        for (int i = 0; i < n; i++) {
-            weedX[i] = in.readFloat();
-            weedY[i] = in.readFloat();
-            weedBorn[i] = in.readFloat();
+        // ((1.7) Every entry read even past what fits here (a desktop save opened on a phone holds more): stopping
+        // short left the rest in the file to be read as whatever came next.)
+        int saved = in.readInt(), n = 0;
+        for (int i = 0; i < saved; i++) {
+            float x = in.readFloat(), y = in.readFloat(), born = in.readFloat();
+            if (n >= MAX_WEEDS) continue;
+            weedX[n] = x;
+            weedY[n] = y;
+            weedBorn[n] = born;
+            n++;
         }
         weedN = n;
-        int ln = Math.min(in.readInt(), MAX_LITTER);
-        litNext = in.readInt() % MAX_LITTER;
-        for (int i = 0; i < ln; i++) {
-            litX[i] = in.readFloat();
-            litY[i] = in.readFloat();
-            litA[i] = in.readFloat();
-            litK[i] = in.readByte();
+        int savedLit = in.readInt(), ln = 0;
+        int next = in.readInt();
+        for (int i = 0; i < savedLit; i++) {
+            float x = in.readFloat(), y = in.readFloat(), a = in.readFloat();
+            byte k = in.readByte();
+            if (ln >= MAX_LITTER) continue;
+            litX[ln] = x;
+            litY[ln] = y;
+            litA[ln] = a;
+            litK[ln] = k;
+            ln++;
         }
         litN = ln;
+        litNext = savedLit > MAX_LITTER ? 0 : Math.max(0, next) % MAX_LITTER;
         sprays.clear();
         for (int i = 0, m = in.readInt(); i < m; i++) {
             Spray s = new Spray();

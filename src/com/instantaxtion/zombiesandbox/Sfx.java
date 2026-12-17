@@ -260,7 +260,9 @@ final class Sfx {
             "SMG", "Carbine", "Marksman rifle", "Reload", "Dry fire", "Ricochet", "Melee", "Launcher", "Climb", "Heartbeat",
             "Cash", "Objective", "Star", "Victory sting", "Defeat sting", "Alert sting", "Error", "Drone",
             "Debris", "Ringing ears", "Squelch", "Army radio", "Tap", "Crowd panic", "Flare", "Razor wire", "Alpha roar",
-            "Door", "Mine armed", "Train horn", "Shuffling dead", "Dread sting", "Relief sting", "Church bell"};
+            "Door", "Mine armed", "Train horn", "Shuffling dead", "Dread sting", "Relief sting", "Church bell",
+            // ((1.7) The civil-defence siren from 1.1 had no name here: the Sound Lab ran off the end of the list.)
+            "Civil-defence siren"};
 
     /** ((19.0) A sound of the menus and the mission, not of the world: never placed, muffled or echoed. */
     static boolean ui(int id) {

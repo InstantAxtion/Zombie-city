@@ -2,11 +2,19 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "1.6";
-    static final int VERSION_CODE = 1600;
+    static final String VERSION = "1.7";
+    static final int VERSION_CODE = 1700;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "1.7  -  Audit",
+                    "Fixed: the Sound Lab could crash. The civil-defence siren added in 1.1 had no name in its list.",
+                    "Fixed: a save made on the desktop game could break when loaded on a phone (more weeds and litter than a phone keeps).",
+                    "Fixed: Photo Mode could close straight away, from the lift of the finger that picked it on the menu.",
+                    "Fixed: a crash when soldiers looked for a sentry post at a base that had none.",
+                    "Some checks only meant things near by but counted people up to a whole grid square away. Now they measure: police restocking at a station, people pushed apart in a crowd, smoke hiding people from the dead, defenders counted in a base raid, a raider boss's gang, and who hears the drone's message.",
+            },
             {
                     "1.6  -  Performance",
                     "3D buildings: only the ones on screen are looked at, found from a grid, not every building in the city each frame.",

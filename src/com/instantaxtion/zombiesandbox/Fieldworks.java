@@ -436,6 +436,7 @@ final class Fieldworks {
         for (int i = 0, n = w.spatial.gatherLiving(d.x, d.y, World.DRONE_SEE); i < n; i++) {
             Entity e = w.gathered[i];
             if (e.dead || e.type != Entity.CIVILIAN || e == w.controlled || e.raider || e.militia || e.infected) continue;
+            if ((e.x - d.x) * (e.x - d.x) + (e.y - d.y) * (e.y - d.y) > World.DRONE_SEE * World.DRONE_SEE) continue;
             e.heardZone = true;
             e.aware = true;
             if (e.task == Dispatch.T_NONE && e.leader == null) {

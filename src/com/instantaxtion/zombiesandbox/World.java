@@ -1384,6 +1384,8 @@ final class World {
                 Entity o = gathered[i];
                 if (o == e || o.dead) continue;
                 float ox = e.x - o.x, oy = e.y - o.y, od = (float) Math.sqrt(ox * ox + oy * oy) + 0.001f;
+                // ((1.7) The grid hands back whole cells: only those actually within reach.)
+                if (od > 70) continue;
                 ax += ox / od;
                 ay += oy / od;
             }

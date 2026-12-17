@@ -148,7 +148,7 @@ final class TouchInput {
 
     private float photoX, photoY, photoPinch;
     private long photoDown;
-    private boolean photoMoved;
+    private boolean photoMoved, photoActive;
 
     private boolean photoTouch(MotionEvent ev) {
         switch (ev.getActionMasked()) {
@@ -158,6 +158,7 @@ final class TouchInput {
                 photoDown = android.os.SystemClock.uptimeMillis();
                 photoMoved = false;
                 photoPinch = 0;
+                photoActive = true;
                 break;
             case MotionEvent.ACTION_POINTER_DOWN:
                 if (ev.getPointerCount() >= 2) photoPinch = (float) Math.hypot(ev.getX(0) - ev.getX(1), ev.getY(0) - ev.getY(1));
@@ -172,6 +173,7 @@ final class TouchInput {
                 break;
             }
             case MotionEvent.ACTION_MOVE:
+                if (!photoActive) break;
                 if (ev.getPointerCount() >= 2) {
                     float d = (float) Math.hypot(ev.getX(0) - ev.getX(1), ev.getY(0) - ev.getY(1));
                     if (photoPinch > 0 && d > 0) gv.zoomBy(d / photoPinch, (ev.getX(0) + ev.getX(1)) / 2, (ev.getY(0) + ev.getY(1)) / 2);
@@ -190,7 +192,12 @@ final class TouchInput {
                 }
                 break;
             case MotionEvent.ACTION_UP:
-                if (!photoMoved && android.os.SystemClock.uptimeMillis() - photoDown < 400) gv.hudHidden = false;
+                // (Only a tap that started here: the lift of the tap on the menu that turned photo mode on isn't one.)
+                if (photoActive && !photoMoved && android.os.SystemClock.uptimeMillis() - photoDown < 400) gv.hudHidden = false;
+                photoActive = false;
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                photoActive = false;
                 break;
         }
         return true;
