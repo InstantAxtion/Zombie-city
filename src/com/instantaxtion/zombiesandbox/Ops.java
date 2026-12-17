@@ -785,8 +785,14 @@ final class Ops {
                 City.Facility b = w.city.mainBase();
                 return b != null && !b.fallen ? b : null;
             }
-            for (City.Facility f : w.city.facilities) if (f.kind == City.FACILITY_POLICE && !f.fallen) return f;
-            return null;
+            // ((1.9) A city precinct's, not a village station's out in the country - unless that's all there is left.)
+            City.Facility any = null;
+            for (City.Facility f : w.city.facilities) {
+                if (f.kind != City.FACILITY_POLICE || f.fallen || f.fed) continue;
+                if (!f.satellite) return f;
+                if (any == null) any = f;
+            }
+            return any;
         }
 
         boolean out() {

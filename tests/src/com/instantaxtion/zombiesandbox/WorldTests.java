@@ -93,7 +93,7 @@ final class WorldTests extends TestKit {
         }
         check(back == kept, "every one of them back (" + back + " of " + kept + ")");
         check(lcar != null && Math.hypot(lcar.x - car.x, lcar.y - car.y) < 1 && lcar.state == Fleet.PATROL && lcar.crew.size() == car.crew.size(),
-                "the patrol car where it was, on patrol, with its officers aboard");
+                "the patrol car where it was, on patrol, with its officers aboard" + (lcar == null ? " (gone)" : " (moved " + (int) Math.hypot(lcar.x - car.x, lcar.y - car.y) + ", state " + lcar.state + " was " + car.state + ", crew " + lcar.crew.size() + " was " + car.crew.size() + ")"));
         java.util.Set<Integer> lNames = new java.util.HashSet<Integer>();
         if (lcar != null) for (Entity e : lcar.crew) lNames.add(e.nameSeed);
         check(lNames.equals(crewNames), "the same officers");
@@ -143,7 +143,7 @@ final class WorldTests extends TestKit {
         check(li != null && !li.resolved && li.reported == inc.reported, "the call is on the board again, where it was");
         Fleet.Vehicle lcar = null;
         for (Fleet.Vehicle v : l.fleet.vehicles) if (v.type == Fleet.CRUISER && v.number == car.number) lcar = v;
-        check(lcar != null && lcar.incident == li && lcar.state == Fleet.DRIVE && lcar.crew.size() == car.crew.size(), "the car still on its way to it, lights on, its officers aboard");
+        check(lcar != null && lcar.incident == li && lcar.state == Fleet.DRIVE && lcar.crew.size() == car.crew.size(), "the car still on its way to it, lights on, its officers aboard" + (lcar == null ? " (gone)" : " (incident " + (lcar.incident == li) + ", state " + lcar.state + ", crew " + lcar.crew.size() + " was " + car.crew.size() + ")"));
         Entity lcop = null;
         for (Entity e : l.entities) if (!e.dead && e.type == Entity.COP && e.nameSeed == cop.nameSeed) lcop = e;
         check(lcop != null && lcop.task == Dispatch.T_RESPOND && lcop.incident == li, "the officer on foot still answering it");
@@ -199,7 +199,7 @@ final class WorldTests extends TestKit {
         check(l.city.buildings.size() == w.city.buildings.size(), "a save keeps the edits");
         f.delete();
         CityConfig plain = new CityConfig();
-        check(plain.applyCode("12-48392") && plain.edits.isEmpty(), "plain codes still work");
+        check(plain.applyCode("123456789ABCDEFGHIJKLMNOPQRSTU".charAt(CityConfig.METROPOLIS) + "" + CityConfig.GIGANTIC + "-48392") && plain.edits.isEmpty(), "plain codes still work");
         check(!plain.applyCode("not a code"), "junk isn't taken for a city code");
     }
 

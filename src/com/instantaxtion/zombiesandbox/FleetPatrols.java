@@ -30,6 +30,7 @@ final class FleetPatrols {
         v.agency = 3;
         v.state = PATROL;
         v.number = 30 + (++fleet.unitCount);
+        fleet.unitCount = v.number; // ((1.9) No later car gets the same number.)
         if (!fleet.routing.newDestination(v)) return null;
         Entity e = w.create(Entity.COP, v.x, v.y);
         w.makeRanger(e);
@@ -202,6 +203,7 @@ final class FleetPatrols {
         v.agency = agency;
         v.state = PATROL;
         v.number = agency * 10 + (++fleet.unitCount);
+        fleet.unitCount = v.number; // ((1.9) No later car gets the same number.)
         if (!fleet.routing.newDestination(v)) return null;
         Entity e = w.create(Entity.COP, v.x, v.y);
         e.agency = agency;
