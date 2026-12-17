@@ -85,22 +85,30 @@ final class BaseLife {
         if (w.outbreak && ((int) w.time) % 5 == 2 && w.bases.size() < SurvivorBases.MAX_BASES) bandBases();
         if (w.outbreak && ((int) w.time) % 5 == 4) roamingPickups();
         if (((int) w.time) % 10 == 7) joinBases();
+        // Who's here: everyone who belongs, wherever they are - on the way in counts too.
+        // ((1.9.5) Counted for every base in one look through everyone, not one look through all eighty thousand people
+        // for each base.)
+        if (!w.bases.isEmpty()) {
+            for (int i = 0; i < w.bases.size(); i++) {
+                SurvivorBases.Base s = w.bases.get(i);
+                s.members = s.guards = s.engineers = 0;
+            }
+            for (int k = 0, n = w.entities.size(); k < n; k++) {
+                Entity e = w.entities.get(k);
+                SurvivorBases.Base s = e.base;
+                if (s == null || e.dead) continue;
+                s.members++;
+                if (e.militia) s.guards++;
+                if (e.trade() == Entity.TR_ENGINEER) s.engineers++;
+            }
+        }
         for (int i = w.bases.size() - 1; i >= 0; i--) {
             SurvivorBases.Base s = w.bases.get(i);
             s.age += 1;
             s.saidCd -= 1;
             float cx = s.cx(), cy = s.cy();
             float half = Math.max(s.tx1 - s.tx0, s.ty1 - s.ty0) * City.T / 2f;
-            // Who's here.
-            s.members = s.guards = s.inside = s.engineers = 0;
-            // (Everyone who belongs, wherever they are - on the way in counts too.)
-            for (int k = 0, n = w.entities.size(); k < n; k++) {
-                Entity e = w.entities.get(k);
-                if (e.base != s || e.dead) continue;
-                s.members++;
-                if (e.militia) s.guards++;
-                if (e.trade() == Entity.TR_ENGINEER) s.engineers++;
-            }
+            s.inside = 0;
             for (int k = 0, n = w.spatial.gatherZ(cx, cy, half + 8); k < n; k++) if (s.contains(w.gathered[k].x, w.gathered[k].y, -1)) s.inside++;
             boolean quiet = !w.spatial.zombieWithin(cx, cy, half + 90);
             s.quietFor = quiet ? s.quietFor + 1 : 0;
@@ -147,17 +155,7 @@ final class BaseLife {
             Entity l = w.entities.get(i);
             if (l.dead || l.type != Entity.CIVILIAN || !l.canShoot() || l.bandN < 3 || l.base != null || l == w.controlled || l.raider) continue;
             if (w.spatial.zombieWithin(l.x, l.y, 160)) continue;
-            City.Building b = null;
-            float bd = 220 * 220;
-            for (int k = 0, m = w.city.buildings.size(); k < m; k++) {
-                City.Building o = w.city.buildings.get(k);
-                if (o.collapsed || o.capacity == 0 || !w.city.enterable(o)) continue;
-                float d = (o.doorX - l.x) * (o.doorX - l.x) + (o.doorY - l.y) * (o.doorY - l.y);
-                if (d < bd) {
-                    bd = d;
-                    b = o;
-                }
-            }
+            City.Building b = w.city.nearestEnterable(l.x, l.y, 220);
             SurvivorBases.Base s = foundBase(b, true);
             if (s == null) continue;
             joinBase(l, s, true);

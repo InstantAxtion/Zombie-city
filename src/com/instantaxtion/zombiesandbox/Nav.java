@@ -541,7 +541,7 @@ final class Nav {
         int size;
     }
 
-    // ((2.0) Twelve, not four: on the biggest maps the stations, bases and safe zones everyone heads for in a panic
+    // ((1.9.5) Twelve, not four: on the biggest maps the stations, bases and safe zones everyone heads for in a panic
     // are more than four, and each kept search was thrown out for another and started again from scratch.)
     private static final int TREES = 12;
     private final GoalTree[] trees = new GoalTree[TREES];

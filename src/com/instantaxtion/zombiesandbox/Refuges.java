@@ -125,7 +125,7 @@ final class Refuges {
             if (g == null || World.hypot(g[0] - cx, g[1] - cy) > 30) continue;
             String place = b.name != null ? b.name : w.city.placeName(cx, cy);
             Refuge r = new Refuge(b, g[0], g[1], place);
-            // ((2.0) Those near from the grid of who's where, not by going through everyone in the city: on the biggest
+            // ((1.9.5) Those near from the grid of who's where, not by going through everyone in the city: on the biggest
             // maps, each rooftop someone ran for meant looking at eighty thousand people - an eighth of a panic's step.)
             if (w.hashSize < 0) w.spatial.buildHash();
             int near = w.spatial.gatherLiving(e.x, e.y, 45 + World.GRID_SLACK);

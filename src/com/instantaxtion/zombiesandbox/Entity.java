@@ -1,7 +1,7 @@
 package com.instantaxtion.zombiesandbox;
 
 /** Someone in the city: a civilian, a cop, a soldier, a medic, a dog or one of the zombie kinds. */
-final class Entity {
+final class Entity extends EntityCore {
     static final int CIVILIAN = 0, COP = 1, SOLDIER = 2, MEDIC = 3, DOG = 4, RAIDER = 5, ZOMBIE = 6, RUNNER = 7,
             BRUTE = 8, /** ((25.0) In the old crawler's place: the giant, only ever put down by hand. */ GIANT = 9,
             /** (The screamer, gone since 10.50; back in 27.0 and out again in 27.2: any in a save load as zombies.) */ SCREAMER = 10,
@@ -64,24 +64,6 @@ final class Entity {
             "National Guard", "SWAT officer", "Combat medic", "Grenadier", "Police marksman", "Rescue specialist", "Pilot",
             "(unused)", "Marine", "Recon scout", "Combat engineer", "Mortar team", "Mounted officer", "Traffic officer", "Prison guard",
             "Special forces", "Volunteer"};
-
-    /*
-     * ((13.5) What the simulation looks at for everyone every step - what they are, where, how they are, and how
-     * often they need thinking about - declared first and together, so it sits side by side in memory: looking at
-     * each of thirty thousand people used to mean fetching four or five scattered pieces of them.)
-     */
-    boolean dead, removed;
-    Entity leader;
-    int type, role, task;
-    float x, y, vx, vy, angle;
-    float hp, maxHp, radius, speed, runSpeed, mass = 1f;
-    float fleeTimer, stun, charge, noiseTimer, vaultT;
-    int lodZ, lodZAt, lodH, lodHAt, followerFrame, nameSeed;
-    /** (10.31) How many frames' worth this one moves this frame: 1, or for the calm off screen 3 every third frame (0 between). */
-    transient int lodStep = 1;
-
-    // Desired movement for this tick: unit direction and speed.
-    float mx, my, want;
 
     float cooldown, reload, biteCd, grenadeCd, meleeCd;
     float wanderAngle, wanderTimer, infectTimer;
@@ -152,7 +134,7 @@ final class Entity {
     boolean screened, refused;
     /** (14.2) Bitten, and their family is hiding it: waved through the checks, and nobody's ready when they turn. */
     transient boolean concealed;
-    boolean infected, killedByZombie, gibbed, aiming, blocked, paused;
+    boolean killedByZombie, gibbed, blocked, paused;
 
     int body, head, skin;
     /** For zombies: what the zombie used to be, or -1 if it was spawned as a zombie. */
@@ -390,8 +372,6 @@ final class Entity {
     transient boolean dithered;
     /** Civilians: a cop or soldier nearby to run towards. */
     Entity protector;
-    /** A car this civilian has flagged down and is running to. */
-    Fleet.Vehicle ride;
     /** Zombies: where the prey was last seen, how long they remember it, and time left searching there. */
     float lastX, lastY, memory, searchTimer, moanCd;
     /** (10.39) The way the one they were after was going when last seen; a horde leader's trail (World.TRAIL
@@ -414,10 +394,6 @@ final class Entity {
      * whatever they're doing now (a run, a delivery round, a stall, a chat).
      */
     int job;
-    /** Knows the dead are walking: no more everyday life, only getting somewhere safe. */
-    boolean aware;
-    /** The fire engine or patrol car this person crews (null if none). */
-    Fleet.Vehicle rig;
     /** ((22.3) On Fleet's list of those with a vehicle (1) or not (0). */
     int footGen;
     /** For police: 0 the city police, 1 highway patrol, 2 the sheriff's department (see Country). */

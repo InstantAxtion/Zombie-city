@@ -850,7 +850,7 @@ final class World {
     }
 
     /** (10.34) How many frames' worth at a time the calm off screen, and the busy off screen, move and think. */
-    int lodCalm = 3, lodBusy = 2, lodNear = 2;
+    int lodCalm = 3, lodBusy = 2, lodNear = 2, lodPeace = 45;
     /**
      * ((13.1) For each place in the list of people, the step on which whoever's there next has anything to do, when
      * they're calm and off screen: until then they're passed over without being looked at at all. Just looking
@@ -1030,6 +1030,26 @@ final class World {
 
     /** Everyone thinks and moves - in full where it matters, less often where nobody is watching and nothing is near. */
     private void thinkAndMoveAll(final float dt) {
+        // ((11.5) From six thousand people up, not twelve: a Large city in a panic is about ten thousand.)
+        boolean crowd = entities.size() > 6000;
+        // ((13.1) And with over eighteen thousand (the 20,000 to 30,000 of the bigger cities now), those with
+        // nothing going on and nobody watching less often again.)
+        boolean huge = entities.size() > 18000;
+        // ((13.5) A little less often again in the biggest cities: nobody sees them, and nothing's near.)
+        // ((16.8) Every fifteenth step with over eighteen thousand: half a second's walk at a time - under a tile,
+        // never through a wall - for people nobody is watching, with nothing going on and none of the dead near.)
+        lodCalm = huge ? 15 : crowd ? 4 : 3;
+        lodHuge = huge;
+        lodBusy = huge ? 6 : crowd ? 3 : 2;
+        lodNear = huge ? 4 : 2;
+        // ((1.9.5) Those intervals are counted in time, not steps: at sixty steps a second (a phone at full frame rate) the
+        // people nobody sees were looked at twice as often as at thirty - twice the work for nothing anyone could see.
+        // Whoever is on screen or near the dead is still worked out every step.)
+        int per = Math.max(1, Math.min(3, Math.round((1 / 30f) / Math.max(0.001f, dt))));
+        lodCalm *= per;
+        lodBusy *= per;
+        lodNear *= per;
+        lodPeace = 45 * per;
         for (int i = 0, n = entities.size(); i < n; i++) {
             if (lodWake[i] - lodFrame > 0) continue;
             Entity e = entities.get(i);
@@ -1047,20 +1067,6 @@ final class World {
                 if (!e.dead && e.lodStep > 0) movement.move(e, dt);
                 continue;
             }
-            if (i == 0) {
-                // ((11.5) From six thousand people up, not twelve: a Large city in a panic is about ten thousand.)
-                boolean crowd = entities.size() > 6000;
-                // ((13.1) And with over eighteen thousand (the 20,000 to 30,000 of the bigger cities now), those with
-                // nothing going on and nobody watching less often again.)
-                boolean huge = entities.size() > 18000;
-                // ((13.5) A little less often again in the biggest cities: nobody sees them, and nothing's near.)
-                // ((16.8) Every fifteenth step with over eighteen thousand: half a second's walk at a time - under a tile,
-                // never through a wall - for people nobody is watching, with nothing going on and none of the dead near.)
-                lodCalm = huge ? 15 : crowd ? 4 : 3;
-                lodHuge = huge;
-                lodBusy = huge ? 6 : crowd ? 3 : 2;
-                lodNear = huge ? 4 : 2;
-            }
             // ((22.1) In peace - not one of the dead anywhere - someone going about their day where nobody can see them
             // waits where they are until they're on screen, or the first of the dead turns up: what they do off
             // screen then can't matter to anyone. The tens of thousands of calm walkers off screen were most of
@@ -1068,7 +1074,7 @@ final class World {
             if (peaceful && e.type == Entity.CIVILIAN && e.task == Dispatch.T_NONE && e.fleeTimer <= 0 && e != controlled
                     && e.rig == null && e.ride == null && !onScreen(e)) {
                 e.lodStep = 0;
-                sleep(i, 45);
+                sleep(i, lodPeace);
                 continue;
             }
             // Far from any zombie and just going about their day: they decide what to do a third as often

@@ -53,7 +53,7 @@ final class FleetHelis {
                 v.state = IDLE;
                 int kind = City.padKind(p);
                 if (kind == City.PAD_POLICE) fleet.setKind(v, K_POLICE_HELI);
-                // ((2.0) No gunships: every army pad has a transport with door gunners.)
+                // ((1.9.5) No gunships: every army pad has a transport with door gunners.)
                 else if (kind == City.PAD_RESCUE) {
                     fleet.setKind(v, K_RESCUE_HELI);
                     v.number = ++fleet.rescueNumber;

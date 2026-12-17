@@ -542,7 +542,7 @@ final class Population {
         if (left > 0) spawnRandom(Entity.CIVILIAN, left);
     }
 
-    /** ((2.0) Out and about not far from home: within forty tiles, a walk of a few minutes (anywhere in town if there's no street that near). */
+    /** ((1.9.5) Out and about not far from home: within forty tiles, a walk of a few minutes (anywhere in town if there's no street that near). */
     private float[] outNear(City.Building b) {
         float[] p = w.city.streetSpotNear(w.rnd, b.doorX, b.doorY, 40);
         return p != null ? p : w.city.randomStreetSpot(w.rnd);

@@ -2242,6 +2242,32 @@ final class City {
         return b.enter == 1;
     }
 
+    /**
+     * ((1.9.5) The building people can go into whose door is nearest (x, y), within r: from the map of which building is
+     * on each tile round about, not by going through every building in the city (tens of thousands on the biggest maps,
+     * for each armed band looking for somewhere to hole up, once a second).)
+     */
+    Building nearestEnterable(float x, float y, float r) {
+        int tx = fl(x / T), ty = fl(y / T), tr = (int) (r / T) + 3;
+        Building best = null, last = null;
+        float bd = r * r;
+        for (int j = Math.max(0, ty - tr); j <= Math.min(h - 1, ty + tr); j++)
+            for (int i = Math.max(0, tx - tr); i <= Math.min(w - 1, tx + tr); i++) {
+                int bi = buildingAt.get(j * w + i);
+                if (bi < 0 || bi >= buildings.size()) continue;
+                Building o = buildings.get(bi);
+                if (o == last) continue;
+                last = o;
+                if (o.collapsed || o.capacity == 0 || !enterable(o)) continue;
+                float d = (o.doorX - x) * (o.doorX - x) + (o.doorY - y) * (o.doorY - y);
+                if (d < bd) {
+                    bd = d;
+                    best = o;
+                }
+            }
+        return best;
+    }
+
     /** The building whose inside (x, y) is in, if people can walk in there; else null. */
     Building insideOf(float x, float y) {
         int tx = City.fl(x / T), ty = City.fl(y / T);
@@ -2703,7 +2729,7 @@ final class City {
     }
 
     /**
-     * ((2.0) A pavement or square within about r tiles of (x, y): where someone who lives there is out and about. On the
+     * ((1.9.5) A pavement or square within about r tiles of (x, y): where someone who lives there is out and about. On the
      * biggest maps the residents who started out of doors used to be anywhere in the whole city, and the first thing
      * thousands of them did was walk home across it - the longest walking routes there are, most of a quiet step.)
      */

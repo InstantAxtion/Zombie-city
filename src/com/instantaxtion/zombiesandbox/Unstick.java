@@ -43,22 +43,27 @@ final class Unstick {
         }
     }
 
-    private boolean standing(Entity e) {
-        return e.task == Dispatch.T_POST || e.task == Dispatch.T_HOLD || e.task == Dispatch.T_GUARD;
-    }
-
-    private void watch(Entity e) {
-        boolean trying = e.want > 2 && e.ride == null && e.building == null && e != w.controlled && e.type != Entity.DOG
+    private boolean trying(Entity e) {
+        return e.want > 2 && e.ride == null && e.building == null && e != w.controlled && e.type != Entity.DOG
                 && !(e.isArmed() && standing(e)) && e.stun <= 0 && e.busyT <= w.time
                 // (Not one of the dead pressed in a crowd of them: that's a horde at something, not one lost.)
                 && !(e.isUndead() && w.spatial.countZombiesNear(e.x, e.y, 18) >= 4)
                 // (Nor someone in a crush of people - a queue at a gate, a crowd at a door - which moves when it moves.)
                 && !(!e.isUndead() && w.spatial.countCiviliansNear(e.x, e.y, 18) >= 5);
+    }
+
+    private boolean standing(Entity e) {
+        return e.task == Dispatch.T_POST || e.task == Dispatch.T_HOLD || e.task == Dispatch.T_GUARD;
+    }
+
+    private void watch(Entity e) {
         // ((1.0) Not looked at for a while - aboard a vehicle, off the map, asleep - is a fresh start: out of a patrol car
         // by the bay they left from, they were "stuck" for the whole ride and hopped and sent off their call at once.)
         boolean lapsed = w.time - e.watchSeen > 2.5f;
         e.watchSeen = w.time;
-        if (!trying || lapsed || Float.isNaN(e.watchX) || Math.abs(e.x - e.watchX) > NEAR || Math.abs(e.y - e.watchY) > NEAR) {
+        // ((1.9.5) Whether they've got anywhere first, and only then (they haven't) whether they're really trying: the
+        // counts of who's round them were most of this, for tens of thousands of people walking along quite freely.)
+        if (lapsed || Float.isNaN(e.watchX) || Math.abs(e.x - e.watchX) > NEAR || Math.abs(e.y - e.watchY) > NEAR || !trying(e)) {
             e.watchX = e.x;
             e.watchY = e.y;
             e.watchT = w.time;
