@@ -2,11 +2,22 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "1.9";
-    static final int VERSION_CODE = 1900;
+    static final String VERSION = "1.9.5";
+    static final int VERSION_CODE = 1950;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "1.9.5  -  Performance",
+                    "Much faster on the biggest maps. In an outbreak on the VAST map, the simulation is over twice as fast as in 1.9 (about 15 ms a step, from about 35).",
+                    "Less stutter: the worst pauses are about half as long. Work that ran all at once every half second is now spread over several frames.",
+                    "People spawn and run errands near home, and civilians fleeing to a far police station share one route, so far less time goes on route planning.",
+                    "Patrol cars leaving a station yard no longer search a third of the map before finding their way out.",
+                    "People nobody can see are updated on a timer, not every frame, so a 60 fps phone doesn't do twice the work of a 30 fps one.",
+                    "Some read-only work (the city grid, head counts) now runs on spare processor cores.",
+                    "Removed: the army gunship.",
+                    "Saves from 1.9 don't load."
+            },
             {
                     "1.9  -  Real Numbers",
                     "Realism rebalance. People live in the homes there are: a house holds a household, flats hold more. Police are about 2.4 officers per 1,000 people, with a third on duty. A base has a garrison of about 120.",

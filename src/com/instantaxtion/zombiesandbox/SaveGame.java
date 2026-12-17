@@ -24,7 +24,7 @@ final class SaveGame {
     // ((28.0) 82: how many have volunteered so far, police and army, after the raiding (the cap is for the whole game).)
     // ((1.8) 92: the dead shut in parked cars (Undead), after Decay.)
     // ((1.9) 93: off-duty police officers.)
-    private static final int VERSION = 93;
+    private static final int VERSION = 94;
 
     private SaveGame() {
     }
