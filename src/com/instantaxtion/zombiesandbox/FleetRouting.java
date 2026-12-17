@@ -571,7 +571,10 @@ final class FleetRouting {
         // ((16.2) Not when it isn't on a road itself (pulled up on a lot or a pavement): a roads-only search never got
         // back to it, so it went right through every road on the map - up to 80 ms on the Big map - before trying the
         // other way. Straight to the other way.)
-        if (strict && !city.roadBeside(from)) strict = false;
+        // ((1.9.5) Nor when it's on a lot or a yard beside one: a lot is edged with pavement, which a roads-only search won't
+        // cross, so it still never got back to the car - a third of the VAST map searched, 30 to 200 ms, for every patrol car
+        // leaving its station.)
+        if (strict && (!city.roadBeside(from) || offTheRoad(v))) strict = false;
         // (10.27) Four-wheel drive on an emergency: across open country where that's quicker.
         // ((10.34) Only when the call isn't by a road anyway: a search across open country is costly.)
         if (!strict && emergency(v) && allWheel(v) && !city.roadNear(x, y, 5) && city.offroadField(field, x, y, from) && nearField(field, v.x, v.y) < City.FAR) {

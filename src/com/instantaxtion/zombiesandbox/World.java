@@ -217,6 +217,8 @@ final class World {
     long gameId = new java.util.Random().nextLong();
     boolean recovering;
     float lifeTimer;
+    /** ((1.9.5) Which part of the once-a-second business comes next (4: all done this second). */
+    int lifePhase = 4;
     float recruitTimer, lastRecruitSay = -100;
     boolean policeDrive, armyDrive;
     final ArrayList<Entity> newRecruits = new ArrayList<Entity>();
@@ -964,6 +966,9 @@ final class World {
         // two in between, and everything that asks it allows for that.)
         // ((13.5) And every fourth step with over eighteen thousand: it was a fifth of each step on the biggest maps.)
         int hashEvery = entities.size() < 3000 ? 1 : entities.size() > 18000 ? 4 : 2;
+        // ((1.9.5) As often in time at any number of steps a second: what asks the grid allows for how far anyone goes in
+        // between by the time, and at fifty or sixty steps a second it was made over again twice as often as needed.)
+        if (hashEvery > 1) hashEvery = Math.max(1, Math.round(hashEvery * (1 / 30f) / Math.max(0.005f, dt)));
         if (lodFrame % hashEvery == 0 || hashSize < 0) spatial.buildHash();
         // ((13.3) The ways on foot to the stations and bases, one at a time ahead of need (see City.warmFacilityField).)
         if (lodFrame % 15 == 7) city.warmFacilityField();
@@ -1188,8 +1193,10 @@ final class World {
         lifeTimer -= dt;
         if (lifeTimer <= 0) {
             lifeTimer = 1;
-            aftermathLife.cityLife();
+            lifePhase = 0;
         }
+        // ((1.9.5) The once-a-second business a part a step (see Aftermath.cityLife).)
+        if (lifePhase < 4) aftermathLife.cityLife(lifePhase++);
         recruitTimer -= dt;
         if (recruitTimer <= 0) {
             recruitTimer = 4;

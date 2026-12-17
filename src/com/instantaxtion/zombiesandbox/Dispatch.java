@@ -1,6 +1,7 @@
 package com.instantaxtion.zombiesandbox;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Random;
 
 /**
@@ -775,23 +776,46 @@ final class Dispatch {
             }
         }
         tick += dt;
-        if (tick < 0.5f) return;
-        float step = tick;
-        tick = 0;
-        policeZoneCd -= step;
-        militaryZoneCd -= step;
-        militaryCd -= step;
-        policeCd -= step;
-        census();
-        sweep(step);
-        updateIncidents(step);
-        turnOut(step);
-        outsideFlow();
-        sendOutsidersHome(step);
-        mobilise(step);
-        baseLife(step);
-        updateZones(step);
+        // ((1.9.5) The half-second round is done over the next few steps, a part at a time, not all in one: on the VAST map
+        // it was 10 to 14 ms on top of one step in every 25 - a stutter twice a second.)
+        if (tick >= 0.5f && roundPart >= ROUND_PARTS) {
+            roundStep = tick;
+            tick = 0;
+            roundPart = 0;
+            policeZoneCd -= roundStep;
+            militaryZoneCd -= roundStep;
+            militaryCd -= roundStep;
+            policeCd -= roundStep;
+        }
+        if (roundPart >= ROUND_PARTS) return;
+        float step = roundStep;
+        switch (roundPart++) {
+            case 0:
+                census();
+                sweep(step);
+                break;
+            case 1:
+                updateIncidents(step);
+                break;
+            case 2:
+                turnOut(step);
+                outsideFlow();
+                sendOutsidersHome(step);
+                mobilise(step);
+                break;
+            case 3:
+                baseLife(step);
+                break;
+            default:
+                updateZones(step);
+                break;
+        }
     }
+
+    static final int ROUND_PARTS = 5;
+    /** ((1.9.5) Which part of the half-second round is next (ROUND_PARTS: none under way), and the time it covers. */
+    int roundPart = ROUND_PARTS;
+    float roundStep;
 
     private float baseCd = 5;
 
@@ -811,8 +835,11 @@ final class Dispatch {
             base.patrolCd -= 4;
             float reach = Math.max(220, base.r * 2.5f);
             ArrayList<Entity> free = new ArrayList<Entity>();
-            for (int i = 0, n = w.entities.size(); i < n; i++) {
-                Entity e = w.entities.get(i);
+            // ((1.9.5) The soldiers round the base from the grid of who's where (the armed only), not the whole city for each
+            // base.)
+            if (w.hashSize < 0) w.spatial.buildHash();
+            for (int i = 0, n = w.spatial.gatherArmed(base.x, base.y, reach + World.GRID_SLACK); i < n; i++) {
+                Entity e = w.gathered[i];
                 if (e.dead || e.type != Entity.SOLDIER || e.task != T_NONE || e.rig != null) continue;
                 if (e.role == Entity.ROLE_GUARD || e.role == Entity.ROLE_COMMANDER || e.role == Entity.ROLE_SNIPER) continue;
                 if (e.ammo <= 0 && e.reserve <= 0) continue;
@@ -1873,28 +1900,46 @@ final class Dispatch {
     /** (10.54) How far those at a call that's over go on to the next one together (further, they stand down). */
     private static final float MOVE_ON = 1200;
 
+    private transient Entity[] freeE = new Entity[64];
+    private transient float[] freeD = new float[64];
+
     /** Picks up to n of the nearest free units of a type. */
     private ArrayList<Entity> nearestFree(int type, float x, float y, int n, float maxDist) {
         picked.clear();
-        for (int k = 0; k < n; k++) {
-            Entity best = null;
-            float bd = maxDist * maxDist;
-            for (int i = 0, count = w.entities.size(); i < count; i++) {
-                Entity e = w.entities.get(i);
-                if (e.dead || e.type != type || e.task != T_NONE || picked.contains(e)) continue;
-                // ((11.5) Not someone with no rounds left, or badly hurt: they'd only be another one down.)
-                if (e.ammo + e.reserve <= 0 || e.hp < e.maxHp * 0.35f || e.role == Entity.ROLE_PILOT || e.role == Entity.ROLE_SAR) continue;
-                // ((27.4) Nor one another job has (see Jobs).)
-                if (w.ops.jobs.keeps(e, Jobs.P_POST)) continue;
-                float dx = e.x - x, dy = e.y - y, d = dx * dx + dy * dy;
-                if (d < bd) {
-                    bd = d;
-                    best = e;
-                }
+        // ((1.9.5) Everyone who could go, and how far off, found in one pass over the city; then the nearest n of those
+        // (the first in the city's order on a tie, as before). It went through all eighty thousand once for each one
+        // picked.)
+        int cn = 0;
+        float lim = maxDist * maxDist;
+        for (int i = 0, count = w.entities.size(); i < count; i++) {
+            Entity e = w.entities.get(i);
+            if (e.type != type || e.dead || e.task != T_NONE) continue;
+            // ((11.5) Not someone with no rounds left, or badly hurt: they'd only be another one down.)
+            if (e.ammo + e.reserve <= 0 || e.hp < e.maxHp * 0.35f || e.role == Entity.ROLE_PILOT || e.role == Entity.ROLE_SAR) continue;
+            float dx = e.x - x, dy = e.y - y, d = dx * dx + dy * dy;
+            if (!(d < lim)) continue;
+            // ((27.4) Nor one another job has (see Jobs).)
+            if (w.ops.jobs.keeps(e, Jobs.P_POST)) continue;
+            if (cn == freeE.length) {
+                freeE = Arrays.copyOf(freeE, cn * 2);
+                freeD = Arrays.copyOf(freeD, cn * 2);
             }
-            if (best == null) break;
-            picked.add(best);
+            freeE[cn] = e;
+            freeD[cn++] = d;
         }
+        for (int k = 0; k < n; k++) {
+            int best = -1;
+            float bd = lim;
+            for (int i = 0; i < cn; i++)
+                if (freeE[i] != null && freeD[i] < bd) {
+                    bd = freeD[i];
+                    best = i;
+                }
+            if (best < 0) break;
+            picked.add(freeE[best]);
+            freeE[best] = null;
+        }
+        Arrays.fill(freeE, 0, cn, null);
         return picked;
     }
 

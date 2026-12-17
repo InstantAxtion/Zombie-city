@@ -216,9 +216,9 @@ final class Containment {
                 // none of them anywhere near.)
                 float sx = 0, sy = 0;
                 int k = 0;
-                for (int j = 0, m = w.entities.size(); j < m; j++) {
-                    Entity o = w.entities.get(j);
-                    if (o.dead || !o.isZombie() || World.hypot(o.x - z.x, o.y - z.y) > z.r + 500) continue;
+                for (int j = 0; j < deadN; j++) {
+                    Entity o = deadList[j];
+                    if (o.dead || World.hypot(o.x - z.x, o.y - z.y) > z.r + 500) continue;
                     sx += o.x;
                     sy += o.y;
                     k++;
@@ -256,8 +256,13 @@ final class Containment {
             }
         });
         int free = 0;
+        // ((1.9.5) The police and soldiers picked out once, in the city's order, for this and the passes below: only they can
+        // be on a line. Each pass went through all eighty thousand.)
+        units.clear();
         for (int i = 0, m = w.entities.size(); i < m; i++) {
             Entity e = w.entities.get(i);
+            if (e.type != Entity.COP && e.type != Entity.SOLDIER) continue;
+            units.add(e);
             if (!e.dead && w.controlled != e && (cordonCandidate(e) || e.task == Dispatch.T_CORDON)) free++;
         }
         int holdable = Math.max(1, free / 10);
@@ -284,8 +289,8 @@ final class Containment {
         // Who's on which line now.
         for (World.InfectionZone z : w.infection) java.util.Arrays.fill(z.manned, 0);
         int unposted = 0;
-        for (int i = 0, m = w.entities.size(); i < m; i++) {
-            Entity e = w.entities.get(i);
+        for (int i = 0, m = units.size(); i < m; i++) {
+            Entity e = units.get(i);
             if (e.dead || w.controlled == e) continue;
             if (e.task == Dispatch.T_CORDON) {
                 World.InfectionZone z = zoneOfPost(e.postX, e.postY);
@@ -304,8 +309,8 @@ final class Containment {
         int budget = unposted / 2;
         for (World.InfectionZone z : w.infection) {
             if (!z.critical) continue;
-            for (int i = 0, m = w.entities.size(); i < m && budget > 0; i++) {
-                Entity e = w.entities.get(i);
+            for (int i = 0, m = units.size(); i < m && budget > 0; i++) {
+                Entity e = units.get(i);
                 if (e.dead || w.controlled == e || !cordonCandidate(e)) continue;
                 if (World.hypot(e.x - z.x, e.y - z.y) > z.r + 1400) continue;
                 int best = -1;
@@ -348,6 +353,9 @@ final class Containment {
                     }
                 }
                 if (v == null) break;
+                // ((1.9.5) Not once this step's share of route searching is used up: the rest go at the next look. Three cars
+                // a zone sent from across the VAST map at once were a stutter of 50 to 80 ms.)
+                if (w.fleet.routing.busy()) break;
                 if (w.fleet.respond(v, inc)) {
                     z.postCall[p] = inc;
                     cars++;
@@ -364,16 +372,36 @@ final class Containment {
      * The bunches of the dead on the map (into clusterX/Y/R/N): the thickest patch first, everything within a few
      * streets of it with it, and so on. Returns how many.
      */
-    int findClusters() {
-        int cell = 256, gw2 = (int) (w.city.worldW() / cell) + 1, gh2 = (int) (w.city.worldH() / cell) + 1;
-        int[] count = new int[gw2 * gh2];
+    /** ((1.9.5) The police and soldiers, as of the last look at the lines (see updateCordon). */
+    private final java.util.ArrayList<Entity> units = new java.util.ArrayList<Entity>();
+    /** ((1.9.5) The dead, as of the last findClusters: the stragglers' search and the clusters go through these alone. */
+    private Entity[] deadList = new Entity[256];
+    private int deadN;
+
+    private void listTheDead() {
+        deadN = 0;
         for (int i = 0, m = w.entities.size(); i < m; i++) {
             Entity z = w.entities.get(i);
             if (z.dead || !z.isZombie()) continue;
+            if (deadN == deadList.length) deadList = java.util.Arrays.copyOf(deadList, deadN * 2);
+            deadList[deadN++] = z;
+        }
+    }
+
+    int findClusters() {
+        // ((1.9.5) The dead picked out of everyone once, and the clusters found among them: each cluster used to go
+        // through all eighty thousand people three times, every four seconds - a step of a tenth of a second.)
+        listTheDead();
+        final Entity[] zl = deadList;
+        final int zn = deadN;
+        int cell = 256, gw2 = (int) (w.city.worldW() / cell) + 1, gh2 = (int) (w.city.worldH() / cell) + 1;
+        int[] count = new int[gw2 * gh2];
+        for (int i = 0; i < zn; i++) {
+            Entity z = zl[i];
             int c = Math.min(gh2 - 1, Math.max(0, (int) (z.y / cell))) * gw2 + Math.min(gw2 - 1, Math.max(0, (int) (z.x / cell)));
             count[c]++;
         }
-        boolean[] taken = new boolean[w.entities.size()];
+        boolean[] taken = new boolean[zn];
         int n = 0;
         while (n < w.clusterX.length) {
             int best = -1;
@@ -387,9 +415,9 @@ final class Containment {
                 float ox = pass == 0 ? bx : sx / Math.max(1, k), oy = pass == 0 ? by : sy / Math.max(1, k);
                 sx = sy = 0;
                 k = 0;
-                for (int i = 0, m = w.entities.size(); i < m; i++) {
-                    Entity z = w.entities.get(i);
-                    if (z.dead || !z.isZombie() || taken[i]) continue;
+                for (int i = 0; i < zn; i++) {
+                    Entity z = zl[i];
+                    if (taken[i]) continue;
                     if ((z.x - ox) * (z.x - ox) + (z.y - oy) * (z.y - oy) > 420 * 420) continue;
                     sx += z.x;
                     sy += z.y;
@@ -403,9 +431,9 @@ final class Containment {
             float cx = sx / k, cy = sy / k;
             float[] dist = new float[k];
             int j = 0;
-            for (int i = 0, m = w.entities.size(); i < m; i++) {
-                Entity z = w.entities.get(i);
-                if (z.dead || !z.isZombie() || taken[i]) continue;
+            for (int i = 0; i < zn; i++) {
+                Entity z = zl[i];
+                if (taken[i]) continue;
                 float d = (float) World.hypot(z.x - cx, z.y - cy);
                 if (d > 460) continue;
                 taken[i] = true;

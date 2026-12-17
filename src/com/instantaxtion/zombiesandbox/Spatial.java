@@ -79,6 +79,34 @@ final class Spatial {
         return w.followersN;
     }
 
+    /** ((1.9.5) The first part of buildHash: each one's square of the grid, kind and place, into the grid's own arrays. */
+    private final Workers.Job readJob = new Workers.Job() {
+        @Override
+        void range(int from, int to) {
+            final java.util.ArrayList<Entity> list = w.entities;
+            final int[] hc = w.hashCell;
+            final byte[] hk = w.hashKind;
+            final float[] hx = w.hashX, hy = w.hashY, hr = w.hashR;
+            final int frame = w.hashFrame, gw = w.gw, gh = w.gh;
+            for (int i = from; i < to; i++) {
+                Entity e = list.get(i);
+                // (Everyone with someone following them is marked: the same value from any thread.)
+                if (e.leader != null && !e.dead) e.leader.followerFrame = frame;
+                float x = e.x, y = e.y;
+                int cx = Math.max(0, Math.min(gw - 1, (int) (x / World.CELL)));
+                int cy = Math.max(0, Math.min(gh - 1, (int) (y / World.CELL)));
+                hc[i] = cy * gw + cx;
+                // ((13.3) What they are and where, kept side by side for the second pass, which then doesn't need
+                // to look at each of them again.)
+                int t = e.type;
+                hk[i] = Entity.isZombieType(t) ? (byte) 0 : t == Entity.COP || t == Entity.SOLDIER ? (byte) 1 : (byte) 2;
+                hx[i] = x;
+                hy[i] = y;
+                hr[i] = e.radius;
+            }
+        }
+    };
+
     void buildHash() {
         int n = w.entities.size();
         if (w.sorted.length < n) {
@@ -107,24 +135,18 @@ final class Spatial {
         // ((13.5) Counted, and later filled, in one array with each cell's three counts side by side: one place in
         // memory to go to for each of thirty thousand people, not three or four.)
         int[] cnt = w.hashCnt;
+        // ((1.9.5) Where everyone is and what they are, read in parts on the helper threads (see Workers): it only
+        // reads people and fills arrays of its own. Then counted into the cells here, from those arrays alone.)
+        Workers.run(n, readJob);
+        final int[] hc = w.hashCell;
+        final byte[] hk = w.hashKind;
         for (int i = 0; i < n; i++) {
-            Entity e = w.entities.get(i);
-            if (e.leader != null && !e.dead) e.leader.followerFrame = w.hashFrame;
-            int c = cellOf(e);
-            w.hashCell[i] = c;
-            // ((13.3) What they are and where, kept side by side for the second pass below, which then doesn't need
-            // to look at each of them again.)
-            byte kind = e.isZombie() ? (byte) 0 : e.isArmed() ? (byte) 1 : (byte) 2;
-            w.hashKind[i] = kind;
-            w.hashX[i] = e.x;
-            w.hashY[i] = e.y;
-            w.hashR[i] = e.radius;
-            int b = c * 3;
+            int c = hc[i], b = c * 3;
             if (cnt[b] + cnt[b + 1] + cnt[b + 2] == 0) {
                 if (w.usedN == w.usedCells.length) w.usedCells = Arrays.copyOf(w.usedCells, w.usedN * 2);
                 w.usedCells[w.usedN++] = c;
             }
-            cnt[b + kind]++;
+            cnt[b + hk[i]]++;
         }
         // Each cell lists its zombies first, then everyone else, so a search for one or the other only looks at
         // what it wants (a crowd of thousands doesn't slow down looking for the one zombie among them).

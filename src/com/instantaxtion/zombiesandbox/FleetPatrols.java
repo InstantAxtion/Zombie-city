@@ -351,8 +351,11 @@ final class FleetPatrols {
             boolean bike = (fleet.unitCount + 1) % 5 == 0;
             int want = bike ? 1 : crewOf();
             ArrayList<Entity> two = new ArrayList<Entity>();
-            for (int i = 0, n = w.entities.size(); i < n && two.size() < want; i++) {
-                Entity e = w.entities.get(i);
+            // ((1.9.5) The officers round the station from the grid of who's where (the armed only), not by going through the
+            // whole city for each station every four seconds.)
+            if (w.hashSize < 0) w.spatial.buildHash();
+            for (int i = 0, n = w.spatial.gatherArmed(f.x, f.y, 220 + World.GRID_SLACK); i < n && two.size() < want; i++) {
+                Entity e = w.gathered[i];
                 if (e.dead || e.type != Entity.COP || e.task != Dispatch.T_NONE || e.rig != null) continue;
                 if (e.role == Entity.ROLE_MARKSMAN || e.role == Entity.ROLE_K9) continue;
                 // (Nor the park rangers on foot, who keep to the wilds.)

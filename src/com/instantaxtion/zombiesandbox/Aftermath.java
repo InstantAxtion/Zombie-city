@@ -15,12 +15,32 @@ final class Aftermath {
         this.w = w;
     }
 
-    void cityLife() {
-        w.war.keyBuildings();
-        w.experience.veterans();
-        w.experience.bands();
-        w.civilianAI.countHeading();
-        w.baseLife.updateBases();
+    /**
+     * ((1.9.5) The city's once-a-second business, in four parts on four steps in a row (phase 0 to 3, in the same order
+     * as ever): all at once, on the biggest maps, it was a step of the best part of a twentieth of a second every second -
+     * a stutter you could see.)
+     */
+    void cityLife(int phase) {
+        if (phase == 0) {
+            w.war.keyBuildings();
+            w.experience.veterans();
+            w.experience.bands();
+            w.civilianAI.countHeading();
+            return;
+        }
+        if (phase == 1) {
+            w.baseLife.updateBases();
+            lifeMiddle();
+            return;
+        }
+        if (phase == 2) {
+            lifeLate();
+            return;
+        }
+        lifeEnd();
+    }
+
+    private void lifeMiddle() {
         if (w.city.prison != null) {
             w.prison.prisonLife();
         }
@@ -34,6 +54,9 @@ final class Aftermath {
         w.war.supplies();
         w.war.fieldSupplies();
         w.raiders.raiders();
+    }
+
+    private void lifeLate() {
         if (World.WALK_IN) w.indoors.countInside();
         w.director.tick(w);
         w.armedAI.mopUp();
@@ -50,6 +73,9 @@ final class Aftermath {
         w.armedAI.fieldHospital();
         w.war.militias();
         if (w.outbreak) w.war.updateWar();
+    }
+
+    private void lifeEnd() {
         int z = w.zombieCount();
         if (z > 0) {
             w.outbreakTime += 1;

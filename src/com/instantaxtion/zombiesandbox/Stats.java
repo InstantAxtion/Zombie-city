@@ -116,14 +116,26 @@ final class Stats {
         Arrays.fill(w.counts, 0);
         w.bittenOut = 0;
         w.commanders.clear();
-        for (int i = 0, n = w.entities.size(); i < n; i++) {
-            Entity e = w.entities.get(i);
-            // ((10.56) Not those who've just gone indoors and not been cleared out of the list yet: they're
-            // counted in their building below. At the start of a game that was everyone at home, twice.)
-            if (e.removed) continue;
-            w.counts[e.type]++;
-            if (e.infected) w.bittenOut++;
-            if (e.role == Entity.ROLE_COMMANDER && e.type == Entity.SOLDIER) w.commanders.add(e);
+        // ((1.9.5) Shared out over the helper threads (see Workers): it only reads people, each part into counts of its
+        // own, added up after in order. Every fourth step it was two milliseconds of waiting on memory on the VAST map.)
+        final int n = w.entities.size(), parts = Workers.parts(n);
+        if (partCounts == null || partCounts.length < parts || partCounts[0].length != w.counts.length) {
+            partCounts = new int[Math.max(parts, 1)][w.counts.length];
+            partBitten = new int[partCounts.length];
+            partCommanders = new ArrayList[partCounts.length];
+            for (int k = 0; k < partCommanders.length; k++) partCommanders[k] = new ArrayList<Entity>();
+        }
+        for (int k = 0; k < parts; k++) {
+            Arrays.fill(partCounts[k], 0);
+            partBitten[k] = 0;
+            partCommanders[k].clear();
+        }
+        Workers.run(n, countJob);
+        for (int k = 0; k < parts; k++) {
+            int[] c = partCounts[k];
+            for (int t = 0; t < c.length; t++) w.counts[t] += c[t];
+            w.bittenOut += partBitten[k];
+            w.commanders.addAll(partCommanders[k]);
         }
         w.fleet.countCrews(w.counts);
         // ((12.0) Who's inside the buildings is counted a few times a second, not every step: on the big maps that's
@@ -157,6 +169,29 @@ final class Stats {
         }
         recountRest(h);
     }
+
+    private transient int[][] partCounts;
+    private transient int[] partBitten;
+    private transient ArrayList<Entity>[] partCommanders;
+    private final transient Workers.Job countJob = new Workers.Job() {
+        @Override
+        void range(int from, int to) {
+            int part = Workers.partOf(from, w.entities.size());
+            int[] c = partCounts[part];
+            ArrayList<Entity> cmd = partCommanders[part];
+            int bit = 0;
+            for (int i = from; i < to; i++) {
+                Entity e = w.entities.get(i);
+                // ((10.56) Not those who've just gone indoors and not been cleared out of the list yet: they're
+                // counted in their building below. At the start of a game that was everyone at home, twice.)
+                if (e.removed) continue;
+                c[e.type]++;
+                if (e.infected) bit++;
+                if (e.role == Entity.ROLE_COMMANDER && e.type == Entity.SOLDIER) cmd.add(e);
+            }
+            partBitten[part] = bit;
+        }
+    };
 
     /** ((12.0) Civilians riding in cars.) */
     int fleetCivilians() {
