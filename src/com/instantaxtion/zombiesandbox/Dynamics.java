@@ -121,13 +121,15 @@ final class Dynamics {
             // dispatch to send them out by car or truck, and in a city overrun it seldom did: whole stations and bases
             // stood about on the parade ground and in the motor pool while the dead took the streets.)
             City.Facility f = w.city.nearestFacility(e.type == Entity.COP ? City.FACILITY_POLICE : City.FACILITY_BASE, e.x, e.y);
+            boolean atBase = false;
             if (f != null && World.hypot(f.x - e.x, f.y - e.y) < f.r + 60) {
                 Integer k = garrison.get(f);
                 int kept = k == null ? 0 : k;
-                if (kept < (e.type == Entity.COP ? 3 : 8)) {
+                if (kept < (e.type == Entity.COP ? 6 : 8)) {
                     garrison.put(f, kept + 1);
                     continue;
                 }
+                atBase = e.type == Entity.SOLDIER;
             }
             World.HotSpot best = null;
             float bd = Float.MAX_VALUE;
@@ -140,6 +142,17 @@ final class Dynamics {
                 }
             }
             if (best == null || bd < 500 || bd > 3200) continue;
+            // ((2.0) Soldiers leaving a base go together, by truck where there's one: see the squads below.)
+            if (atBase && bd > 700) {
+                java.util.List<Entity> sq = squads.get(f);
+                if (sq == null) squads.put(f, sq = new java.util.ArrayList<Entity>());
+                if (sq.size() < 8) {
+                    sq.add(e);
+                    squadTo.put(f, best);
+                    sent++;
+                    continue;
+                }
+            }
             Object[] way = ways.get(best);
             if (way == null) {
                 float ox = (e.x - best.x) / bd, oy = (e.y - best.y) / bd;
@@ -157,7 +170,41 @@ final class Dynamics {
             e.postY = p[1];
             sent++;
         }
+        // The squads from the bases: into a truck to the call nearest the fight, or on foot if there's no truck or call.
+        for (java.util.Map.Entry<City.Facility, java.util.List<Entity>> en : squads.entrySet()) {
+            java.util.List<Entity> sq = en.getValue();
+            World.HotSpot h = squadTo.get(en.getKey());
+            Dispatch.Incident inc = null;
+            float bd = 500;
+            for (int k = 0; k < w.dispatch.incidents.size(); k++) {
+                Dispatch.Incident c = w.dispatch.incidents.get(k);
+                if (c.resolved) continue;
+                float d = (float) World.hypot(c.x - h.x, c.y - h.y);
+                if (d < bd) {
+                    bd = d;
+                    inc = c;
+                }
+            }
+            if (inc != null && sq.size() >= 2) {
+                for (Entity e : sq) Dispatch.release(e);
+                if (w.fleet.armyUnits.mountUp(sq, inc)) continue;
+            }
+            float[] p = w.city.findWalkable(h.x, h.y);
+            if (p == null) continue;
+            for (Entity e : sq) {
+                Dispatch.release(e);
+                e.task = Dispatch.T_MOVE;
+                e.patrolWalk = true;
+                e.postX = p[0] + w.rnd.nextFloat() * 60 - 30;
+                e.postY = p[1] + w.rnd.nextFloat() * 60 - 30;
+            }
+        }
+        squads.clear();
+        squadTo.clear();
     }
+
+    private final java.util.IdentityHashMap<City.Facility, java.util.List<Entity>> squads = new java.util.IdentityHashMap<City.Facility, java.util.List<Entity>>();
+    private final java.util.IdentityHashMap<City.Facility, World.HotSpot> squadTo = new java.util.IdentityHashMap<City.Facility, World.HotSpot>();
 
     // ---- Named hordes ----
 
