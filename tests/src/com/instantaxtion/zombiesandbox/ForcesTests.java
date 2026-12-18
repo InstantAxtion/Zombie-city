@@ -1471,7 +1471,9 @@ final class ForcesTests extends TestKit {
         w.update(1 / 30f);
         float[] p = w.city.findWalkable(w.city.worldW() / 2, w.city.worldH() / 2);
         // Sharing a magazine.
-        Entity a = w.spawn(Entity.SOLDIER, p[0], p[1] + 200), b = w.spawn(Entity.SOLDIER, p[0] + 10, p[1] + 200);
+        // (Out on the street: not inside a building, walking out of it.)
+        p = w.city.nearestDrivable(p[0], p[1] + 200);
+        Entity a = w.spawn(Entity.SOLDIER, p[0], p[1]), b = w.spawn(Entity.SOLDIER, p[0] + 10, p[1]);
         b.ammo = 0;
         b.reserve = 2;
         int before = b.reserve;

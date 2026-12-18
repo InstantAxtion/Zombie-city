@@ -1028,10 +1028,13 @@ final class CityOutskirts extends CityPart {
     /** What's left of town after its edge is worn away: the roads out in the new fields dug up, stray bits gone. */
     private void trimTo(List<int[]> kept, int bx0, int by0, int bx1, int by1) {
         // Roads more than a few tiles from the town are dug up.
+        // ((2.0) Five, not three: a boulevard is seven across, and the middle of it is four from the blocks either side - it
+        // was dug up the whole length of the town, a line of grass no car could cross, and the far side of town was a
+        // drive right round the ring road away.)
         boolean[] near = new boolean[city.w * city.h];
         for (int[] b : kept)
-            for (int y = Math.max(0, b[1] - 3); y < Math.min(city.h, b[3] + 3); y++)
-                for (int x = Math.max(0, b[0] - 3); x < Math.min(city.w, b[2] + 3); x++) near[y * city.w + x] = true;
+            for (int y = Math.max(0, b[1] - 5); y < Math.min(city.h, b[3] + 5); y++)
+                for (int x = Math.max(0, b[0] - 5); x < Math.min(city.w, b[2] + 5); x++) near[y * city.w + x] = true;
         for (int y = by0; y < by1; y++)
             for (int x = bx0; x < bx1; x++) {
                 int i = y * city.w + x;

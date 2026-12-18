@@ -1568,6 +1568,9 @@ final class FleetDriving {
             off = 0;
             max = Math.min(max, 16);
         }
+        // ((2.0) Over a bridge: close to the middle of it, whatever lane the far end is on. Aimed at a wide road's lane at the
+        // far end, a car went over the side of a flyover onto the motorway under it, and was sent on along that the wrong way.)
+        if (crossing) off = Math.max(-5, Math.min(5, off));
         float gx = bx * City.T + City.T / 2f - ddy * off, gy = by * City.T + City.T / 2f + ddx * off;
         if (World.hypot(gx - v.x, gy - v.y) < 11 || ((v.x - (bx + 0.5f) * City.T) * ddx + (v.y - (by + 0.5f) * City.T) * ddy) > -2) {
             v.pathT = by * W + bx;
