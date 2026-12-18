@@ -148,7 +148,8 @@ final class WorldTests extends TestKit {
         for (Entity e : l.entities) if (!e.dead && e.type == Entity.COP && e.nameSeed == cop.nameSeed) lcop = e;
         check(lcop != null && lcop.task == Dispatch.T_RESPOND && lcop.incident == li, "the officer on foot still answering it");
         float d0 = (float) Math.hypot(lcar.x - li.x, lcar.y - li.y);
-        for (int k = 0; k < 30 * 3; k++) l.update(1 / 30f);
+        // (Six seconds: a car boxed in on a car park's bays waits three before it squeezes out past the parked cars.)
+        for (int k = 0; k < 30 * 6; k++) l.update(1 / 30f);
         check(lcar.incident == li && (lcar.state == Fleet.SCENE || Math.hypot(lcar.x - li.x, lcar.y - li.y) < d0 - 30),
                 "and the car carries on to it, not back on patrol (" + (int) d0 + " -> " + (int) Math.hypot(lcar.x - li.x, lcar.y - li.y) + ")");
     }

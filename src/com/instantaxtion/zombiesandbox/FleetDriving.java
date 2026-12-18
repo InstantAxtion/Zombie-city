@@ -970,6 +970,12 @@ final class FleetDriving {
         return k == City.LOT || k == City.BASE || k == City.PLAZA;
     }
 
+    /** ((2.0) On a car park's bays, a lot or a yard. */
+    boolean inCarPark(float x, float y) {
+        int t = city.tileIndex(x, y);
+        return t >= 0 && (city.tiles[t] == City.CAR || offPaved(x, y));
+    }
+
     float followLimit(Vehicle v) {
         float fx = (float) Math.cos(v.angle), fy = (float) Math.sin(v.angle);
         float look = 30 + Math.abs(v.speed) * 1.6f, limit = Float.MAX_VALUE;
@@ -1008,6 +1014,15 @@ final class FleetDriving {
             // goes. Patrol cars sat facing each other in the station's lot for half a minute and more.)
             if (v.stillT > 3 && o.stillT > 3 && o.queued && v.player == null && offPaved(v.x, v.y) && offPaved(o.x, o.y)
                     && v.x * 7 + v.y < o.x * 7 + o.y) continue;
+            // ((2.0) Boxed in among the parked cars of a car park for three seconds, every way out past one that's parked: it
+            // squeezes on past. A patrol car on its way to a call sat between the rows for good, planning a new way
+            // out every few seconds and never moving.)
+            // (And once it's started, it keeps going for a few seconds: moving again, it queued behind the same car.)
+            if ((v.stillT > 3 || w.time < v.squeezeUntil) && v.player == null && Math.abs(o.speed) < 1 && o.player == null
+                    && (o.parked || ((o.state == IDLE || o.state == ABANDONED) && o.crew.isEmpty())) && inCarPark(v.x, v.y)) {
+                if (w.time >= v.squeezeUntil) v.squeezeUntil = w.time + 4;
+                continue;
+            }
             // (10.42) In the way only if it's on the line this one is about to drive (round the bend or across
             // the junction too), not just somewhere in front of its bonnet: a car beside it in a junction,
             // turning across behind it or waiting in the next lane isn't in its way. (Right up against the front

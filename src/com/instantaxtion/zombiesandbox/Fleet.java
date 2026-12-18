@@ -189,6 +189,8 @@ final class Fleet {
         float aimX, aimY;
         boolean aiming;
         float x, y, angle, speed, timer, stuckTimer, lastDist, gunCd, soundCd, circle;
+        /** ((2.0) Until when it squeezes on past the parked cars of a car park (FleetDriving.followLimit). */
+        float squeezeUntil;
         /** It went round in a circle (missed its turn); traffic gives up that route. */
         boolean orbited;
         /** ((21.3) Its crew out on foot this frame (see onFoot), and which frame that was. */
