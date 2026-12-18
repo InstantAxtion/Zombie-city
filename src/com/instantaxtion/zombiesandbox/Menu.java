@@ -1735,25 +1735,10 @@ final class Menu {
             fill.setColor((col & 0x00FFFFFF) | (on ? 0x55000000 : 0x26000000));
             tmp.set(l, t, l + cw, t + ch * 0.62f);
             c.drawRoundRect(tmp, 14 * dp, 14 * dp, fill);
-            // A little emblem: water maps get waves, the city a skyline.
+            // A little emblem for each map. ((2.0) Every map its own: most of them had the city's skyline.)
             fill.setColor((col & 0x00FFFFFF) | 0xCC000000);
             float ex = l + cw / 2, ey = t + ch * 0.34f, u = Math.min(cw, ch) * 0.12f;
-            if (i == CityConfig.ISLANDS || i == CityConfig.ARCHIPELAGO) {
-                c.drawCircle(ex - u * 1.2f, ey, u * 0.9f, fill);
-                c.drawCircle(ex + u * 1.1f, ey + u * 0.4f, u * 0.65f, fill);
-            } else if (i == CityConfig.DESERT) {
-                // ((22.9) A sun over a saguaro.)
-                c.drawCircle(ex + u * 1.1f, ey - u * 0.9f, u * 0.75f, fill);
-                c.drawRect(ex - u * 0.95f, ey - u * 1.5f, ex - u * 0.35f, ey + u, fill);
-                c.drawRect(ex - u * 1.75f, ey - u * 0.2f, ex - u * 0.95f, ey + u * 0.25f, fill);
-                c.drawRect(ex - u * 1.75f, ey - u * 0.9f, ex - u * 1.35f, ey + u * 0.25f, fill);
-                c.drawRect(ex - u * 0.35f, ey - u * 0.5f, ex + u * 0.35f, ey - u * 0.05f, fill);
-                c.drawRect(ex - u * 0.05f, ey - u * 1.1f, ex + u * 0.35f, ey - u * 0.05f, fill);
-            } else {
-                c.drawRect(ex - u * 1.6f, ey - u * 0.4f, ex - u * 0.8f, ey + u, fill);
-                c.drawRect(ex - u * 0.6f, ey - u * 1.4f, ex + u * 0.3f, ey + u, fill);
-                c.drawRect(ex + u * 0.5f, ey - u * 0.8f, ex + u * 1.5f, ey + u, fill);
-            }
+            emblem(c, i, ex, ey, u, col);
             if (on) {
                 stroke.setColor(ACCENT);
                 stroke.setStrokeWidth(2 * dp);
@@ -1765,6 +1750,171 @@ final class Menu {
             c.drawText(CityConfig.PRESETS[i], l + cw / 2, t + ch - 12 * dp, text);
         }
         return y + ((cards + perRow - 1) / perRow) * (ch + gap) + 12 * dp;
+    }
+
+    private final Path emblemPath = new Path();
+
+    /** ((2.0) A map card's emblem, in the card's colour (fill set already), centred on ex, ey; u is a unit of size. */
+    void emblem(Canvas c, int i, float ex, float ey, float u, int col) {
+        Path p = emblemPath;
+        int dim = (col & 0x00FFFFFF) | 0x77000000;
+        if (i == CityConfig.ISLANDS) {
+            // Two islands.
+            c.drawCircle(ex - u * 1.2f, ey, u * 0.9f, fill);
+            c.drawCircle(ex + u * 1.1f, ey + u * 0.4f, u * 0.65f, fill);
+        } else if (i == CityConfig.ARCHIPELAGO) {
+            // A scatter of small ones.
+            c.drawCircle(ex - u * 1.5f, ey - u * 0.5f, u * 0.5f, fill);
+            c.drawCircle(ex - u * 0.3f, ey + u * 0.6f, u * 0.6f, fill);
+            c.drawCircle(ex + u * 0.6f, ey - u * 0.8f, u * 0.4f, fill);
+            c.drawCircle(ex + u * 1.6f, ey + u * 0.2f, u * 0.5f, fill);
+            c.drawCircle(ex - u * 1.6f, ey + u * 0.9f, u * 0.28f, fill);
+        } else if (i == CityConfig.DESERT) {
+            // ((22.9) A sun over a saguaro.)
+            c.drawCircle(ex + u * 1.1f, ey - u * 0.9f, u * 0.75f, fill);
+            c.drawRect(ex - u * 0.95f, ey - u * 1.5f, ex - u * 0.35f, ey + u, fill);
+            c.drawRect(ex - u * 1.75f, ey - u * 0.2f, ex - u * 0.95f, ey + u * 0.25f, fill);
+            c.drawRect(ex - u * 1.75f, ey - u * 0.9f, ex - u * 1.35f, ey + u * 0.25f, fill);
+            c.drawRect(ex - u * 0.35f, ey - u * 0.5f, ex + u * 0.35f, ey - u * 0.05f, fill);
+            c.drawRect(ex - u * 0.05f, ey - u * 1.1f, ex + u * 0.35f, ey - u * 0.05f, fill);
+        } else if (i == CityConfig.PRISON_ISLAND) {
+            // A guard tower behind a barred fence.
+            c.drawRect(ex - u * 0.35f, ey - u * 1.1f, ex + u * 0.35f, ey + u, fill);
+            c.drawRect(ex - u * 0.7f, ey - u * 1.55f, ex + u * 0.7f, ey - u * 1.05f, fill);
+            c.drawRect(ex - u * 1.9f, ey + u * 0.05f, ex + u * 1.9f, ey + u * 0.25f, fill);
+            for (int k = -4; k <= 4; k++) c.drawRect(ex + k * u * 0.45f - u * 0.08f, ey - u * 0.2f, ex + k * u * 0.45f + u * 0.08f, ey + u, fill);
+        } else if (i == CityConfig.BRIDGE_CITY) {
+            // A suspension bridge: two towers, the cable slung between, the deck.
+            c.drawRect(ex - u * 1.3f, ey - u * 1.4f, ex - u * 1.0f, ey + u, fill);
+            c.drawRect(ex + u * 1.0f, ey - u * 1.4f, ex + u * 1.3f, ey + u, fill);
+            c.drawRect(ex - u * 2.1f, ey + u * 0.2f, ex + u * 2.1f, ey + u * 0.45f, fill);
+            stroke.setColor((col & 0x00FFFFFF) | 0xCC000000);
+            stroke.setStrokeWidth(Math.max(1, u * 0.14f));
+            p.reset();
+            p.moveTo(ex - u * 1.15f, ey - u * 1.3f);
+            p.quadTo(ex, ey + u * 0.9f, ex + u * 1.15f, ey - u * 1.3f);
+            p.moveTo(ex - u * 1.15f, ey - u * 1.3f);
+            p.quadTo(ex - u * 1.7f, ey - u * 0.2f, ex - u * 2.1f, ey + u * 0.2f);
+            p.moveTo(ex + u * 1.15f, ey - u * 1.3f);
+            p.quadTo(ex + u * 1.7f, ey - u * 0.2f, ex + u * 2.1f, ey + u * 0.2f);
+            c.drawPath(p, stroke);
+        } else if (i == CityConfig.SWAMP) {
+            // A cypress on its knees in still water.
+            c.drawRect(ex - u * 0.2f, ey - u * 0.6f, ex + u * 0.2f, ey + u * 0.7f, fill);
+            p.reset();
+            p.moveTo(ex - u * 0.2f, ey + u * 0.3f);
+            p.lineTo(ex - u * 0.7f, ey + u * 0.8f);
+            p.lineTo(ex + u * 0.7f, ey + u * 0.8f);
+            p.lineTo(ex + u * 0.2f, ey + u * 0.3f);
+            p.close();
+            c.drawPath(p, fill);
+            c.drawOval(ex - u * 1.5f, ey - u * 1.6f, ex + u * 1.5f, ey - u * 0.4f, fill);
+            fill.setColor(dim);
+            c.drawRect(ex - u * 2, ey + u * 0.8f, ex + u * 2, ey + u * 1.05f, fill);
+            c.drawRect(ex - u * 1.4f, ey + u * 1.25f, ex + u * 1.1f, ey + u * 1.45f, fill);
+        } else if (i == CityConfig.LIGHTHOUSE) {
+            // A lighthouse throwing its beam out to sea.
+            p.reset();
+            p.moveTo(ex - u * 0.5f, ey + u);
+            p.lineTo(ex - u * 0.3f, ey - u * 0.9f);
+            p.lineTo(ex + u * 0.3f, ey - u * 0.9f);
+            p.lineTo(ex + u * 0.5f, ey + u);
+            p.close();
+            c.drawPath(p, fill);
+            c.drawRect(ex - u * 0.4f, ey - u * 1.4f, ex + u * 0.4f, ey - u * 0.95f, fill);
+            c.drawRect(ex - u * 0.15f, ey - u * 1.7f, ex + u * 0.15f, ey - u * 1.4f, fill);
+            c.drawRect(ex - u * 1.2f, ey + u * 0.85f, ex + u * 1.2f, ey + u * 1.05f, fill);
+            fill.setColor(dim);
+            p.reset();
+            p.moveTo(ex + u * 0.4f, ey - u * 1.2f);
+            p.lineTo(ex + u * 2.1f, ey - u * 1.75f);
+            p.lineTo(ex + u * 2.1f, ey - u * 0.6f);
+            p.close();
+            c.drawPath(p, fill);
+            p.reset();
+            p.moveTo(ex - u * 0.4f, ey - u * 1.2f);
+            p.lineTo(ex - u * 2.1f, ey - u * 1.75f);
+            p.lineTo(ex - u * 2.1f, ey - u * 0.6f);
+            p.close();
+            c.drawPath(p, fill);
+        } else if (i == CityConfig.COUNTY) {
+            // A barn and silo by a long road.
+            p.reset();
+            p.moveTo(ex - u * 1.9f, ey);
+            p.lineTo(ex - u * 1.1f, ey - u * 0.8f);
+            p.lineTo(ex - u * 0.3f, ey);
+            p.close();
+            c.drawPath(p, fill);
+            c.drawRect(ex - u * 1.75f, ey - u * 0.02f, ex - u * 0.45f, ey + u * 0.8f, fill);
+            c.drawRect(ex - u * 0.2f, ey - u * 1.0f, ex + u * 0.35f, ey + u * 0.8f, fill);
+            c.drawCircle(ex + u * 0.075f, ey - u * 1.0f, u * 0.275f, fill);
+            fill.setColor(dim);
+            p.reset();
+            p.moveTo(ex + u * 0.6f, ey + u * 1.1f);
+            p.lineTo(ex + u * 1.4f, ey - u * 1.2f);
+            p.lineTo(ex + u * 1.6f, ey - u * 1.2f);
+            p.lineTo(ex + u * 2.1f, ey + u * 1.1f);
+            p.close();
+            c.drawPath(p, fill);
+            c.drawRect(ex - u * 2.1f, ey + u * 0.8f, ex + u * 0.7f, ey + u * 1.0f, fill);
+            fill.setColor(0xCCE8D070);
+            for (int k = 0; k < 3; k++) {
+                float f0 = k / 3f + 0.08f, f1 = k / 3f + 0.22f;
+                c.drawRect(ex + u * (1.35f - 0.06f * f0) - u * 0.05f, ey + u * (1.1f - 2.3f * f1), ex + u * (1.35f - 0.06f * f0) + u * 0.05f + u * 0.06f * (1 - f0),
+                        ey + u * (1.1f - 2.3f * f0), fill);
+            }
+        } else if (i == CityConfig.TWIN_CITIES) {
+            // Two skylines either side of a river.
+            c.drawRect(ex - u * 2.1f, ey - u * 0.3f, ex - u * 1.6f, ey + u, fill);
+            c.drawRect(ex - u * 1.5f, ey - u * 1.3f, ex - u * 1.0f, ey + u, fill);
+            c.drawRect(ex - u * 0.9f, ey - u * 0.7f, ex - u * 0.45f, ey + u, fill);
+            c.drawRect(ex + u * 0.45f, ey - u * 0.9f, ex + u * 0.9f, ey + u, fill);
+            c.drawRect(ex + u * 1.0f, ey - u * 1.5f, ex + u * 1.5f, ey + u, fill);
+            c.drawRect(ex + u * 1.6f, ey - u * 0.4f, ex + u * 2.1f, ey + u, fill);
+            fill.setColor(0xCC4F9FD8);
+            c.drawRect(ex - u * 0.3f, ey + u * 0.15f, ex + u * 0.3f, ey + u * 1.1f, fill);
+            c.drawRect(ex - u * 2.2f, ey + u * 1.0f, ex + u * 2.2f, ey + u * 1.2f, fill);
+        } else if (i == CityConfig.VALLEY) {
+            // Two peaks, snow on the taller, a town in the valley between.
+            p.reset();
+            p.moveTo(ex - u * 2.1f, ey + u);
+            p.lineTo(ex - u * 0.8f, ey - u * 1.5f);
+            p.lineTo(ex + u * 0.2f, ey + u * 0.3f);
+            p.lineTo(ex + u * 1.0f, ey - u * 0.8f);
+            p.lineTo(ex + u * 2.1f, ey + u);
+            p.close();
+            c.drawPath(p, fill);
+            fill.setColor(0xDDF2F4F6);
+            p.reset();
+            p.moveTo(ex - u * 0.8f, ey - u * 1.5f);
+            p.lineTo(ex - u * 1.2f, ey - u * 0.75f);
+            p.lineTo(ex - u * 0.4f, ey - u * 0.75f);
+            p.close();
+            c.drawPath(p, fill);
+        } else if (i == CityConfig.LAKE_COUNTRY) {
+            // A pine on the shore of a lake.
+            fill.setColor(dim);
+            c.drawOval(ex - u * 0.6f, ey + u * 0.1f, ex + u * 2.2f, ey + u * 1.2f, fill);
+            fill.setColor((col & 0x00FFFFFF) | 0xCC000000);
+            p.reset();
+            p.moveTo(ex - u * 1.2f, ey - u * 1.6f);
+            p.lineTo(ex - u * 0.3f, ey + u * 0.5f);
+            p.lineTo(ex - u * 2.1f, ey + u * 0.5f);
+            p.close();
+            c.drawPath(p, fill);
+            c.drawRect(ex - u * 1.35f, ey + u * 0.5f, ex - u * 1.05f, ey + u, fill);
+            p.reset();
+            p.moveTo(ex + u * 0.6f, ey - u * 0.9f);
+            p.lineTo(ex + u * 1.2f, ey + u * 0.1f);
+            p.lineTo(ex, ey + u * 0.1f);
+            p.close();
+            c.drawPath(p, fill);
+        } else {
+            // The city: a skyline.
+            c.drawRect(ex - u * 1.6f, ey - u * 0.4f, ex - u * 0.8f, ey + u, fill);
+            c.drawRect(ex - u * 0.6f, ey - u * 1.4f, ex + u * 0.3f, ey + u, fill);
+            c.drawRect(ex + u * 0.5f, ey - u * 0.8f, ex + u * 1.5f, ey + u, fill);
+        }
     }
 
     private void drawSetup(Canvas c, int w, int h) {

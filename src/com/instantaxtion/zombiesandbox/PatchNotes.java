@@ -22,6 +22,7 @@ final class PatchNotes {
                     "Fixed: on maps where the town loses a corner to the fields, the middle of every boulevard was dug up into a strip of grass, cutting the city in two. Backup sent from outside drove round the whole ring road and got there minutes late, if at all.",
                     "Fixed: cars crossing a flyover could drift off the side onto the motorway below and drive off the wrong way.",
                     "Fixed: a car boxed in by parked cars in a car park could sit there for good. It now squeezes out past them.",
+                    "Every map has its own emblem on the New Game screen.",
                     "Fixed: mounted police could climb into patrol cars and vanish, horse and all.",
                     "Fixed: the dead climbing a fire tower shoved the lookout off the platform and never reached them.",
                     "Fixed: raiders sent after a supply truck waited off its road and it drove past. Their lookouts also spot a truck bound for a nearby base sooner.",
