@@ -21,7 +21,8 @@ abstract class WaterMap extends CityPart {
     static WaterMap of(City city) {
         CityConfig c = city.cfg;
         WaterMap m = c.bridgeCity() ? new BridgeCityMap(city) : c.swamp() ? new SwampMap(city) : c.lighthouse() ? new LighthouseMap(city)
-                : c.county() ? new CountyMap(city) : null;
+                : c.county() ? new CountyMap(city) : c.twinCities() ? new TwinCityMap(city)
+                : c.valley() ? new ValleyMap(city) : c.lakeCountry() ? new LakeTownsMap(city) : null;
         if (m != null) m.wire();
         return m;
     }
@@ -31,6 +32,9 @@ abstract class WaterMap extends CityPart {
         if (cfg.swamp()) return c.tinted(0xFF5E6C3A, 0xFF8E8A7E, 0xFF2E4848);
         if (cfg.lighthouse()) return c.tinted(0xFF587A46, 0, 0xFF22587E);
         if (cfg.bridgeCity()) return c.tinted(0, 0, 0xFF285E8A);
+        // ((2.0) The mountains' cold, clear river; the lake's deep blue.)
+        if (cfg.valley()) return c.tinted(0xFF5A7A46, 0, 0xFF2A6488);
+        if (cfg.lakeCountry()) return c.tinted(0, 0, 0xFF22567E);
         return c;
     }
 

@@ -143,8 +143,8 @@ final class CityConfig implements OptionSet {
             {STYLE_HOUSES, 1, 1, 1, 1, 1, 1, 1},      // ((28.0) Frozen North)
             {STYLE_MIXED, 2, 2, 1, 1, 1, 2, 1},       // ((2.0) County Roads)
             {STYLE_MIXED, 2, 2, 2, 2, 1, 2, 1},       // ((2.0) Twin Cities)
-            {STYLE_HOUSES, 1, 1, 2, 1, 1, 1, 1},      // ((2.0) Mountain Valley)
-            {STYLE_HOUSES, 1, 1, 3, 1, 2, 1, 1},      // ((2.0) Lake Country)
+            {STYLE_MIXED, 2, 1, 2, 1, 1, 1, 1},       // ((2.0) Mountain Valley)
+            {STYLE_MIXED, 2, 1, 2, 1, 1, 1, 1},       // ((2.0) Lake Country)
     };
 
     // Landmarks per medium map:  churches, schools, fire stations, supermarkets, gas stations, cemeteries,
@@ -193,7 +193,7 @@ final class CityConfig implements OptionSet {
             {20, 8, 5}, {12, 3, 6},
             {25, 10, 5}, {12, 3, 6}, {12, 3, 6}, {30, 0, 6},
             {15, 0, 5},
-            {46, 3, 6}, {30, 12, 5}, {25, 3, 6}, {25, 2, 6},
+            {46, 3, 6}, {30, 12, 5}, {40, 3, 6}, {40, 2, 6},
     };
     // Which kinds of park each map likes: park, playground, sports field, courts, garden, skatepark.
     private static final int[][] PARK_MIX = {
@@ -361,8 +361,8 @@ final class CityConfig implements OptionSet {
         // ((18.2) A prison break is on the Prison Island: it's the map with the prison.)
         // ((13.0) The island maps come at the biggest size: Colossal, 1280 tiles across (640 and 720 before).)
         if (v[OPT_PRESET] == ISLANDS || v[OPT_PRESET] == ARCHIPELAGO) v[OPT_SIZE] = COLOSSAL;
-        // ((2.0) County Roads is a whole county: the biggest size only.)
-        if (v[OPT_PRESET] == COUNTY) v[OPT_SIZE] = VAST;
+        // ((2.0) County Roads is a whole county, and the valley and the lake need the room: the biggest size only.)
+        if (v[OPT_PRESET] == COUNTY || v[OPT_PRESET] == VALLEY || v[OPT_PRESET] == LAKE_COUNTRY) v[OPT_SIZE] = VAST;
         // ((31.5) Only the maps and sizes on offer are built: anything else becomes the Metropolis, at the Default size.)
         if (v[OPT_PRESET] < 0 || v[OPT_PRESET] >= PRESETS.length || retired(OPT_PRESET, v[OPT_PRESET])) v[OPT_PRESET] = METROPOLIS;
         // (Tiny only for the main menu's demo city behind the buttons.)

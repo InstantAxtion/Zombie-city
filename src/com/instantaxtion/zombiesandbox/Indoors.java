@@ -61,6 +61,9 @@ final class Indoors {
 
     /** The way to a spot, in or out of a building or through one: true if this took care of the step. */
     boolean indoorMove(Entity e, float tx, float ty, float speed) {
+        // ((2.0) Already on the way to a door: the walk to it is a plain one. A door whose step out lands in a building
+        // (its own, or the one next door) sent this round and round for good - the sim thread died of it.)
+        if (e.doorWalk) return false;
         City.Building from = w.city.insideOf(e.x, e.y), to = w.city.insideOf(tx, ty);
         if (from == null && to == null) return false;
         e.inT = w.time;
@@ -81,7 +84,12 @@ final class Indoors {
         float dd = (float) World.hypot(e.x - to.doorX, e.y - to.doorY);
         float gd = (float) World.hypot(e.x - to.gapX, e.y - to.gapY);
         if (dd > 9 && gd > 9) {
-            w.wilds.walkToSpot(e, to.doorX, to.doorY, speed);
+            e.doorWalk = true;
+            try {
+                w.wilds.walkToSpot(e, to.doorX, to.doorY, speed);
+            } finally {
+                e.doorWalk = false;
+            }
             return true;
         }
         float ix = to.inX - e.x, iy = to.inY - e.y, id = (float) Math.sqrt(ix * ix + iy * iy) + 0.001f;

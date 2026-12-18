@@ -1861,12 +1861,13 @@ final class Menu {
         for (int i = 0; i < CityConfig.PRESETS.length; i++)
             if (!CityConfig.retired(CityConfig.OPT_PRESET, i) || preset == i) shown[cards++] = i;
         y = mapCards(c, shown, cards, preset, lx, y, cw, ch, gap, perRow);
-        if (preset == CityConfig.ISLANDS || preset == CityConfig.ARCHIPELAGO) {
-            // Islands comes in one size only.
+        boolean bigOnly = preset == CityConfig.COUNTY || preset == CityConfig.VALLEY || preset == CityConfig.LAKE_COUNTRY;
+        if (preset == CityConfig.ISLANDS || preset == CityConfig.ARCHIPELAGO || bigOnly) {
+            // Islands comes in one size only. ((2.0) And the county, the valley and the lake: the Large size.)
             plain.setTextAlign(Paint.Align.LEFT);
             plain.setTextSize(13 * dp);
             plain.setColor(0xFFB8BDC4);
-            String note = "Map size: " + (preset == CityConfig.ARCHIPELAGO ? "Archipelago" : "Islands") + " is always the Big size, "
+            String note = "Map size: " + CityConfig.PRESETS[preset] + " is always the " + (bigOnly ? "Large" : "Big") + " size, "
                     + config.tiles() + " tiles across.";
             for (String line : wrap(note, lw - 4 * dp, plain)) {
                 c.drawText(line, lx + 2 * dp, y + 14 * dp, plain);

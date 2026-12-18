@@ -323,6 +323,8 @@ final class Entity extends EntityCore {
     transient boolean routeGiveUp;
     /** ((17.1) When they were last finding their way in, out of or round a building: they squeeze past each other there. */
     transient float inT = -9;
+    /** ((2.0) On the way to a building's door (see Indoors.indoorMove): the walk there is a plain one. */
+    transient boolean doorWalk;
     /**
      * ((17.6) Cover: where the one they're trading shots with is and when they last fired, the spot they're making for
      * (coverX -1 for none) and when they next look for one; and how pinned down they are by fire coming their way (0-1).
