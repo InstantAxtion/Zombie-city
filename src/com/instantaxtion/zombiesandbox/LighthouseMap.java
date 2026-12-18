@@ -206,7 +206,7 @@ final class LighthouseMap extends WaterMap {
             for (int d = 0; d < 1 + r.nextInt(3); d++) set(X(a + d, c), Y(a + d, c), ROCK);
         }
         for (int[] q : towns) {
-            townPatch(q[0], q[1], q[2], q[3]);
+            suburbanTown(q, r);
             for (int y = q[1]; y < q[3]; y++) for (int x = q[0]; x < q[2]; x++) if (in(x, y)) built[y * N + x] = true;
         }
         // The coast road, edge to edge.

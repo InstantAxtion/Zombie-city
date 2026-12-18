@@ -74,6 +74,35 @@ abstract class WaterMap extends CityPart {
         return city.w;
     }
 
+    /**
+     * ((2.0) Town q with its grid in the middle and suburbs round it (see CityGenerator.suburbs) - none on a side that
+     * faces the water, where the grid runs to the edge - or just the grid, for one too small for suburbs.
+     */
+    void suburbanTown(int[] q, Random r) {
+        int D = CityGenerator.suburbBand(q[2] - q[0], q[3] - q[1]);
+        if (D == 0) {
+            townPatch(q[0], q[1], q[2], q[3]);
+            return;
+        }
+        // Top, bottom, left, right.
+        int[] dd = new int[4];
+        for (int side = 0; side < 4; side++) {
+            int wet = 0, n = 0;
+            boolean across = side < 2;
+            int lo = across ? q[0] : q[1], hi = across ? q[2] : q[3];
+            for (int a = lo; a < hi; a++)
+                for (int k = 1; k <= 6; k++) {
+                    int x = across ? a : side == 2 ? q[0] - k : q[2] - 1 + k, y = across ? (side == 0 ? q[1] - k : q[3] - 1 + k) : a;
+                    n++;
+                    if (at(x, y) == WATER) wet++;
+                }
+            dd[side] = wet > n * 0.3f ? 0 : D;
+        }
+        int[] core = {q[0] + dd[2], q[1] + dd[0], q[2] - dd[3], q[3] - dd[1]};
+        townPatch(core[0], core[1], core[2], core[3]);
+        gen.suburbs(q, core, r, null);
+    }
+
     boolean in(int x, int y) {
         return x >= 0 && y >= 0 && x < city.w && y < city.h;
     }

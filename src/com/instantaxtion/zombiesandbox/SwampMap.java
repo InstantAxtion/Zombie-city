@@ -207,7 +207,7 @@ final class SwampMap extends WaterMap {
                 int x = X(a, c), y = Y(a, c);
                 if (in(x, y) && !deep[y * N + x]) city.tiles[y * N + x] = PLAZA;
             }
-        townPatch(town[0], town[1], town[2], town[3]);
+        suburbanTown(town, r);
         for (int[] h : hamlets) townPatch(h[0], h[1], h[2], h[3]);
         causeways();
         piers();

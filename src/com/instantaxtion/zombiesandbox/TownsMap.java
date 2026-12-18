@@ -168,9 +168,7 @@ abstract class TownsMap extends WaterMap {
 
     /** How deep the band of suburbs round town q is (0: too small a town for any). */
     int band(int[] q) {
-        int m = Math.min(q[2] - q[0], q[3] - q[1]);
-        int D = Math.max(40, Math.min(56, Math.round(m * 0.2f)));
-        return m - 2 * D >= 60 ? D : 0;
+        return CityGenerator.suburbBand(q[2] - q[0], q[3] - q[1]);
     }
 
     boolean isBanded(int[] q) {
@@ -184,68 +182,7 @@ abstract class TownsMap extends WaterMap {
      * each side for the roads in. Some of the outer estates were never built: fields.
      */
     void estates(int[] q, int[] c) {
-        for (int side = 0; side < 4; side++) {
-            boolean across = side < 2;
-            // The band's run along the side, and its depth.
-            int a0 = across ? q[0] : c[1], a1 = across ? q[2] : c[3];
-            int d0 = side == 0 ? q[1] : side == 1 ? c[3] : side == 2 ? q[0] : c[2];
-            int d1 = side == 0 ? c[1] : side == 1 ? q[3] : side == 2 ? c[0] : q[2];
-            int span = a1 - a0, m = Math.max(2, 2 * Math.round(span / 2f / 57f));
-            int pw = (span - 5 * (m - 1)) / m;
-            while (pw < 38 && m > 2) {
-                m -= 2;
-                pw = (span - 5 * (m - 1)) / m;
-            }
-            if (pw < 30) continue;
-            int off = (span - m * pw - 5 * (m - 1)) / 2;
-            boolean[] keep = new boolean[m];
-            for (int j = 0; j < m; j++) {
-                int p0 = a0 + off + j * (pw + 5), p1 = p0 + pw;
-                int x0 = across ? p0 : d0, x1 = across ? p1 : d1, y0 = across ? d0 : p0, y1 = across ? d1 : p1;
-                boolean corner = across && (j == 0 || j == m - 1);
-                keep[j] = all(x0, y0, x1 - x0, y1 - y0, GRASS, TREE, SAND) && r.nextFloat() >= (corner ? 0.4f : 0.1f);
-            }
-            // The side streets (the middle one always: the road in), out from the town's grid to the edge.
-            for (int j = 0; j + 1 < m; j++) {
-                int p0 = a0 + off + (j + 1) * (pw + 5) - 5, p1 = p0 + 5;
-                if (j != m / 2 - 1) {
-                    // (Between two estates a strip of green with a row of trees down it, not a street to nowhere.)
-                    if (!(keep[j] || keep[j + 1])) continue;
-                    for (int t = d0 + 1; t < d1 - 1; t += 3) {
-                        int x = across ? p0 + 2 : t, y = across ? t : p0 + 2;
-                        if (at(x, y) == GRASS) set(x, y, TREE);
-                    }
-                    continue;
-                }
-                if (across) {
-                    if (!all(p0, d0, 5, d1 - d0, GRASS, TREE, SAND, ROAD)) continue;
-                    gen.carve(new Street(p0, d0, p1, d1, true, true));
-                } else {
-                    if (!all(d0, p0, d1 - d0, 5, GRASS, TREE, SAND, ROAD)) continue;
-                    gen.carve(new Street(d0, p0, d1, p1, false, true));
-                }
-            }
-            for (int j = 0; j < m; j++) {
-                int p0 = a0 + off + j * (pw + 5), p1 = p0 + pw;
-                int x0 = across ? p0 : d0, x1 = across ? p1 : d1, y0 = across ? d0 : p0, y1 = across ? d1 : p1;
-                if (!keep[j]) {
-                    for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) if (in(x, y)) built[y * N + x] = false;
-                    continue;
-                }
-                city.fill(x0, y0, x1 - x0, y1 - y0, SIDEWALK);
-                boolean made = false;
-                for (int t = 0; t < 6 && !made; t++) made = landGen.neighbourhood(x0, y0, x1, y1, 0.6f);
-                if (!made) {
-                    // (No estate would go here: it stays a field.)
-                    city.fill(x0, y0, x1 - x0, y1 - y0, GRASS);
-                    for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) if (in(x, y)) built[y * N + x] = false;
-                }
-            }
-        }
-        // (The fields at the ends of each side, past the last estate.)
-        for (int y = q[1]; y < q[3]; y++)
-            for (int x = q[0]; x < q[2]; x++)
-                if (in(x, y) && city.tiles[y * N + x] == GRASS) built[y * N + x] = false;
+        gen.suburbs(q, c, r, built);
     }
 
     void mark(int[] q, int pad) {

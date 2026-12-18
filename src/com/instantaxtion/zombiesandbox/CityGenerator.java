@@ -507,6 +507,100 @@ final class CityGenerator extends CityPart {
         city.streets.add(st);
     }
 
+    /** How deep the band of suburbs round a town w x h is (0: too small a town for any). */
+    static int suburbBand(int w, int h) {
+        int m = Math.min(w, h);
+        int D = Math.max(40, Math.min(56, Math.round(m * 0.2f)));
+        return m - 2 * D >= 60 ? D : 0;
+    }
+
+    /**
+     * ((2.0) The suburbs: the band between a town's grid c and its edge q cut into estates (crescents, closes, homes round a
+     * green, winding lanes, terraces), tree-lined strips between them, a street straight out through the middle of each
+     * side for the roads in. Some of the outer estates were never built: fields. built (or null) is unmarked where
+     * there's no estate.
+     */
+    void suburbs(int[] q, int[] c, Random r, boolean[] built) {
+        int N = city.w;
+        for (int side = 0; side < 4; side++) {
+            boolean across = side < 2;
+            // The band's run along the side, and its depth.
+            int a0 = across ? q[0] : c[1], a1 = across ? q[2] : c[3];
+            int d0 = side == 0 ? q[1] : side == 1 ? c[3] : side == 2 ? q[0] : c[2];
+            int d1 = side == 0 ? c[1] : side == 1 ? q[3] : side == 2 ? c[0] : q[2];
+            // (No band on this side: it faces the water.)
+            if (d1 - d0 < 30) continue;
+            int span = a1 - a0, m = Math.max(2, 2 * Math.round(span / 2f / 57f));
+            int pw = (span - 5 * (m - 1)) / m;
+            while (pw < 38 && m > 2) {
+                m -= 2;
+                pw = (span - 5 * (m - 1)) / m;
+            }
+            if (pw < 30) continue;
+            int off = (span - m * pw - 5 * (m - 1)) / 2;
+            boolean[] keep = new boolean[m];
+            for (int j = 0; j < m; j++) {
+                int p0 = a0 + off + j * (pw + 5), p1 = p0 + pw;
+                int x0 = across ? p0 : d0, x1 = across ? p1 : d1, y0 = across ? d0 : p0, y1 = across ? d1 : p1;
+                boolean corner = across && (j == 0 || j == m - 1);
+                keep[j] = allOf(x0, y0, x1 - x0, y1 - y0, GRASS, TREE, SAND) && r.nextFloat() >= (corner ? 0.4f : 0.1f);
+            }
+            // The side streets (the middle one always: the road in), out from the town's grid to the edge.
+            for (int j = 0; j + 1 < m; j++) {
+                int p0 = a0 + off + (j + 1) * (pw + 5) - 5, p1 = p0 + 5;
+                if (j != m / 2 - 1) {
+                    // (Between two estates a strip of green with a row of trees down it, not a street to nowhere.)
+                    if (!(keep[j] || keep[j + 1])) continue;
+                    for (int t = d0 + 1; t < d1 - 1; t += 3) {
+                        int x = across ? p0 + 2 : t, y = across ? t : p0 + 2;
+                        if (x >= 0 && y >= 0 && x < N && y < city.h && city.tiles[y * N + x] == GRASS) city.tiles[y * N + x] = TREE;
+                    }
+                    continue;
+                }
+                if (across) {
+                    if (!allOf(p0, d0, 5, d1 - d0, GRASS, TREE, SAND, ROAD)) continue;
+                    carve(new Street(p0, d0, p1, d1, true, true));
+                } else {
+                    if (!allOf(d0, p0, d1 - d0, 5, GRASS, TREE, SAND, ROAD)) continue;
+                    carve(new Street(d0, p0, d1, p1, false, true));
+                }
+            }
+            for (int j = 0; j < m; j++) {
+                int p0 = a0 + off + j * (pw + 5), p1 = p0 + pw;
+                int x0 = across ? p0 : d0, x1 = across ? p1 : d1, y0 = across ? d0 : p0, y1 = across ? d1 : p1;
+                if (!keep[j]) {
+                    for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) if (built != null && x >= 0 && y >= 0 && x < N && y < city.h) built[y * N + x] = false;
+                    continue;
+                }
+                city.fill(x0, y0, x1 - x0, y1 - y0, SIDEWALK);
+                boolean made = false;
+                for (int t = 0; t < 6 && !made; t++) made = landGen.neighbourhood(x0, y0, x1, y1, 0.6f);
+                if (!made) {
+                    // (No estate would go here: it stays a field.)
+                    city.fill(x0, y0, x1 - x0, y1 - y0, GRASS);
+                    for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) if (built != null && x >= 0 && y >= 0 && x < N && y < city.h) built[y * N + x] = false;
+                }
+            }
+        }
+        // (The fields at the ends of each side, past the last estate.)
+        for (int y = q[1]; y < q[3]; y++)
+            for (int x = q[0]; x < q[2]; x++)
+                if (built != null && x >= 0 && y >= 0 && x < N && y < city.h && city.tiles[y * N + x] == GRASS) built[y * N + x] = false;
+    }
+
+    /** Whether every tile of x..x+w, y..y+h is one of the given kinds, with no building on it. */
+    boolean allOf(int x, int y, int w, int h, byte... kinds) {
+        for (int j = y; j < y + h; j++)
+            for (int i = x; i < x + w; i++) {
+                if (i < 0 || j < 0 || i >= city.w || j >= city.h) return false;
+                byte t = city.tiles[j * city.w + i];
+                boolean ok = false;
+                for (byte k : kinds) if (t == k) ok = true;
+                if (!ok || city.buildingAt.get(j * city.w + i) >= 0) return false;
+            }
+        return true;
+    }
+
     /** Where streets have been laid out so far: centres (doubled) of north-south and east-west ones. */
     final List<Integer> vLines = new ArrayList<Integer>(), hLines = new ArrayList<Integer>();
     /** ((2.0) The country-town maps: how much more often streets jog at a junction, and estates are laid out. */
@@ -802,15 +896,27 @@ final class CityGenerator extends CityPart {
             carve(new Street(bx0, by0, bx0 + 3, by1, true, false));
             carve(new Street(bx1 - 3, by0, bx1, by1, true, false));
         }
-        if (m > 0) city.fill(bx0 + in, by0 + in, bx1 - bx0 - in * 2, by1 - by0 - in * 2, village ? GRASS : SIDEWALK);
+        // ((2.0) A town out in the country: its grid in the middle, ringed by a street, and suburbs round that (see suburbs).)
+        int D = organic && city.waterKind == CityConfig.W_NONE && !city.desert && !city.cfg.prisonIsland() ? suburbBand(bx1 - bx0, by1 - by0) : 0;
+        int[] core = D > 0 ? new int[]{bx0 + D, by0 + D, bx1 - D, by1 - D} : null;
+        // (The grid's rectangle, inside its ring street.)
+        int gx0 = core != null ? core[0] + 3 : bx0 + in, gy0 = core != null ? core[1] + 3 : by0 + in;
+        int gx1 = core != null ? core[2] - 3 : bx1 - in, gy1 = core != null ? core[3] - 3 : by1 - in;
+        if (core != null) {
+            city.fill(core[0], core[1], core[2] - core[0], core[3] - core[1], SIDEWALK);
+            carve(new Street(core[0], core[1], core[2], core[1] + 3, false, true));
+            carve(new Street(core[0], core[3] - 3, core[2], core[3], false, true));
+            carve(new Street(core[0], core[1], core[0] + 3, core[3], true, true));
+            carve(new Street(core[2] - 3, core[1], core[2], core[3], true, true));
+        } else if (m > 0) city.fill(bx0 + in, by0 + in, bx1 - bx0 - in * 2, by1 - by0 - in * 2, village ? GRASS : SIDEWALK);
         // The railway cuts straight across the middle third of the town; the streets are laid out on each side.
         // ((28.0) Stadium City: its light rail, the stadium complex and the streets round them.)
         if (city.cfg.hasRail()) {
-            int th = by1 - by0;
-            city.railY0 = by0 + th / 3 + city.rnd.nextInt(Math.max(1, th / 3));
+            int th = gy1 - gy0;
+            city.railY0 = gy0 + th / 3 + city.rnd.nextInt(Math.max(1, th / 3));
             city.railRows = 3;
-            splitTop(bx0 + in, by0 + in, bx1 - in, city.railY0);
-            split(bx0 + in, city.railY0 + city.railRows, bx1 - in, by1 - in, 0, -1, -1);
+            splitTop(gx0, gy0, gx1, city.railY0);
+            split(gx0, city.railY0 + city.railRows, gx1, gy1, 0, -1, -1);
             for (int y = city.railY0; y < city.railY0 + city.railRows; y++)
                 for (int x = 0; x < city.w; x++) {
                     int i = y * city.w + x;
@@ -831,10 +937,12 @@ final class CityGenerator extends CityPart {
         } else if (village && m > 0) {
             landGen.villageCore(bx0, by0, bx1, by1);
         } else {
-            splitTop(bx0 + in, by0 + in, bx1 - in, by1 - in);
+            splitTop(gx0, gy0, gx1, gy1);
         }
+        if (core != null) suburbs(new int[]{bx0, by0, bx1, by1}, core, new Random(city.cfg.seed * 0x9E3779B1L + 77), null);
         // ((27.5) Map version 40: most big towns lose a corner or two to the fields, each its own shape.)
-        if (organic && look != null && city.waterKind == CityConfig.W_NONE && !city.desert && city.w >= 456) {
+        // (Not one with suburbs: they're its edge.)
+        if (core == null && organic && look != null && city.waterKind == CityConfig.W_NONE && !city.desert && city.w >= 456) {
             Random nr = new Random(city.cfg.seed * 0x5DEECE66DL + 405);
             if (nr.nextFloat() < 0.8f) landGen.notchTown(bx0, by0, bx1, by1, nr);
         }
