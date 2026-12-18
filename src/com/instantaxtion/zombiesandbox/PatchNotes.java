@@ -23,6 +23,8 @@ final class PatchNotes {
                     "Fixed: cars crossing a flyover could drift off the side onto the motorway below and drive off the wrong way.",
                     "Fixed: a car boxed in by parked cars in a car park could sit there for good. It now squeezes out past them.",
                     "Every map has its own emblem on the New Game screen.",
+                    "Fixed: Twin Cities bridges ended in the grass beside the streets. Each now runs straight into a street on both banks.",
+                    "Fixed: bridges that cross the water at a slant were drawn as a staircase of squares. They're drawn along the road now, parapets and all.",
                     "Police and soldiers open fire on a crowd of the dead in range instead of holding for a sure shot, and fight back on the way to their vehicle.",
                     "A car or truck stopped in a crowd keeps its people inside until it clears, and backs or pulls out of a crowd that closes round it. Crews climb out on the side away from the dead.",
                     "A car waiting to call its officers back drives up to them when they're held up fighting.",

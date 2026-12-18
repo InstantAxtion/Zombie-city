@@ -476,6 +476,8 @@ final class CityPainter extends CityPart {
                 if (t == CAR && city.carKind.get(y * city.w + x) == 2) col = 0xFF6A6E5E;
                 if (city.slipTile != null && city.slipTile[y * city.w + x] && (t == ROAD || t == CAR))
                     col = city.desert ? grassColour(x, y) : city.country.grass != 0 ? city.country.grass : real ? 0xFF4F6F36 : 0xFF4C7837;
+                else if (onDeck(y * city.w + x) && (t == ROAD || t == CAR || t == SIDEWALK))
+                    col = waterColor(x, y);
                 else if (city.curveTile != null && city.curveTile[y * city.w + x] && (t == ROAD || t == CAR))
                     col = city.country.pavement != 0 ? city.country.pavement : real ? 0xFF96938C : 0xFF8F8D87;
                 else if (t == ROAD || (t == CAR && col != 0xFF48494D && col != 0xFF6A6E5E)) {
@@ -679,6 +681,7 @@ final class CityPainter extends CityPart {
         drawParkingLines(c, p);
         if (city.drawnRealistic) drawKerbs(c, p);
         if (city.waterKind != CityConfig.W_NONE || city.elev != null) drawWater(c, p, X0, Y0, X1, Y1);
+        drawDecks(c, p);
         // ((22.1) River City's banks rounded off even without the lie of the land.)
         if (city.riverC != null) smoothRiver(c, p, X0, Y0, X1, Y1);
         drawTerrain(c, p, X0, Y0, X1, Y1);
@@ -1171,7 +1174,7 @@ final class CityPainter extends CityPart {
                         int nx = x + d[0], ny = y + d[1];
                         if (nx < 0 || ny < 0 || nx >= city.w || ny >= city.h) continue;
                         byte o = city.tiles[ny * city.w + nx];
-                        if (o == WATER || (city.bridge != null && city.bridge[ny * city.w + nx])) continue;
+                        if (o == WATER || (city.bridge != null && city.bridge[ny * city.w + nx]) || onDeck(ny * city.w + nx)) continue;
                         boolean surf = o == SAND;
                         p.setColor(surf ? 0x90F2F6F8 : 0x4078B0C8);
                         float bw = surf ? 3 : 2.5f;
@@ -1212,7 +1215,7 @@ final class CityPainter extends CityPart {
                         if (d[0] != 0) c.drawRect(d[0] < 0 ? fx : fx + T - 1.2f, fy, d[0] < 0 ? fx + 1.2f : fx + T, fy + T, p);
                         else c.drawRect(fx, d[1] < 0 ? fy : fy + T - 1.2f, fx + T, d[1] < 0 ? fy + 1.2f : fy + T, p);
                     }
-                } else if (t != WATER && t != BUILDING) {
+                } else if (t != WATER && t != BUILDING && !onDeck(y * city.w + x)) {
                     boolean br = city.bridge != null && city.bridge[y * city.w + x];
                     int bk = br && city.bridgeKind != null ? city.bridgeKind[y * city.w + x] : 0;
                     if (bk == BK_WOOD) {
@@ -1463,6 +1466,98 @@ final class CityPainter extends CityPart {
             // (Back to drawing the curves' lines.)
             p.setStyle(Paint.Style.STROKE);
         }
+    }
+
+    /**
+     * ((2.0) A curved road over the water at a slant: its bridge tiles went down as squares, the deck a staircase with
+     * a parapet along every step, and it looked broken off from the smooth road either end. Those tiles are water
+     * now, and the deck is drawn along the road's own line, parapets and all (drawDecks).
+     */
+    boolean[] deckTile;
+    List<float[]> decks;
+
+    boolean onDeck(int i) {
+        if (decks == null) findDecks();
+        return deckTile != null && deckTile[i];
+    }
+
+    void findDecks() {
+        decks = new ArrayList<float[]>();
+        if (city.bridge == null || city.curves.isEmpty()) return;
+        if (!curvesTrimmed) trimCurves();
+        for (float[] l : city.curves) {
+            if (l.length == 3) continue;
+            int n = l.length / 2, start = -1;
+            for (int k = 0; k <= n; k++) {
+                boolean wet = k < n && bridgeUnder(l[k * 2], l[k * 2 + 1]);
+                if (wet && start < 0) start = k;
+                if (!wet && start >= 0) {
+                    int a = Math.max(0, start - 1), b = Math.min(n - 1, k);
+                    float dx = Math.abs(l[b * 2] - l[a * 2]), dy = Math.abs(l[b * 2 + 1] - l[a * 2 + 1]);
+                    // (A bridge straight along a row or a column is drawn as it was, a tile at a time.)
+                    if (Math.min(dx, dy) >= 1.2f && b > a) decks.add(java.util.Arrays.copyOfRange(l, a * 2, b * 2 + 2));
+                    start = -1;
+                }
+            }
+        }
+        if (decks.isEmpty()) return;
+        deckTile = new boolean[city.w * city.h];
+        for (float[] d : decks)
+            for (int k = 0; k < d.length / 2 - 1; k++) {
+                float ax = d[k * 2], ay = d[k * 2 + 1], bx = d[k * 2 + 2], by = d[k * 2 + 3];
+                int steps = Math.max(1, (int) (World.hypot(bx - ax, by - ay) * 4));
+                for (int st = 0; st <= steps; st++) {
+                    float px = ax + (bx - ax) * st / steps, py = ay + (by - ay) * st / steps;
+                    for (int y = City.fl(py - 2.7f); y <= City.fl(py + 2.7f); y++)
+                        for (int x = City.fl(px - 2.7f); x <= City.fl(px + 2.7f); x++) {
+                            if (x < 0 || y < 0 || x >= city.w || y >= city.h) continue;
+                            int i = y * city.w + x;
+                            if ((city.bridge[i] || wetAround(x, y) >= 3) && (city.tiles[i] == ROAD || city.tiles[i] == SIDEWALK || city.tiles[i] == CAR)) deckTile[i] = true;
+                        }
+                }
+            }
+    }
+
+    /** How many of a tile's four neighbours are water or bridge (a road tile out in the water, left off the bridge). */
+    int wetAround(int x, int y) {
+        int n = 0;
+        for (int k = 0; k < 4; k++) {
+            int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
+            if (nx < 0 || ny < 0 || nx >= city.w || ny >= city.h) continue;
+            int j = ny * city.w + nx;
+            if (city.tiles[j] == WATER || city.bridge[j]) n++;
+        }
+        return n;
+    }
+
+    boolean bridgeUnder(float x, float y) {
+        int tx = City.fl(x), ty = City.fl(y);
+        return tx >= 0 && ty >= 0 && tx < city.w && ty < city.h && city.bridge[ty * city.w + tx];
+    }
+
+    /** ((2.0) The slanting bridges' decks, along the road's line: a shadow on the water, the parapets, the road. */
+    void drawDecks(Canvas c, Paint p) {
+        if (decks == null) findDecks();
+        if (decks.isEmpty()) return;
+        boolean real = city.drawnRealistic;
+        int road = real ? 0xFF38393C : 0xFF3A3D43;
+        Path path = new Path();
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.BUTT);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        for (int pass = 0; pass < 4; pass++) {
+            for (float[] d : decks) {
+                float ox = pass == 0 ? 4 : 0, oy = pass == 0 ? 5 : 0;
+                path.reset();
+                path.moveTo(d[0] * T + ox, d[1] * T + oy);
+                for (int k = 1; k < d.length / 2; k++) path.lineTo(d[k * 2] * T + ox, d[k * 2 + 1] * T + oy);
+                p.setStrokeWidth(pass == 3 ? 0.5f : pass == 2 ? 3.1f * T : 3.6f * T);
+                p.setColor(pass == 0 ? 0x50000000 : pass == 1 ? 0xFFC8C4BA : pass == 2 ? road : 0x40E8E2C8);
+                c.drawPath(path, p);
+            }
+        }
+        p.setStrokeJoin(Paint.Join.MITER);
+        p.setStyle(Paint.Style.FILL);
     }
 
     boolean onCurveTile(float x, float y) {

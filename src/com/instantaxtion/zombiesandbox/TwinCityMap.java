@@ -125,12 +125,74 @@ final class TwinCityMap extends TownsMap {
         int[] a = towns.get(0), b = towns.get(1);
         int s0 = Math.max(across ? a[0] : a[1], across ? b[0] : b[1]) + 8, s1 = Math.min(across ? a[2] : a[3], across ? b[2] : b[3]) - 8;
         int n = 3 + r.nextInt(3);
+        java.util.ArrayList<Integer> laid = new java.util.ArrayList<Integer>();
         for (int k = 0; k < n; k++) {
             float at = s0 + (s1 - s0) * (k + 0.5f + (r.nextFloat() - 0.5f) * 0.4f) / n;
-            // From the riverside street of the near city to that of the far one (each is the ring's inner row).
-            int[] lo = (across ? a[1] : a[0]) < (across ? b[1] : b[0]) ? a : b, hi = lo == a ? b : a;
-            float c0 = (across ? lo[3] : lo[2]) - 1.5f, c1 = (across ? hi[1] : hi[0]) + 1.5f;
-            float[] pts = across ? new float[]{at, c0, at, c1} : new float[]{c0, at, c1, at};
+            // ((2.0) Straight across from a street on one bank to a street on the other, carried on over the riverside
+            // park to meet them: it used to run between the cities' edges, and its ends stopped in the grass beside
+            // the streets, a lane wide, joined on only by a dirt track. Moved along the river a little to where a
+            // street comes down to the water on both sides.)
+            int best = -1, bl = 0, bh = 0, bcl = 0, bch = 0;
+            float bs = Float.MAX_VALUE;
+            for (int off = 0; off <= 16; off++)
+                for (int sg = -1; sg <= 1; sg += 2) {
+                    int c = Math.round(at) + off * sg;
+                    if (c < 12 || c >= N - 12) continue;
+                    boolean near = false;
+                    for (int q : laid) if (Math.abs(q - c) < 10) near = true;
+                    if (near) continue;
+                    // (On each bank, the street straight on, or one a little to the side, the road angling over to it.)
+                    int l = -1, h = -1, cl = c, ch = c;
+                    float ls = Float.MAX_VALUE, hs = Float.MAX_VALUE;
+                    for (int j = -10; j <= 10; j++) {
+                        int cc = c + j;
+                        int f = landfall(cc, mid[cc] - half, -1);
+                        if (f >= 0 && mid[c] - half - f >= Math.abs(j) * 0.8f) {
+                            float sc = (mid[c] - half - f) + Math.abs(j) * 1.5f;
+                            if (sc < ls) {
+                                ls = sc;
+                                l = f;
+                                cl = cc;
+                            }
+                        }
+                        f = landfall(cc, mid[cc] + half, 1);
+                        if (f >= 0 && f - mid[c] - half >= Math.abs(j) * 0.8f) {
+                            float sc = (f - mid[c] - half) + Math.abs(j) * 1.5f;
+                            if (sc < hs) {
+                                hs = sc;
+                                h = f;
+                                ch = cc;
+                            }
+                        }
+                    }
+                    if (l < 0 || h < 0) continue;
+                    float sc = ls + hs + off * 0.6f;
+                    if (sc < bs) {
+                        bs = sc;
+                        best = c;
+                        bl = l;
+                        bh = h;
+                        bcl = cl;
+                        bch = ch;
+                    }
+                }
+            float[] pts;
+            if (best >= 0) {
+                laid.add(best);
+                // Straight over the water, from just up the bank on one side to just up it on the other.
+                float e0 = Math.min(mid[best] - half - 1.5f, bl + 0.5f), e1 = Math.max(mid[best] + half + 1.5f, bh + 0.5f);
+                float[] cs = {bl + 0.5f, e0, e1, bh + 0.5f}, as = {bcl + 0.5f, best + 0.5f, best + 0.5f, bch + 0.5f};
+                pts = new float[8];
+                for (int q = 0; q < 4; q++) {
+                    pts[q * 2] = across ? as[q] : cs[q];
+                    pts[q * 2 + 1] = across ? cs[q] : as[q];
+                }
+            } else {
+                // From the riverside street of the near city to that of the far one (each is the ring's inner row).
+                int[] lo = (across ? a[1] : a[0]) < (across ? b[1] : b[0]) ? a : b, hi = lo == a ? b : a;
+                float c0 = (across ? lo[3] : lo[2]) - 1.5f, c1 = (across ? hi[1] : hi[0]) + 1.5f;
+                pts = across ? new float[]{at, c0, at, c1} : new float[]{c0, at, c1, at};
+            }
             road(pts);
         }
         if (city.bridgeKind != null) {
@@ -139,6 +201,22 @@ final class TwinCityMap extends TownsMap {
             for (int i = 0; i < N * N; i++)
                 if (city.bridge[i]) city.bridgeKind[i] = kinds[((across ? i % N : i / N) / Math.max(1, N / 7)) % kinds.length];
         }
+    }
+
+    /**
+     * ((2.0) Going out from the water at a along the river (dir -1 or 1 across it, from c = bank): where the first street
+     * is, or -1 if a building, a yard or a fence comes first, or no street within 45 tiles.
+     */
+    int landfall(int a, float bank, int dir) {
+        int c = Math.round(bank);
+        for (int k = 0; k < 45; k++, c += dir) {
+            int x = across ? a : c, y = across ? c : a;
+            if (x < 0 || y < 0 || x >= N || y >= N) return -1;
+            byte t = city.tiles[y * N + x];
+            if (t == ROAD && (city.bridge == null || !city.bridge[y * N + x]) && !wet(x, y)) return c;
+            if (t == BUILDING || t == LOT || t == FENCE || t == BASE || t == RAIL || t == PIER || t == STATUE) return -1;
+        }
+        return -1;
     }
 
     /** Along each bank between the city and the water: grass and trees, a riverside path of plaza here and there. */
