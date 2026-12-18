@@ -1956,6 +1956,13 @@ final class FleetDriving {
             // such as one on a call: longer at the careful crawl, which makes even a tight turn.)
             v.careful = v.orbited ? 12 : 4;
             v.orbited = true;
+            // ((2.0) A quick reaction force's van circling outside its own yard, unable to find the way in: it parks
+            // where it is, beside the yard, instead of going round for good.)
+            if (v.kind == K_RAPID_VAN && v.state == RETURN && World.hypot(v.x - v.homeX, v.y - v.homeY) < 320) {
+                if (!v.crew.isEmpty()) fleet.crews.crewOut(v, true);
+                fleet.service.parkUp(v);
+                return;
+            }
             int own = city.tileIndex(v.x, v.y);
             if (v.field.get(own) < City.FAR) v.pathT = own;
         }
