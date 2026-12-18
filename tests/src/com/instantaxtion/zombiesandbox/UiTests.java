@@ -23,6 +23,20 @@ final class UiTests extends TestKit {
                 m.open(s);
                 draw(v, size);
             }
+            // ((2.0) The New Game screen with every map picked: a new map once broke its share code and drew nothing.)
+            Field errs = GameView.class.getDeclaredField("drawErrors");
+            errs.setAccessible(true);
+            int errsWas = (Integer) errs.get(v);
+            int presetWas = m.config.v[CityConfig.OPT_PRESET];
+            for (int p = 0; p < (size[0] == 2400 ? CityConfig.PRESETS.length : 0); p++) {
+                m.config.v[CityConfig.OPT_PRESET] = p;
+                m.config.normalize();
+                m.open(Menu.SETUP);
+                draw(v, size);
+                check((Integer) errs.get(v) == errsWas, "the New Game screen draws with " + CityConfig.PRESETS[p] + " picked");
+            }
+            m.config.v[CityConfig.OPT_PRESET] = presetWas;
+            m.config.normalize();
             CityConfig c = new CityConfig();
             c.v[CityConfig.OPT_ZOMBIES] = 3;
             v.startGame(c);

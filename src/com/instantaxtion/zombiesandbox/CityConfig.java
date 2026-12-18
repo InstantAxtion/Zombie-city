@@ -417,7 +417,7 @@ final class CityConfig implements OptionSet {
     }
 
     /** The character for each map in a city code. */
-    private static final String CODE_MAPS = "123456789ABCDEFGHIJKLMNOPQRSTU";
+    private static final String CODE_MAPS = "123456789ABCDEFGHIJKLMNOPQRSTUVWXY";
 
     /** (12.0) The same city with the same options, to play again from the start. */
     CityConfig copy() {
