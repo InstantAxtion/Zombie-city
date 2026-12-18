@@ -65,10 +65,91 @@ abstract class TownsMap extends WaterMap {
     /** Lays out every town's streets. */
     void buildTowns() {
         if (built == null) built = new boolean[N * N];
+        // ((2.0) Country towns grew a street at a time: streets jog at the junctions, more estates of crescents and closes.)
+        gen.townJog = 0.4f;
+        gen.estateBoost = 0.25f;
         for (int[] q : towns) {
             townPatch(q[0], q[1], q[2], q[3]);
             mark(q, 0);
+            organic(q);
             city.settlements.add(new float[]{(q[0] + q[2]) / 2f * T, (q[1] + q[3]) / 2f * T});
+        }
+    }
+
+    /** How ragged the towns' edges are, 0 to 1. */
+    float ragged() {
+        return 1;
+    }
+
+    void organic(int[] q) {
+        organic(q, -1);
+    }
+
+    /**
+     * ((2.0) No town is a rectangle: the blocks out past a rounded, uneven edge are left as fields, and the streets
+     * that only served them go too. The middle of each side stays, so the roads in still meet a street.
+     */
+    void organic(int[] q, int from) {
+        int w = q[2] - q[0], h = q[3] - q[1];
+        if (w < 40 || h < 40) return;
+        float cx = (q[0] + q[2]) / 2f, cy = (q[1] + q[3]) / 2f, hw = w / 2f, hh = h / 2f;
+        long seed = city.cfg.seed * 919L + q[0] * 31L + q[1];
+        float power = 2f + r.nextFloat() * 0.8f;
+        boolean[] gone = new boolean[w * h];
+        int removed = 0;
+        for (int k = city.blocks.size() - 1; k >= 0; k--) {
+            int[] b = city.blocks.get(k);
+            float bx = (b[0] + b[2]) / 2f, by = (b[1] + b[3]) / 2f;
+            if (bx < q[0] || bx >= q[2] || by < q[1] || by >= q[3]) continue;
+            if (from >= 0 && k < from) continue;
+            float u = (bx - cx) / hw, v = (by - cy) / hh;
+            float a = (float) Math.atan2(v, u);
+            float d = (float) Math.pow(Math.pow(Math.abs(u), power) + Math.pow(Math.abs(v), power), 1 / power);
+            float lim = 0.97f + 0.24f * (fbm((float) Math.cos(a) * 1.4f + 5, (float) Math.sin(a) * 1.4f + 5, seed) - 0.5f) * 2;
+            if (d < lim + (1 - ragged()) * 0.35f) continue;
+            city.blocks.remove(k);
+            removed++;
+            for (int y = b[1]; y < b[3]; y++)
+                for (int x = b[0]; x < b[2]; x++)
+                    if (x >= q[0] && y >= q[1] && x < q[2] && y < q[3]) {
+                        gone[(y - q[1]) * w + (x - q[0])] = true;
+                        set(x, y, GRASS);
+                        // (Open country again: farms, homes and woods can have it.)
+                        if (built != null) built[y * N + x] = false;
+                    }
+        }
+        if (removed == 0) return;
+        // The streets left serving nothing: any road with no town ground (kept block, lots, yards) close by.
+        int[] sum = new int[(w + 1) * (h + 1)];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                byte t = at(q[0] + x, q[1] + y);
+                int g = !gone[y * w + x] && t != ROAD && t != GRASS && t != TREE && t != WATER ? 1 : 0;
+                sum[(y + 1) * (w + 1) + x + 1] = g + sum[y * (w + 1) + x + 1] + sum[(y + 1) * (w + 1) + x] - sum[y * (w + 1) + x];
+            }
+        int R = 4;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                int gx = q[0] + x, gy = q[1] + y;
+                if (at(gx, gy) != ROAD) continue;
+                int x0 = Math.max(0, x - R), y0 = Math.max(0, y - R), x1 = Math.min(w, x + R + 1), y1 = Math.min(h, y + R + 1);
+                int n = sum[y1 * (w + 1) + x1] - sum[y0 * (w + 1) + x1] - sum[y1 * (w + 1) + x0] + sum[y0 * (w + 1) + x0];
+                if (n == 0) {
+                    set(gx, gy, GRASS);
+                    int i = gy * city.w + gx;
+                    if (built != null) built[i] = false;
+                    city.roadDir[i] = 0;
+                    city.mainRoad[i] = false;
+                    if (city.boulevard != null) city.boulevard[i] = false;
+                }
+            }
+        for (int i = city.streets.size() - 1; i >= 0; i--) {
+            City.Street st = city.streets.get(i);
+            if (st.x1 <= q[0] || st.x0 >= q[2] || st.y1 <= q[1] || st.y0 >= q[3]) continue;
+            boolean any = false;
+            for (int y = st.y0; y < st.y1 && !any; y++)
+                for (int x = st.x0; x < st.x1 && !any; x++) if (at(x, y) == ROAD) any = true;
+            if (!any) city.streets.remove(i);
         }
     }
 
@@ -98,10 +179,13 @@ abstract class TownsMap extends WaterMap {
         if (horiz) {
             float y = q[1] + 4 + (q[3] - q[1] - 8) * along;
             float xi = dx > 0 ? q[2] - 1.5f : q[0] + 1.5f, xo = dx > 0 ? q[2] + 6 : q[0] - 6;
+            // ((2.0) In over the fields to the first street, where the edge of town is ragged.)
+            for (int s = 0; s < (q[2] - q[0]) / 2 && at(City.fl(xi), City.fl(y)) != ROAD; s++) xi += dx > 0 ? -1 : 1;
             return new float[]{xi, y, xo, y};
         }
         float x = q[0] + 4 + (q[2] - q[0] - 8) * along;
         float yi = dy > 0 ? q[3] - 1.5f : q[1] + 1.5f, yo = dy > 0 ? q[3] + 6 : q[1] - 6;
+        for (int s = 0; s < (q[3] - q[1]) / 2 && at(City.fl(x), City.fl(yi)) != ROAD; s++) yi += dy > 0 ? -1 : 1;
         return new float[]{x, yi, x, yo};
     }
 

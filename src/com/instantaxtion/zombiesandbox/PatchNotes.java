@@ -2,11 +2,24 @@ package com.instantaxtion.zombiesandbox;
 
 /** The in-game patch notes log, newest version first. */
 final class PatchNotes {
-    static final String VERSION = "1.9.5";
-    static final int VERSION_CODE = 1950;
+    static final String VERSION = "2.0";
+    static final int VERSION_CODE = 2000;
 
     /** Each entry: a heading, then one line per change. */
     static final String[][] NOTES = {
+            {
+                    "2.0  -  Wider World",
+                    "Four new maps. County Roads: a county seat, market towns and villages joined by long country roads, 52,000 to 72,000 people. Twin Cities: two cities facing each other across a river, joined by bridges. Mountain Valley: towns strung along a river valley between forested mountains, with a ski lodge up a switchback road. Lake Country: towns round a big lake fed by rivers, lakeside cabins, and an island village out on a causeway.",
+                    "Every town on the new maps has its own police station. Towns aren't rectangles any more: their edges are rounded and uneven, streets jog at junctions, and there are more estates of crescents and closes.",
+                    "Fleeing makes more sense: people shelter at home or in a public building near by, and full stations turn crowds away instead of packing them in.",
+                    "People spread out through the rooms of a building instead of piling into one.",
+                    "Cleaner screen: 911 calls are grouped, there are fewer chat bubbles, and labels are never drawn over each other.",
+                    "Zoomed far out, the map is drawn from in-between levels, so it's crisp instead of a blown-up, grainy picture.",
+                    "Cars you drive and leave are taken back: the owner gets back in if they're close, police cars and army trucks go back to base, and other abandoned cars are towed once out of sight.",
+                    "Fixed: getting out of a police car made it spawn a new officer every time.",
+                    "Fixed: a crash when someone inside a building was sent to walk to its door.",
+                    "Saves from 1.9.5 don't load."
+            },
             {
                     "1.9.5  -  Performance",
                     "Much faster on the biggest maps. In an outbreak on the VAST map, the simulation is over twice as fast as in 1.9 (about 15 ms a step, from about 35).",

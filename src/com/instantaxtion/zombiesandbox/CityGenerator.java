@@ -509,6 +509,8 @@ final class CityGenerator extends CityPart {
 
     /** Where streets have been laid out so far: centres (doubled) of north-south and east-west ones. */
     final List<Integer> vLines = new ArrayList<Integer>(), hLines = new ArrayList<Integer>();
+    /** ((2.0) The country-town maps: how much more often streets jog at a junction, and estates are laid out. */
+    float townJog, estateBoost;
 
     /**
      * Splits a rectangle of city with a street, then splits each side again, until the pieces are block
@@ -566,8 +568,8 @@ final class CityGenerator extends CityPart {
                 return -1;
             }
         } else if (city.w >= (more ? 300 : 400) && depth >= 1 && bw >= 44 && bh >= 44 && bw <= 76 && bh <= 76
-                && city.rnd.nextFloat() < (dt == DT_SUBURB || dt == DT_PARKSIDE ? (more ? 0.9f : 0.8f) : dt == DT_MIDTOWN ? (d > 0.45f ? 0.55f : 0.2f)
-                        : more && dt == DT_OLDTOWN ? 0.35f
+                && city.rnd.nextFloat() < (dt == DT_SUBURB || dt == DT_PARKSIDE ? (more ? 0.9f : 0.8f) : dt == DT_MIDTOWN ? (d > 0.45f ? 0.55f : 0.2f) + estateBoost
+                        : more && dt == DT_OLDTOWN ? 0.35f + estateBoost
                         : dt == DT_INDUSTRIAL ? 0.45f : 0f)
                 && landGen.neighbourhood(x0, y0, x1, y1, d)) return -1;
         if (d > 0.8f) maxLeaf += 2;
@@ -628,6 +630,7 @@ final class CityGenerator extends CityPart {
         if (lineUp) align = dt == DT_OLDTOWN ? 0.8f : 1f;
         // ((27.5) Some cities grew a street at a time: more of their streets jog at the junctions.)
         if (look != null && dt != DT_DOWNTOWN) align -= look.jog;
+        else if (look == null && dt != DT_DOWNTOWN) align -= townJog;
         // Lines are kept as street centres (doubled, so odd widths stay exact): a narrow street lines up
         // with the middle of a wide one, not with its edge.
         int hint = vertical ? hintX : hintY;

@@ -201,4 +201,10 @@ final class ValleyMap extends TownsMap {
         if (city.treeKind != null)
             for (int i = 0; i < N * N; i++) if (city.tiles[i] == TREE && r.nextFloat() < 0.8f) city.setTreeKind(i, Country.TK_PINE);
     }
+
+    /** (The valley's towns fill the floor between the river and the slopes: only their ends are ragged.) */
+    @Override
+    float ragged() {
+        return 0.45f;
+    }
 }

@@ -84,6 +84,7 @@ final class TwinCityMap extends TownsMap {
             towns.add(t);
             townPatch(t[0], t[1], t[2], t[3]);
             mark(t, 0);
+            organic(t);
             link(towns.size() - 1, nearestCity(t), N * 0.04f, true);
         }
         for (int c = 0; c < 2; c++) {
