@@ -173,7 +173,11 @@ final class Sandbox {
             float roll = w.rnd.nextFloat();
             int type = roll < 0.12f ? Entity.RUNNER : roll < 0.14f ? Entity.BRUTE : roll < 0.2f ? Entity.ZOMBIE_DOG
                     : roll < 0.25f ? Entity.BRUISER : Entity.ZOMBIE;
-            Entity z = w.population.spawn(type, edge[0] + w.rnd.nextFloat() * spread - spread / 2, edge[1] + w.rnd.nextFloat() * spread - spread / 2);
+            // ((2.0) A few tries for open ground: among buildings most spots fell on a roof, and two in three of a mega horde
+            // never turned up.)
+            Entity z = null;
+            for (int t = 0; t < 6 && z == null; t++)
+                z = w.population.spawn(type, edge[0] + w.rnd.nextFloat() * spread - spread / 2, edge[1] + w.rnd.nextFloat() * spread - spread / 2);
             if (z == null) continue;
             out.add(z);
             z.noiseX = x + w.rnd.nextFloat() * 40 - 20;

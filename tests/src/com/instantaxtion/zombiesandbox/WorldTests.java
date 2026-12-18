@@ -825,6 +825,8 @@ final class WorldTests extends TestKit {
         CityConfig c = cfg(CityConfig.SMALL, 220);
         World w = new World(c);
         w.populate(c);
+        // (Room under the cap for the horde: a full city leaves only what's left of it.)
+        w.setMaxPopulation(w.entities.size() + 800);
         w.update(1 / 30f);
         float[] p = w.city.findWalkable(w.city.worldW() / 2, w.city.worldH() / 2);
         // An engine going by: the dead within earshot turn to it.

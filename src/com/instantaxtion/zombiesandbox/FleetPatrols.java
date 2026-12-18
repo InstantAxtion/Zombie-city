@@ -357,7 +357,8 @@ final class FleetPatrols {
             for (int i = 0, n = w.spatial.gatherArmed(f.x, f.y, 220 + World.GRID_SLACK); i < n && two.size() < want; i++) {
                 Entity e = w.gathered[i];
                 if (e.dead || e.type != Entity.COP || e.task != Dispatch.T_NONE || e.rig != null) continue;
-                if (e.role == Entity.ROLE_MARKSMAN || e.role == Entity.ROLE_K9) continue;
+                // ((2.0) Nor the mounted officers: they ride.)
+                if (e.role == Entity.ROLE_MARKSMAN || e.role == Entity.ROLE_K9 || e.role == Entity.ROLE_MOUNTED) continue;
                 // (Nor the park rangers on foot, who keep to the wilds.)
                 if (e.agency == 3) continue;
                 // ((11.4) The foot patrols keep walking their beat.)
