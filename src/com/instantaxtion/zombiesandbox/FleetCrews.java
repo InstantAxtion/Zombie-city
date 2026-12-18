@@ -201,10 +201,15 @@ final class FleetCrews {
     }
 
     void crewOut(Vehicle v, boolean offDuty) {
+        // ((2.0) Not into the middle of a pack of the dead: they stay in until it's clear (see Mounts).)
+        if (!v.crew.isEmpty() && !fleet.mounts.mayLetOut(v, offDuty)) return;
+        v.holdOut = false;
+        // ((2.0) And out on the side away from them.)
+        int side = offDuty ? 0 : fleet.mounts.safeSide(v);
         ArrayList<Entity> stay = null;
         for (int i = 0; i < v.crew.size(); i++) {
             Entity e = v.crew.get(i);
-            float a = v.angle + (i % 2 == 0 ? 1.57f : -1.57f);
+            float a = v.angle + (side != 0 ? side * 1.57f : (i % 2 == 0 ? 1.57f : -1.57f));
             // ((31.3) Nowhere to put them down: they stay aboard. They used to be taken off the crew all the same - on
             // nobody's list, not on the map, and their car waiting for them for good.)
             if (!w.release(e, v.x + (float) Math.cos(a) * (10 + i * 3), v.y + (float) Math.sin(a) * (10 + i * 3))

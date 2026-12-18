@@ -407,7 +407,10 @@ final class Combat {
         // ((27.4) An officer with a pistol waits until they're closer still: rounds fired a street off rarely find a
         // head, and an empty magazine as the first of them arrives gets officers bitten. Not for a runner: that one is
         // coming anyway.)
-        float effective = e.type == Entity.COP ? (e.role == Entity.ROLE_SWAT ? 150 : t.type == Entity.RUNNER ? 110 : 85) : 165;
+        // ((2.0) A crowd of them coming is fired on as soon as it's in range: waiting for a horde to close to five yards
+        // before the first shot had officers standing aiming at it, then bitten under it. Wider for one on its own too.)
+        if (w.countZombiesNear(t.x, t.y, 70) >= 4) return false;
+        float effective = e.type == Entity.COP ? (e.role == Entity.ROLE_SWAT ? 185 : t.type == Entity.RUNNER ? 150 : 125) : 205;
         // ((14.3) Further off on one a drone has marked.)
         if (t.spottedUntil > w.time) effective *= 1.3f;
         return d > effective && t.biteCd <= 0 && !w.spatial.peopleNear(t.x, t.y, 45);

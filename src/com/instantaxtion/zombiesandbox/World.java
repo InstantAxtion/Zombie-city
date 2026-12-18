@@ -1535,7 +1535,13 @@ final class World {
         if (e.task == Dispatch.T_BOARD) {
             // (10.37) Police and soldiers on their way to a vehicle stop to deal with one of the dead that gets
             // close, instead of walking on with it biting them.
-            boolean defend = e.isArmed() && (e.ammo > 0 || e.reserve > 0) && spatial.nearest(e, 45, true, false) != null;
+            // ((2.0) Any of them closing in, in sight, not just one within arm's reach: they walked on to the car with the
+            // dead a few yards off and in plain view, rifles slung.)
+            boolean defend = false;
+            if (e.isArmed() && (e.ammo > 0 || e.reserve > 0)) {
+                Entity z = spatial.nearest(e, 120, true, false);
+                defend = z != null && (World.hypot(z.x - e.x, z.y - e.y) < 45 || city.los(e.x, e.y, z.x, z.y));
+            }
             // ((21.2) Nor do they walk on past one of the dead with its teeth in someone.)
             if (!defend && TACTICS && e.isArmed() && (e.ammo > 0 || e.reserve > 0)) {
                 Entity z = spatial.nearest(e, 70, true, true);

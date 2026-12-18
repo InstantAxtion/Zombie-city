@@ -879,7 +879,9 @@ final class FleetPatrols {
     boolean patrolAtScene(Vehicle v, boolean check) {
         // ((30.2) Up behind its officers when they've moved on.)
         if (v.moveUp) return fleet.service.moveUpStep(v, w.stepDt);
-        if (v.state == SCENE && moveUpLook(v)) return false;
+        // ((2.0) Called back and they haven't come in a few seconds - held up fighting a street away: the car goes
+        // up to them instead of waiting out the whole recall where it stopped.)
+        if ((v.state == SCENE || (v.state == RECALL && v.timer > 6)) && moveUpLook(v)) return false;
         v.speed = 0;
         if (!check) return false;
         if (v.state == SCENE) {

@@ -141,6 +141,11 @@ final class Fleet {
         transient float backT;
         /** ((27.5) Backing straight off a length to undo a knot it's part of, giving the other the room (seconds left). */
         transient float giveWayT;
+        /** ((2.0) See Mounts: its crew kept aboard until it's clear (and for which job), how long it's been stuck under the
+         * dead with people aboard, and pushing out from under them (seconds left, forward 1 or back -1). */
+        transient boolean holdOut;
+        transient int holdState, escapeDir;
+        transient float holdUntil, mobbedT, escapeT;
         /** ((24.0) How long a helicopter has held over its landing spot for the dead round it. */
         float holdT;
         /** How far it has turned without getting any nearer (a car going round in circles), and how long it
@@ -664,6 +669,7 @@ final class Fleet {
         crews = new FleetCrews(this);
         evacBuses = new FleetEvac(this);
         playerDriving = new FleetPlayer(this);
+        mounts = new Mounts(w, this);
     }
 
     // ((27.3) The parts the vehicle code is in: Fleet keeps the vehicles themselves, what every part shares, and the
@@ -686,6 +692,7 @@ final class Fleet {
     final FleetCrews crews;
     final FleetEvac evacBuses;
     final FleetPlayer playerDriving;
+    final Mounts mounts;
 
     void clear() {
         vehicles.clear();
@@ -1266,6 +1273,8 @@ final class Fleet {
      */
     boolean step(Vehicle v, float vdt) {
         boolean done;
+        // ((2.0) First, the crew and the dead round it: see Mounts.)
+        if (mounts.step(v, vdt)) return false;
         if (v.player != null) done = playerDriving.updatePlayerVehicle(v, vdt);
         else if (v.type == HELI && v.broken) done = helis.heliCrash(v, vdt);
         else if (v.type == HELI) done = helis.updateHeli(v, vdt);
