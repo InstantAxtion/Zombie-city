@@ -129,7 +129,7 @@ final class Dynamics {
                     garrison.put(f, kept + 1);
                     continue;
                 }
-                atBase = e.type == Entity.SOLDIER;
+                atBase = true;
             }
             World.HotSpot best = null;
             float bd = Float.MAX_VALUE;
@@ -142,11 +142,12 @@ final class Dynamics {
                 }
             }
             if (best == null || bd < 500 || bd > 3200) continue;
-            // ((2.0) Soldiers leaving a base go together, by truck where there's one: see the squads below.)
+            // ((2.0) Soldiers leaving a base go together, by truck where there's one; officers leaving a station four to a
+            // car, where it has one: see the squads below.)
             if (atBase && bd > 700) {
                 java.util.List<Entity> sq = squads.get(f);
                 if (sq == null) squads.put(f, sq = new java.util.ArrayList<Entity>());
-                if (sq.size() < 8) {
+                if (sq.size() < (e.type == Entity.COP ? 12 : 8)) {
                     sq.add(e);
                     squadTo.put(f, best);
                     sent++;
@@ -185,7 +186,17 @@ final class Dynamics {
                     inc = c;
                 }
             }
-            if (inc != null && sq.size() >= 2) {
+            boolean police = en.getKey().kind == City.FACILITY_POLICE;
+            if (inc != null && police) {
+                // ((2.0) Four to a car, as many cars as the station has parked; whoever's left over walks.)
+                java.util.List<Entity> left = new java.util.ArrayList<Entity>();
+                for (int a = 0; a < sq.size(); a += Fleet.SEATS) {
+                    java.util.List<Entity> crew = new java.util.ArrayList<Entity>(sq.subList(a, Math.min(sq.size(), a + Fleet.SEATS)));
+                    for (Entity e : crew) Dispatch.release(e);
+                    if (crew.size() < 2 || !w.fleet.patrols.stationCar(crew, en.getKey(), inc)) left.addAll(crew);
+                }
+                sq = left;
+            } else if (inc != null && sq.size() >= 2) {
                 for (Entity e : sq) Dispatch.release(e);
                 if (w.fleet.armyUnits.mountUp(sq, inc)) continue;
             }
