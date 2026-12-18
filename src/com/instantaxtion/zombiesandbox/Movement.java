@@ -883,6 +883,9 @@ final class Movement {
                         if (sx * sx + sy * sy >= sm * sm) continue;
                         Entity o = sorted[k];
                         if (o == e || o.dead) continue;
+                        // ((2.0) A lookout up a fire tower and the dead climbing its stairs aren't at the same height: the
+                        // one coming up shoved them off the platform, then had to start the climb again.)
+                        if ((e.aloft || o.aloft) && e.isZombie() != o.isZombie()) continue;
                         float ddx = e.x - o.x, ddy = e.y - o.y;
                         float min = e.radius + o.radius;
                         // ((17.1) Indoors, in the doorways and between the desks, people squeeze past each other rather

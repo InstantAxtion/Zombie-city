@@ -2366,6 +2366,8 @@ final class ForcesTests extends TestKit {
         b.raiders = true;
         SurvivorBases.Base[] both = {a, b};
         for (SurvivorBases.Base s : both) {
+            // ((2.0) Its wall really up, not only marked so: the dead walked straight in and hurt the guards.)
+            for (int t : s.ring) if (!s.isGate(t)) w.sandbox.placeBarricade((t % w.city.w + 0.5f) * City.T, (t / w.city.w + 0.5f) * City.T, s.tier);
             s.walled = true;
             for (int i = 0; i < 6; i++) {
                 Entity e = w.spawn(Entity.CIVILIAN, s.b.doorX + i * 4, s.b.doorY);
@@ -2396,7 +2398,9 @@ final class ForcesTests extends TestKit {
         check(w.baseRaids.raidOf(a) == null, "and came home");
         // A supply convoy for the survivors' base: the raiders go for it.
         a.raidCd = 9999;
-        b.raidCd = 0;
+        // ((2.0) Kept from going out on other business: the depot can be across the map, and raiders out clearing a
+        // block when the truck goes by miss it. Their lookouts go for a passing truck whatever the wait: see BaseRaids.update.)
+        b.raidCd = 9999;
         int bStash = (int) b.stash;
         // (Or the one already on its way there: a base low on rounds gets one of its own accord.)
         boolean sent = w.convoys.supply(null, a, null, 120) != null;

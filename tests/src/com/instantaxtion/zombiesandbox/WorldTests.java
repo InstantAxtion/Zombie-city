@@ -1410,6 +1410,12 @@ final class WorldTests extends TestKit {
             w.dispatch.orderZone(a[0], a[1]);
             // ((1.9) Nor a park too small for more than a tent or two.)
             if (!w.dispatch.zones.isEmpty() && (w.dispatch.zones.get(0).wall.length <= 10 || w.dispatch.zones.get(0).tents.size() < 3)) w.dispatch.removeZoneAt(w.dispatch.zones.get(0).x, w.dispatch.zones.get(0).y);
+            // ((2.0) Nor a park out in the suburbs with hardly anyone about to come in.)
+            if (!w.dispatch.zones.isEmpty()) {
+                int near = 0;
+                for (Entity e : w.entities) if (e.type == Entity.CIVILIAN && !e.dead && Math.hypot(e.x - a[0], e.y - a[1]) < 700) near++;
+                if (near < 20) w.dispatch.removeZoneAt(w.dispatch.zones.get(0).x, w.dispatch.zones.get(0).y);
+            }
         }
         check(!w.dispatch.zones.isEmpty(), "a safe zone is set up");
         Dispatch.SafeZone z = w.dispatch.zones.get(0);

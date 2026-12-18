@@ -181,7 +181,7 @@ final class BaseRaids {
     private Fleet.Vehicle prey(SurvivorBases.Base s) {
         float cx = s.cx(), cy = s.cy();
         Fleet.Vehicle best = null;
-        float bd = 900;
+        float bd = 2500;
         for (int i = 0; i < w.fleet.vehicles.size(); i++) {
             Fleet.Vehicle v = w.fleet.vehicles.get(i);
             if (v.broken || v.removedFromFleet || robbed.contains(v) || Fleet.offRoad(v)) continue;
@@ -190,12 +190,21 @@ final class BaseRaids {
                     || (v.ammoTruck && v.cargo > 0) || (v.kind == Fleet.K_PICKUP && v.pbase != s);
             if (!worth) continue;
             float d = (float) World.hypot(v.x - cx, v.y - cy);
+            // ((2.0) A supply truck bound for a base just down the road from them is seen coming from further off: at
+            // 900 it was nearly there, and on foot they never got across its road in time.)
+            if (d >= 900 && !(d < 2500 && boundNear(v, s))) continue;
             if (d < bd) {
                 bd = d;
                 best = v;
             }
         }
         return best;
+    }
+
+    /** ((2.0) A convoy's truck on its way to somewhere within a few blocks of this base. */
+    private static boolean boundNear(Fleet.Vehicle v, SurvivorBases.Base s) {
+        Convoys.Column c = v.convoy;
+        return c != null && c.state < Convoys.AT_TARGET && World.hypot(c.tx - s.cx(), c.ty - s.cy()) < 700;
     }
 
     /** Another base worth raiding: walled, not raiders themselves, rounds in store, not too far. */
@@ -283,19 +292,22 @@ final class BaseRaids {
                 return;
             }
             float vd = (float) World.hypot(v.x - cx, v.y - cy);
-            if (c != null && vd > 200) {
+            if (c != null && vd > 320) {
                 // Ahead of a moving convoy: across the road it's taking. ((1.9) Where it passes nearest their base, not
                 // halfway along: on foot, halfway was always behind a truck by the time they got there.)
+                // ((2.0) On a road, and not right at the end: a spot off in the yards beside its last stretch had it
+                // pass a block away and unload before they fired a shot.)
                 float sx = c.tx - v.x, sy = c.ty - v.y, sl = sx * sx + sy * sy;
-                float u = sl > 0 ? Math.max(0.15f, Math.min(0.85f, ((s.cx() - v.x) * sx + (s.cy() - v.y) * sy) / sl)) : 0.5f;
-                float[] p = w.city.findWalkable(v.x + sx * u, v.y + sy * u);
+                float u = sl > 0 ? Math.max(0.15f, Math.min(0.7f, ((s.cx() - v.x) * sx + (s.cy() - v.y) * sy) / sl)) : 0.5f;
+                float[] p = w.city.nearestDrivable(v.x + sx * u, v.y + sy * u);
+                if (p == null) p = w.city.findWalkable(v.x + sx * u, v.y + sy * u);
                 r.tx = p != null ? p[0] : v.x;
                 r.ty = p != null ? p[1] : v.y;
             } else {
                 r.tx = v.x;
                 r.ty = v.y;
             }
-            if (World.hypot(v.x - s.cx(), v.y - s.cy()) > 1300 || (vd > 400 && r.t > 90)) {
+            if (World.hypot(v.x - s.cx(), v.y - s.cy()) > (boundNear(v, s) ? 2600 : 1300) || (vd > 400 && r.t > 90)) {
                 goHome(r);
                 return;
             }
