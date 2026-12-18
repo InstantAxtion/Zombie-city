@@ -127,6 +127,17 @@ final class Combat {
     }
 
     void dropMelee(Entity e, int kind) {
+        // ((2.0) Not onto a heap of them: where a crowd fell, the street was carpeted with bats and axes.)
+        int near = 0, melee = 0, oldest = -1;
+        for (int i = 0; i < w.pickups.size(); i++) {
+            World.Pickup o = w.pickups.get(i);
+            if (o.melee == 0) continue;
+            melee++;
+            if (oldest < 0) oldest = i;
+            if (Math.abs(o.x - e.x) < 24 && Math.abs(o.y - e.y) < 24) near++;
+        }
+        if (near >= 1 && e != w.controlled) return;
+        if (melee >= 40 && oldest >= 0) w.pickups.remove(oldest);
         World.Pickup p = new World.Pickup();
         p.x = e.x + w.rnd.nextFloat() * 6 - 3;
         p.y = e.y + w.rnd.nextFloat() * 6 - 3;

@@ -23,6 +23,7 @@ final class PatchNotes {
                     "Fixed: cars crossing a flyover could drift off the side onto the motorway below and drive off the wrong way.",
                     "Fixed: a car boxed in by parked cars in a car park could sit there for good. It now squeezes out past them.",
                     "Every map has its own emblem on the New Game screen.",
+                    "Fixed: streets where a crowd fell were carpeted with glowing dropped axes and bats. Fewer are dropped, they go sooner, and dropped weapons only glow while you're playing someone.",
                     "Fixed: mounted police could climb into patrol cars and vanish, horse and all.",
                     "Fixed: the dead climbing a fire tower shoved the lookout off the platform and never reached them.",
                     "Fixed: raiders sent after a supply truck waited off its road and it drove past. Their lookouts also spot a truck bound for a nearby base sooner.",

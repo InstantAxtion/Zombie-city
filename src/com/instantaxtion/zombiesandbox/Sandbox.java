@@ -351,8 +351,8 @@ final class Sandbox {
                 }
             }
             // (10.38) A gun left lying about is gone after a minute (picked up by someone off screen); a bat or an
-            // axe after three, a supply crate after ten.
-            if (p.age > (p.uses > 0 ? 600 : p.melee > 0 ? 180 : 60)) w.pickups.remove(i);
+            // axe after ((2.0) forty seconds: three minutes left streets littered with them), a supply crate after ten.
+            if (p.age > (p.uses > 0 ? 600 : p.melee > 0 ? 40 : 60)) w.pickups.remove(i);
         }
     }
 }

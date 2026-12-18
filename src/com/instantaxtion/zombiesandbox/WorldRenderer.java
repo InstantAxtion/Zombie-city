@@ -1052,9 +1052,12 @@ final class WorldRenderer {
                 c.drawRect(p.x - 3, cy - 0.8f, p.x + 3, cy + 0.8f, gv.fill);
                 continue;
             }
-            // A dropped weapon, gently pulsing so it can be spotted.
-            gv.fill.setColor(alpha(0xFFFFE27A, 0.25f + 0.15f * (float) Math.sin(gv.world.time * 4)));
-            c.drawCircle(p.x, p.y, 5.5f, gv.fill);
+            // A dropped weapon, gently pulsing so it can be spotted ((2.0) by the player, when they're playing someone:
+            // otherwise every one of them glowing turned a street where a crowd fell into a carpet of yellow rings).
+            if (gv.world.controlled != null) {
+                gv.fill.setColor(alpha(0xFFFFE27A, 0.25f + 0.15f * (float) Math.sin(gv.world.time * 4)));
+                c.drawCircle(p.x, p.y, 5.5f, gv.fill);
+            }
             gv.stroke.setStrokeWidth(1.4f);
             if (p.melee == Entity.M_BAT) {
                 gv.stroke.setColor(0xFF9A6A3A);
