@@ -10,7 +10,7 @@ final class PatchNotes {
             {
                     "2.0  -  Wider World",
                     "Four new maps. County Roads: a county seat, market towns and villages joined by long country roads, 52,000 to 72,000 people. Twin Cities: two cities facing each other across a river, joined by bridges. Mountain Valley: towns strung along a river valley between forested mountains, with a ski lodge up a switchback road. Lake Country: towns round a big lake fed by rivers, lakeside cabins, and an island village out on a causeway.",
-                    "Every town on the new maps has its own police station. Towns aren't rectangles any more: their edges are rounded and uneven, streets jog at junctions, and there are more estates of crescents and closes.",
+                    "Every town on the new maps has its own police station. Towns have suburbs: a grid town centre with estates round it (crescents, cul-de-sacs, homes round a green, winding lanes, terraces), tree-lined strips between them and a main street in through each side. Villages have rounded, uneven edges.",
                     "Fleeing makes more sense: people shelter at home or in a public building near by, and full stations turn crowds away instead of packing them in.",
                     "People spread out through the rooms of a building instead of piling into one.",
                     "Cleaner screen: 911 calls are grouped, there are fewer chat bubbles, and labels are never drawn over each other.",

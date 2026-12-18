@@ -69,9 +69,19 @@ abstract class TownsMap extends WaterMap {
         gen.townJog = 0.4f;
         gen.estateBoost = 0.25f;
         for (int[] q : towns) {
-            townPatch(q[0], q[1], q[2], q[3]);
-            mark(q, 0);
-            organic(q);
+            int D = band(q);
+            if (D > 0) {
+                // ((2.0) The town's own grid in the middle, its suburbs round it.)
+                int[] core = {q[0] + D, q[1] + D, q[2] - D, q[3] - D};
+                townPatch(core[0], core[1], core[2], core[3]);
+                mark(q, 0);
+                estates(q, core);
+                banded.add(q);
+            } else {
+                townPatch(q[0], q[1], q[2], q[3]);
+                mark(q, 0);
+                organic(q);
+            }
             city.settlements.add(new float[]{(q[0] + q[2]) / 2f * T, (q[1] + q[3]) / 2f * T});
         }
     }
@@ -153,6 +163,91 @@ abstract class TownsMap extends WaterMap {
         }
     }
 
+    /** The towns laid out with suburbs round them. */
+    final List<int[]> banded = new ArrayList<int[]>();
+
+    /** How deep the band of suburbs round town q is (0: too small a town for any). */
+    int band(int[] q) {
+        int m = Math.min(q[2] - q[0], q[3] - q[1]);
+        int D = Math.max(40, Math.min(56, Math.round(m * 0.2f)));
+        return m - 2 * D >= 60 ? D : 0;
+    }
+
+    boolean isBanded(int[] q) {
+        for (int[] b : banded) if (b == q) return true;
+        return false;
+    }
+
+    /**
+     * ((2.0) The suburbs: the band between the town's grid and its edge cut into estates (crescents, closes, homes
+     * round a green, winding lanes, terraces), side streets between them, a street straight out through the middle of
+     * each side for the roads in. Some of the outer estates were never built: fields.
+     */
+    void estates(int[] q, int[] c) {
+        for (int side = 0; side < 4; side++) {
+            boolean across = side < 2;
+            // The band's run along the side, and its depth.
+            int a0 = across ? q[0] : c[1], a1 = across ? q[2] : c[3];
+            int d0 = side == 0 ? q[1] : side == 1 ? c[3] : side == 2 ? q[0] : c[2];
+            int d1 = side == 0 ? c[1] : side == 1 ? q[3] : side == 2 ? c[0] : q[2];
+            int span = a1 - a0, m = Math.max(2, 2 * Math.round(span / 2f / 57f));
+            int pw = (span - 5 * (m - 1)) / m;
+            while (pw < 38 && m > 2) {
+                m -= 2;
+                pw = (span - 5 * (m - 1)) / m;
+            }
+            if (pw < 30) continue;
+            int off = (span - m * pw - 5 * (m - 1)) / 2;
+            boolean[] keep = new boolean[m];
+            for (int j = 0; j < m; j++) {
+                int p0 = a0 + off + j * (pw + 5), p1 = p0 + pw;
+                int x0 = across ? p0 : d0, x1 = across ? p1 : d1, y0 = across ? d0 : p0, y1 = across ? d1 : p1;
+                boolean corner = across && (j == 0 || j == m - 1);
+                keep[j] = all(x0, y0, x1 - x0, y1 - y0, GRASS, TREE, SAND) && r.nextFloat() >= (corner ? 0.4f : 0.1f);
+            }
+            // The side streets (the middle one always: the road in), out from the town's grid to the edge.
+            for (int j = 0; j + 1 < m; j++) {
+                int p0 = a0 + off + (j + 1) * (pw + 5) - 5, p1 = p0 + 5;
+                if (j != m / 2 - 1) {
+                    // (Between two estates a strip of green with a row of trees down it, not a street to nowhere.)
+                    if (!(keep[j] || keep[j + 1])) continue;
+                    for (int t = d0 + 1; t < d1 - 1; t += 3) {
+                        int x = across ? p0 + 2 : t, y = across ? t : p0 + 2;
+                        if (at(x, y) == GRASS) set(x, y, TREE);
+                    }
+                    continue;
+                }
+                if (across) {
+                    if (!all(p0, d0, 5, d1 - d0, GRASS, TREE, SAND, ROAD)) continue;
+                    gen.carve(new Street(p0, d0, p1, d1, true, true));
+                } else {
+                    if (!all(d0, p0, d1 - d0, 5, GRASS, TREE, SAND, ROAD)) continue;
+                    gen.carve(new Street(d0, p0, d1, p1, false, true));
+                }
+            }
+            for (int j = 0; j < m; j++) {
+                int p0 = a0 + off + j * (pw + 5), p1 = p0 + pw;
+                int x0 = across ? p0 : d0, x1 = across ? p1 : d1, y0 = across ? d0 : p0, y1 = across ? d1 : p1;
+                if (!keep[j]) {
+                    for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) if (in(x, y)) built[y * N + x] = false;
+                    continue;
+                }
+                city.fill(x0, y0, x1 - x0, y1 - y0, SIDEWALK);
+                boolean made = false;
+                for (int t = 0; t < 6 && !made; t++) made = landGen.neighbourhood(x0, y0, x1, y1, 0.6f);
+                if (!made) {
+                    // (No estate would go here: it stays a field.)
+                    city.fill(x0, y0, x1 - x0, y1 - y0, GRASS);
+                    for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) if (in(x, y)) built[y * N + x] = false;
+                }
+            }
+        }
+        // (The fields at the ends of each side, past the last estate.)
+        for (int y = q[1]; y < q[3]; y++)
+            for (int x = q[0]; x < q[2]; x++)
+                if (in(x, y) && city.tiles[y * N + x] == GRASS) built[y * N + x] = false;
+    }
+
     void mark(int[] q, int pad) {
         for (int y = q[1] - pad; y < q[3] + pad; y++)
             for (int x = q[0] - pad; x < q[2] + pad; x++) if (in(x, y)) built[y * N + x] = true;
@@ -175,7 +270,8 @@ abstract class TownsMap extends WaterMap {
         float dx = tx - cx, dy = ty - cy;
         float hw = (q[2] - q[0]) / 2f, hh = (q[3] - q[1]) / 2f;
         boolean horiz = Math.abs(dx) / Math.max(1, hw) > Math.abs(dy) / Math.max(1, hh);
-        float along = 0.5f + (r.nextFloat() - 0.5f) * 0.4f;
+        // (Into a town with suburbs down the street through the middle of the side.)
+        float along = isBanded(q) ? 0.5f : 0.5f + (r.nextFloat() - 0.5f) * 0.4f;
         if (horiz) {
             float y = q[1] + 4 + (q[3] - q[1] - 8) * along;
             float xi = dx > 0 ? q[2] - 1.5f : q[0] + 1.5f, xo = dx > 0 ? q[2] + 6 : q[0] - 6;
