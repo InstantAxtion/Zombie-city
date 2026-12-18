@@ -358,7 +358,7 @@ final class FleetHelis {
             if (z != null) {
                 v.burst++;
                 v.gunCd = w.ctrlAttack ? (v.burst % 10 == 0 ? 0.6f : 0.08f) : (v.burst % 6 == 0 ? 1.4f : 0.13f);
-                w.airShot(v.x, v.y, z);
+                if (fleet.useRound(v)) w.airShot(v.x, v.y, z);
             } else v.gunCd = 0.4f;
         }
         return false;
@@ -376,6 +376,11 @@ final class FleetHelis {
         if (v.state == IDLE) {
             // On the pad: rotor still, refuelling after a flight.
             v.refuel = Math.max(0, v.refuel - dt);
+            // ((2.0) Rearmed on the pad.)
+            if (v.rounds >= 0) {
+                v.rounds = fleet.gunCap(v);
+                v.drySaid = false;
+            }
             v.speed = v.hvx = v.hvy = 0;
             v.alt = 0;
             return false;
@@ -623,18 +628,20 @@ final class FleetHelis {
             if (v.gunCd <= 0) {
                 Entity z = w.nearestZombie(v.x, v.y, 220);
                 v.gunCd = z != null ? 1.3f : 0.5f;
-                if (z != null) w.marksmanShot(v.x, v.y, z);
+                if (z != null && fleet.useRound(v)) w.marksmanShot(v.x, v.y, z);
             }
         } else if (v.gunCd <= 0) {
             Entity z = w.nearestZombie(v.x, v.y, 210);
             if (z != null) {
                 v.burst++;
                 v.gunCd = v.burst % 6 == 0 ? 1.4f : 0.13f;
-                w.airShot(v.x, v.y, z);
+                if (fleet.useRound(v)) w.airShot(v.x, v.y, z);
             } else {
                 v.gunCd = 0.5f;
             }
         }
+        // ((2.0) Out of rounds: home to rearm, whatever fuel is left.)
+        if (v.rounds == 0) v.timer = 0;
         if (v.timer <= 0) {
             v.state = FLY_OUT;
             v.escort = null;

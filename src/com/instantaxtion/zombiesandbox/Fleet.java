@@ -204,6 +204,14 @@ final class Fleet {
         float hold;
         /** Rounds fired by the door gunner (it fires in short bursts). */
         int burst;
+        /**
+         * ((2.0) The rounds left for its own gun (-1: not loaded yet, filled the first time it fires), the tank's
+         * shells, when it last fired (the dead come for a vehicle that's shooting), when it last checked for somewhere
+         * to fill up, and whether it's said on the radio that it's run dry.)
+         */
+        int rounds = -1, shells = -1;
+        float firedT = -99, ammoChk;
+        boolean drySaid;
         float tx, ty, homeX, homeY;
         /** ((1.0) A fire engine's hose: where it's aimed (0, 0 when it's off). */
         float sprayX, sprayY;
@@ -802,8 +810,15 @@ final class Fleet {
      */
     void turret(Vehicle v, float dt) {
         if (!mountedGun(v) || !gunManned(v)) return;
+        restock(v, dt);
         v.gunCd -= dt;
         if (v.gunCd > 0) return;
+        if (v.rounds == 0) {
+            v.gunCd = 1;
+            runDry(v);
+            goRestock(v);
+            return;
+        }
         Entity z = w.nearestZombie(v.x, v.y, gunRange(v));
         if (z == null) {
             v.gunCd = 0.6f;
@@ -812,6 +827,7 @@ final class Fleet {
             return;
         }
         v.turret = (float) Math.atan2(z.y - v.y, z.x - v.x);
+        if (!useRound(v)) return;
         if (w.turretShot(v.x, v.y, z, gunDamage(v))) {
             v.burst++;
             shotsFrom++;
@@ -831,6 +847,118 @@ final class Fleet {
             } else v.gunCd = v.burst % 5 == 0 ? 1.1f : 0.14f;
         } else v.gunCd = 0.4f;
     }
+    /** ((2.0) How many rounds a vehicle's own gun carries. */
+    int gunCap(Vehicle v) {
+        if (v.type == TANK) return 1800;
+        if (v.type == HELI) return v.kind == K_POLICE_HELI ? 40 : 1500;
+        switch (v.kind) {
+            case K_IFV: return 210;
+            case K_GUNTRUCK: return 1200;
+            case K_RIOT_VAN: return 90;
+            case K_POLICE_BOAT: return 240;
+            case K_BEARCAT: return 400;
+            case K_APC: return 800;
+            case K_MRAP: case K_HUMVEE: return 600;
+            default: return 400;
+        }
+    }
+
+    /** ((2.0) The tank's main gun: shells aboard. */
+    static final int TANK_SHELLS = 40;
+
+    /**
+     * ((2.0) One round from the vehicle's gun, if it has any left: false when it's dry. A vehicle out of rounds says so
+     * on the radio and goes to fill up (see wantsAmmo).
+     */
+    boolean useRound(Vehicle v) {
+        if (v.rounds < 0) v.rounds = gunCap(v);
+        if (v.rounds <= 0) {
+            runDry(v);
+            return false;
+        }
+        v.rounds--;
+        v.firedT = w.time;
+        lastFired = w.time;
+        return true;
+    }
+
+    boolean useShell(Vehicle v) {
+        if (v.shells < 0) v.shells = TANK_SHELLS;
+        if (v.shells <= 0) return false;
+        v.shells--;
+        v.firedT = w.time;
+        lastFired = w.time;
+        return true;
+    }
+
+    /** When any vehicle last fired its gun (so the dead only look for one that's shooting when one is). */
+    float lastFired = -99;
+
+    void runDry(Vehicle v) {
+        if (v.drySaid) return;
+        v.drySaid = true;
+        boolean police = v.type == CRUISER || v.kind == K_RIOT_VAN || v.kind == K_BEARCAT || v.kind == K_POLICE_BOAT || v.kind == K_POLICE_HELI;
+        w.dispatch.say(police ? Dispatch.WHO_POLICE : Dispatch.WHO_MILITARY, null, describe(v) + ": Out of ammo on " + city.placeName(v.x, v.y)
+                + ", going to restock.", v.x, v.y);
+    }
+
+    /** ((2.0) Whether the vehicle's gun is dry (or down to its last few) and it should go and fill up. */
+    boolean wantsAmmo(Vehicle v) {
+        return v.rounds == 0 || v.type == TANK && v.shells == 0 && v.rounds >= 0 && v.rounds < 200;
+    }
+
+    /**
+     * ((2.0) Fills the gun up where there's ammunition: back at its own base or station, at any police station or
+     * army base, or from an ammo truck close by (out of its load). Looked at about once a second.
+     */
+    void restock(Vehicle v, float dt) {
+        if (v.rounds < 0 && v.shells < 0) return;
+        int cap = gunCap(v);
+        boolean low = v.rounds >= 0 && v.rounds < cap / 2 || v.type == TANK && v.shells >= 0 && v.shells < TANK_SHELLS / 2;
+        if (!low) return;
+        v.ammoChk -= dt;
+        if (v.ammoChk > 0) return;
+        v.ammoChk = 1;
+        boolean full = v.homeX > 0 && World.hypot(v.homeX - v.x, v.homeY - v.y) < 120;
+        if (!full)
+            for (int i = 0; i < city.facilities.size() && !full; i++) {
+                City.Facility f = city.facilities.get(i);
+                if ((f.kind == City.FACILITY_POLICE || f.kind == City.FACILITY_BASE) && World.hypot(f.x - v.x, f.y - v.y) < 140) full = true;
+            }
+        if (!full) {
+            Vehicle t = ammoTruckNear(v.x, v.y, 90);
+            if (t != null && t.cargo > 0) {
+                int take = Math.min(t.cargo, cap - Math.max(0, v.rounds));
+                t.cargo -= take;
+                v.rounds = Math.max(0, v.rounds) + take;
+                if (v.type == TANK) v.shells = TANK_SHELLS;
+                v.drySaid = false;
+                return;
+            }
+            return;
+        }
+        v.rounds = cap;
+        if (v.type == TANK) v.shells = TANK_SHELLS;
+        v.drySaid = false;
+    }
+
+    /**
+     * ((2.0) A ground vehicle whose gun has run dry and isn't carrying anyone it has to see to: back to its base or
+     * station to fill up (it fills up when it gets there, see restock). True if it set off.
+     */
+    boolean goRestock(Vehicle v) {
+        if (!wantsAmmo(v) || v.homeX <= 0 || v.passengers > 0 || !v.squad.isEmpty() || v.convoyRole != 0 || v.player != null) return false;
+        if (v.state == RETURN) return false;
+        if (World.hypot(v.homeX - v.x, v.homeY - v.y) < 120) return false;
+        // (An ammo truck on its way here: it waits for it.)
+        if (ammoTruckComing(v.x, v.y, 400) != null) return false;
+        if (!routing.route(v, v.homeX, v.homeY)) return false;
+        v.state = RETURN;
+        v.recon = false;
+        v.stuckTimer = 0;
+        return true;
+    }
+
     /** ((26.0) Rounds fired from mounted guns, all told (for the tests). */
     int shotsFrom;
 

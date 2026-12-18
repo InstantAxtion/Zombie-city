@@ -758,6 +758,15 @@ final class FleetArmy {
     boolean updateTank(Vehicle v, float dt) {
         v.cannonCd -= dt;
         v.gunCd -= dt;
+        fleet.restock(v, dt);
+        // ((2.0) Out of shells and near enough out of rounds: back to base to fill up.)
+        if (fleet.wantsAmmo(v) && v.state != DRIVE && v.homeX > 0 && World.hypot(v.homeX - v.x, v.homeY - v.y) > 140) {
+            fleet.runDry(v);
+            if (fleet.routing.route(v, v.homeX, v.homeY)) {
+                v.state = DRIVE;
+                v.stuckTimer = 0;
+            }
+        }
         if (v.state == WAIT) {
             v.timer -= dt;
             if (v.timer <= 0) v.state = DRIVE;
@@ -771,12 +780,12 @@ final class FleetArmy {
         if (z != null) {
             float off = Math.abs(aim - v.turret);
             if (v.cannonCd <= 0 && off < 0.15f && (w.countZombiesNear(z.x, z.y, 40) >= 3 || z.type == Entity.GIANT) && !w.peopleNear(z.x, z.y, 55)
-                    && World.hypot(z.x - v.x, z.y - v.y) > 60) {
+                    && World.hypot(z.x - v.x, z.y - v.y) > 60 && fleet.useShell(v)) {
                 v.cannonCd = 3.5f;
                 w.tankShell(v.x + (float) Math.cos(v.turret) * 14, v.y + (float) Math.sin(v.turret) * 14, z.x, z.y);
             } else if (v.gunCd <= 0 && World.hypot(z.x - v.x, z.y - v.y) < 160) {
                 v.gunCd = 0.15f;
-                w.airShot(v.x, v.y, z);
+                if (fleet.useRound(v)) w.airShot(v.x, v.y, z);
             }
         }
         if (v.soundCd <= 0 && v.state != ENGAGE) {

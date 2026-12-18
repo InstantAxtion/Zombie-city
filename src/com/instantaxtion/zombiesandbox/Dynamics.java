@@ -82,6 +82,9 @@ final class Dynamics {
      * carries on as if nothing were happening: word spreads among those who hadn't heard, and police and soldiers left
      * standing about far from any fight walk to the nearest one.
      */
+    /** Those kept back at each station or base this round. */
+    private final java.util.IdentityHashMap<City.Facility, Integer> garrison = new java.util.IdentityHashMap<City.Facility, Integer>();
+
     private void mobilise() {
         if (!w.outbreak || w.aftermath != World.AFTER_NONE) {
             mobSaid = false;
@@ -99,6 +102,7 @@ final class Dynamics {
         }
         java.util.List<World.HotSpot> spots = w.hotSpots(6);
         int sent = 0;
+        garrison.clear();
         // ((1.1) One way on foot to each fight, shared by everyone sent to it: each was a whole-map search of its own,
         // twelve of them every ten seconds, and the stutter showed on a phone.)
         java.util.IdentityHashMap<World.HotSpot, Object[]> ways = new java.util.IdentityHashMap<World.HotSpot, Object[]>();
@@ -110,12 +114,21 @@ final class Dynamics {
                 e.aware = true;
                 continue;
             }
-            if (sent >= 12 || spots.isEmpty() || (e.type != Entity.COP && e.type != Entity.SOLDIER) || e.task != Dispatch.T_NONE) continue;
+            if (sent >= 40 || spots.isEmpty() || (e.type != Entity.COP && e.type != Entity.SOLDIER) || e.task != Dispatch.T_NONE) continue;
             if (e.ammo + e.reserve <= 0 || e.hp < e.maxHp * 0.4f || e.role == Entity.ROLE_PILOT || e.role == Entity.ROLE_SAR) continue;
             if (w.ops.jobs.keeps(e, Jobs.P_POST) || e.ride != null || e.rig != null) continue;
-            // (Not those waiting at a station or base: they go out by car or truck, when dispatch sends them.)
+            // (Those waiting at a station or base: a garrison stays, and the rest go. ((2.0) They all stayed, waiting for
+            // dispatch to send them out by car or truck, and in a city overrun it seldom did: whole stations and bases
+            // stood about on the parade ground and in the motor pool while the dead took the streets.)
             City.Facility f = w.city.nearestFacility(e.type == Entity.COP ? City.FACILITY_POLICE : City.FACILITY_BASE, e.x, e.y);
-            if (f != null && World.hypot(f.x - e.x, f.y - e.y) < f.r + 60) continue;
+            if (f != null && World.hypot(f.x - e.x, f.y - e.y) < f.r + 60) {
+                Integer k = garrison.get(f);
+                int kept = k == null ? 0 : k;
+                if (kept < (e.type == Entity.COP ? 3 : 8)) {
+                    garrison.put(f, kept + 1);
+                    continue;
+                }
+            }
             World.HotSpot best = null;
             float bd = Float.MAX_VALUE;
             for (int k = 0; k < spots.size(); k++) {
@@ -126,7 +139,7 @@ final class Dynamics {
                     best = h;
                 }
             }
-            if (best == null || bd < 500 || bd > 1600) continue;
+            if (best == null || bd < 500 || bd > 3200) continue;
             Object[] way = ways.get(best);
             if (way == null) {
                 float ox = (e.x - best.x) / bd, oy = (e.y - best.y) / bd;

@@ -16,6 +16,10 @@ final class PatchNotes {
                     "Cleaner screen: 911 calls are grouped, there are fewer chat bubbles, and labels are never drawn over each other.",
                     "Zoomed far out, the map is drawn from in-between levels, so it's crisp instead of a blown-up, grainy picture.",
                     "Cars you drive and leave are taken back: the owner gets back in if they're close, police cars and army trucks go back to base, and other abandoned cars are towed once out of sight.",
+                    "Vehicle guns have limited ammo: turrets, tanks (shells and the machine gun) and helicopter door guns run dry, say so on the radio, and go back to base to restock (or fill up from an ammo truck near by).",
+                    "The dead go for a vehicle that's firing: the noise and the muzzle flash draw them in to claw at it.",
+                    "Once the whole city is mobilising, stations and bases keep a small garrison and send everyone else to the fighting, in bigger groups and from further away. Before, whole stations stood about on the parade ground while the dead took the streets.",
+                    "Fixed: the New Game screen drew nothing when one of the new maps was picked.",
                     "Fixed: getting out of a police car made it spawn a new officer every time.",
                     "Fixed: a crash when someone inside a building was sent to walk to its door.",
                     "Saves from 1.9.5 don't load."

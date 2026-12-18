@@ -175,6 +175,15 @@ final class ZombieAI {
         // ((26.0) A car stopped with people in it close by: at the car, before any door. The dead used to walk past a
         // stopped car full of people to a house further off, so in a street of occupied houses nothing clawed at one.)
         Fleet.Vehicle car = carFor(z, 100);
+        // ((2.0) A vehicle firing its gun close by: the noise and the muzzle flash bring them to it.)
+        if (w.time - w.fleet.lastFired < 2) {
+            Fleet.Vehicle gun = carFor(z, 260, true);
+            if (gun != null && !Fleet.offRoad(gun)) {
+                goForCar(z, gun);
+                z.busyT = w.time + 2;
+                return;
+            }
+        }
         if (car != null && Math.abs(car.speed) < World.CLAW_SPEED) {
             goForCar(z, car);
             z.busyT = w.time + 2;
@@ -1076,6 +1085,11 @@ final class ZombieAI {
     }
 
     Fleet.Vehicle carFor(Entity z, float radius) {
+        return carFor(z, radius, false);
+    }
+
+    /** The nearest vehicle with people in it within radius; ((2.0) firing: only one that's fired its gun in the last two seconds. */
+    Fleet.Vehicle carFor(Entity z, float radius, boolean firing) {
         // (10.49) Looked up on a grid of the cars worth chasing, made once a moment, instead of going through
         // every vehicle on the map for each of the dead.
         if (w.carGridTime != w.time) {
@@ -1107,6 +1121,7 @@ final class ZombieAI {
             for (int cx = x0; cx <= x1; cx++)
                 for (int i = w.carHead[cy * gw + cx]; i >= 0; i = w.carNext[i]) {
                     Fleet.Vehicle v = w.carList[i];
+                    if (firing && w.time - v.firedT > 2) continue;
                     float d = (v.x - z.x) * (v.x - z.x) + (v.y - z.y) * (v.y - z.y);
                     if (d < bd) {
                         bd = d;
