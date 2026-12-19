@@ -1,7 +1,8 @@
-Zombie City Sandbox 3.0 Beta 10 · ARM64 Android 7+
+Zombie City Sandbox 3.0 Beta 11 · ARM64 Android 7+
 
-Generated districts now start two police vehicles near the station and one military truck near a marked depot. Empty emergency vehicles return for a replacement crew and wait five seconds before leaving.
+- The simulation skips nearby target searches in areas without infected.
+- Only people near the visible area are submitted to the renderer. Offscreen activity continues.
+- Population counts track the entire city, including while panning and zooming.
+- Includes Beta 8 districts, Beta 9 pursuit and escape changes, and Beta 10 emergency staging.
 
-A witness near a cluster of 12 or more infected can trigger a joint police and military response if both are available. The clinic is a layout only.
-
-Development-signed APK. Physical device testing is pending.
+Open Menu → Generate new district for the new interiors and depots. The original 12 map sections retain fixed rooftops. Development-signed APK. Physical Android testing is pending.
