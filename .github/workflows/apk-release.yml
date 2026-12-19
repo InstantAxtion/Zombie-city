@@ -1,0 +1,22 @@
+name: Publish Zombie City Sandbox Android prerelease
+on:
+  push:
+    branches: [zcs-android-releases]
+    paths: ['ZombieCity-*.apk']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          apk=$(awk 'NR==1 {print $2}' SHA256SUMS.txt)
+          [[ "$apk" =~ ^ZombieCity-([0-9.]+-(alpha|beta|rc)[0-9]+)\.apk$ ]]
+          version=${BASH_REMATCH[1]}
+          gh release create "zcs-v$version" "$apk" SHA256SUMS.txt --prerelease --target "$GITHUB_SHA" --title "Zombie City Sandbox $version" --notes-file RELEASE.md
