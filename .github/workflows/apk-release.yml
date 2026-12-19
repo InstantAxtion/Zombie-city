@@ -1,4 +1,4 @@
-name: Publish Zombie City Sandbox Android prerelease
+name: Publish Zombie City Sandbox Android release
 on:
   push:
     branches: [zcs-android-releases]
@@ -10,13 +10,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Android 15 launch and simulation check
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          bash smoke.sh "$(awk 'NR==1 {print $2}' SHA256SUMS.txt)"
       - name: Verify and publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          sha256sum -c SHA256SUMS.txt
           apk=$(awk 'NR==1 {print $2}' SHA256SUMS.txt)
-          [[ "$apk" =~ ^ZombieCity-([0-9.]+-(alpha|beta|rc)[0-9]+)\.apk$ ]]
+          [[ "$apk" =~ ^ZombieCity-([0-9]+\.[0-9]+(\.[0-9]+)?(-(alpha|beta|rc)[0-9]+)?)\.apk$ ]]
           version=${BASH_REMATCH[1]}
-          gh release create "zcs-v$version" "$apk" SHA256SUMS.txt --prerelease --target "$GITHUB_SHA" --title "Zombie City Sandbox $version" --notes-file RELEASE.md
+          sha256sum -c SHA256SUMS.txt
+          flags=()
+          if [[ "$version" == *-* ]]; then
+            flags+=(--prerelease)
+          else
+            sdk=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            "$sdk/apksigner" verify --print-certs "$apk" > signing.txt
+            if grep -qiE 'certificate DN: .*debug|126cec34e1b41641e5d4e1504b6b0c01185e73bd6554da480787d946f1e39ca8' signing.txt; then
+              echo "Debug key detected. Sign the stable APK with the release key."
+              exit 1
+            fi
+            "$sdk/zipalign" -c -P 16 4 "$apk"
+            "$sdk/aapt" dump badging "$apk" > package.txt
+            grep -F "package: name='com.instantaxtion.zombiecity3'" package.txt
+            grep -F "versionName='$version'" package.txt
+          fi
+          gh release create "zcs-v$version" "$apk" SHA256SUMS.txt "${flags[@]}" --target "$GITHUB_SHA" --title "Zombie City Sandbox $version" --notes-file RELEASE.md
