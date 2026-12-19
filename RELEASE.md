@@ -1,13 +1,8 @@
-# Zombie City Sandbox 3.1 — Outbreak response
+# Zombie City Sandbox 3.2 — Streets and defenses
 
-Install over the official 3.0 release on ARM64 or x86-64 Android 7+. The app can load 3.0 cities. Beta builds use a different signing key. Uninstalling a beta deletes its local saves.
+Install over 3.1 on Android 7 or later, ARM64 or x86-64.
 
-Open **Response** on any map.
-
-- Place a blue exit for 60 simulation seconds. Civilians within 36 walking tiles can head there. Up to five people per second evacuate. Players, responders and patients stay in the city.
-- Zombies within three walking tiles turn the exit red and halt boarding. Automatic dispatch can send available crews to defend it.
-- Place a purple lure for 30 seconds to draw idle zombies within 24 walking tiles. Zombies still pursue nearby people.
-- Request police and military together or switch off automatic dispatch for manual control.
-- Toggle the outbreak overlay for red shading on the city and markers on the minimap.
-
-The evacuation count, timers and dispatch preference are saved with the city. The overlay is a display option. Physical device performance is unverified.
+- Use Tools to block a straight road, undo the last closure, reopen all streets or clear a selected group. Occupied lanes are protected.
+- Enable Road traffic for vehicle density and blocked streets. People, vehicles and evacuation routes recalculate around closures.
+- Drag Bomb to aim and release to detonate. Touch with a second finger to cancel. Drag Erase to sweep along a path.
+- Choose 1, 5, 10, 12, 25 or 50 units per brush. Roadblocks persist in saves.
