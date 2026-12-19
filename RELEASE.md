@@ -1,16 +1,13 @@
-# Zombie City Sandbox 3.0
+# Zombie City Sandbox 3.1 — Outbreak response
 
-Android 7+ · ARM64 and x86-64 · Build 3015
+Install over the official 3.0 release on ARM64 or x86-64 Android 7+. The app can load 3.0 cities. Beta builds use a different signing key. Uninstalling a beta deletes its local saves.
 
-**Upgrading from the 3.0 beta requires uninstalling it first. This deletes its local saves.** The official APK uses a new private signing key. The original 2.1 game can remain installed separately.
+Open **Response** on any map.
 
-Start with 1,500 civilians, choose Zombie, and tap a street. Try Menu → District planner for enterable buildings or browse 24 classic districts with fixed roofs.
+- Place a blue exit for 60 simulation seconds. Civilians within 36 walking tiles can head there. Up to five people per second evacuate. Players, responders and patients stay in the city.
+- Zombies within three walking tiles turn the exit red and halt boarding. Automatic dispatch can send available crews to defend it.
+- Place a purple lure for 30 seconds to draw idle zombies within 24 walking tiles. Zombies still pursue nearby people.
+- Request police and military together or switch off automatic dispatch for manual control.
+- Toggle the outbreak overlay for red shading on the city and markers on the minimap.
 
-- Three street layouts, adjustable parks, repeatable seeds and a live preview
-- Police and military dispatch, crew deployment, return routes and replacement crews
-- Civilian shelter routes, rally orders, clinic treatment and zombie pursuit
-- Direct unit control, outbreak waves, relief squads and three save slots
-- Camera-based crowd rendering with citywide simulation for up to 25,000 people
-- Save validation before replacing the active city
-
-The release workflow checks Android 15 x86-64 launch and simulation. Physical phone performance and thermals remain unverified.
+The evacuation count, timers and dispatch preference are saved with the city. The overlay is a display option. Physical device performance is unverified.
