@@ -4,12 +4,19 @@ apk=$1
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 image="system-images;android-35;google_apis;x86_64"
 sdkmanager --install "emulator" "$image" >/dev/null
-echo no | avdmanager create avd -f -n citytest -k "$image" -d pixel_5
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+avd="$ANDROID_AVD_HOME/citytest.avd"
+avdmanager create avd -f -n citytest -k "$image" -p "$avd" -d pixel_5 <<<no
+test -s "$avd/config.ini"
+printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd" > "$ANDROID_AVD_HOME/citytest.ini"
+emulator -list-avds | grep -Fx citytest
 sudo chmod 666 /dev/kvm
 adb start-server
-emulator @citytest -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+emulator @citytest -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -memory 3072 -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
-trap 'tail -20 "$RUNNER_TEMP/emulator.log"; adb emu kill || true' EXIT
+trap 'tail -50 "$RUNNER_TEMP/emulator.log"; adb emu kill || true' EXIT
 for i in {1..90}; do
  kill -0 "$pid"
  if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi

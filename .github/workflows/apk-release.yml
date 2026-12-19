@@ -2,14 +2,14 @@ name: Publish Zombie City Sandbox Android release
 on:
   push:
     branches: [zcs-android-releases]
-    paths: ['ZombieCity-*.apk']
+    paths: ['ZombieCity-*.apk', 'smoke.sh']
 permissions:
   contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Android 15 launch and simulation check
         timeout-minutes: 12
         run: |
