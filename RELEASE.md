@@ -1,10 +1,9 @@
-Zombie City Sandbox 3.0 Beta 12 · ARM64 Android 7+
+Zombie City Sandbox 3.0 Beta 13 · ARM64 Android 7+
 
-Choose Menu → Generate new district, then Events → Find clinic. The red cross is the intake point.
+- Browse 24 playable districts, including 12 new sections based on the original presets. Classic buildings retain fixed roofs.
+- Open Menu → District planner to preview a seed, three street layouts and three park settings. Compact grids keep streets connected throughout. Long blocks include pedestrian plazas.
+- On generated maps, fleeing civilians can seek nearby indoor shelter. Direct threats take priority.
+- Open Events → Rally and tap open ground. Nearby civilians follow walking routes toward a green flag for 30 simulated seconds. Rally points can be overrun. End rally cancels the order.
+- Saving retains the layout, rally position and remaining time. Beta 13 starts fresh slots and leaves earlier files on the device.
 
-- Civilians bitten within 12 walkable tiles have six seconds to get treatment. Orange marks patients.
-- The clinic treats one person per second. Survivors get five seconds of protection. If the deadline expires, the patient turns.
-- Events shows how many are seeking care, were treated or turned. Saving preserves the queue and timer.
-- Classic maps, distant bites and bites on armed units keep immediate infection.
-
-Fresh save slots for Beta 12. Earlier files remain on the device. The APK uses the same development key. Physical device testing is pending.
+Development-signed APK. Physical device testing is pending.
