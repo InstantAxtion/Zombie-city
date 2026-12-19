@@ -1,8 +1,10 @@
-Zombie City Sandbox 3.0 Beta 11 · ARM64 Android 7+
+Zombie City Sandbox 3.0 Beta 12 · ARM64 Android 7+
 
-- The simulation skips nearby target searches in areas without infected.
-- Only people near the visible area are submitted to the renderer. Offscreen activity continues.
-- Population counts track the entire city, including while panning and zooming.
-- Includes Beta 8 districts, Beta 9 pursuit and escape changes, and Beta 10 emergency staging.
+Choose Menu → Generate new district, then Events → Find clinic. The red cross is the intake point.
 
-Open Menu → Generate new district for the new interiors and depots. The original 12 map sections retain fixed rooftops. Development-signed APK. Physical Android testing is pending.
+- Civilians bitten within 12 walkable tiles have six seconds to get treatment. Orange marks patients.
+- The clinic treats one person per second. Survivors get five seconds of protection. If the deadline expires, the patient turns.
+- Events shows how many are seeking care, were treated or turned. Saving preserves the queue and timer.
+- Classic maps, distant bites and bites on armed units keep immediate infection.
+
+Fresh save slots for Beta 12. Earlier files remain on the device. The APK uses the same development key. Physical device testing is pending.
