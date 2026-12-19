@@ -1,5 +1,7 @@
-Zombie City Sandbox 3.0 Beta 9 · ARM64 Android 7+
+Zombie City Sandbox 3.0 Beta 10 · ARM64 Android 7+
 
-Civilians check diagonal and side exits when fleeing into walls. Zombies search the last known target tile for up to two seconds after losing their target. Search state is saved. This update starts fresh save slots. Older files remain on the device.
+Generated districts now start two police vehicles near the station and one military truck near a marked depot. Empty emergency vehicles return for a replacement crew and wait five seconds before leaving.
 
-Development-signed APK. Physical Android testing is pending.
+A witness near a cluster of 12 or more infected can trigger a joint police and military response if both are available. The clinic is a layout only.
+
+Development-signed APK. Physical device testing is pending.
