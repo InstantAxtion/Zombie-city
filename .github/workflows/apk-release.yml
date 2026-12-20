@@ -40,4 +40,11 @@ jobs:
             grep -F "package: name='com.instantaxtion.zombiesandbox.mobile'" package.txt
             grep -F "versionName='$version'" package.txt
           fi
+          if gh release view "zcs-v$version" >/dev/null 2>&1; then
+            # A screenshot retry must never replace published builds.
+            gh release download "zcs-v$version" --pattern "$apk" --dir "$RUNNER_TEMP"
+            cmp "$apk" "$RUNNER_TEMP/$apk"
+            gh release upload "zcs-v$version" menu.png --clobber
+            exit 0
+          fi
           gh release create "zcs-v$version" "$apk" "ZombieCitySandbox-$version-source.zip" SHA256SUMS.txt menu.png --latest "${flags[@]}" --target "$GITHUB_SHA" --title "Zombie City Sandbox $version" --notes-file RELEASE.md

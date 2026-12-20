@@ -36,6 +36,8 @@ done
 grep -E 'ZCS live|Zombie City:|FATAL EXCEPTION|AndroidRuntime' "$RUNNER_TEMP/city.log" | tail -40 || true
 grep 'ZCS live main menu ready' "$RUNNER_TEMP/city.log"
 adb shell pidof "$app"
+# Wait for Android to present the first frames after app startup.
+sleep 10
 adb exec-out screencap -p > menu.png
 adb shell input keyevent KEYCODE_HOME
 sleep 2
