@@ -1,12 +1,15 @@
-# Zombie City Sandbox 3.12 — Damage and recovery
+# Zombie City Sandbox 2.2 · Android
 
-Install over 3.11 on Android 7 or later, ARM64 or x86-64.
+This release continues the original Java game from 2.1. It opens on the live main menu. All 12 city presets, the full simulation, interiors, sandbox tools and touch controls come from that game.
 
-- Bombs knock down nearby buildings. Rubble opens new paths, and the affected clinic, shelter and civilian routes are recalculated. Recovery starts once the outbreak is clear. Occupied ruins wait until the site is empty before rebuilding.
-- Zombies batter closed doors. Brutes break through in one hit and can stop moving traffic.
-- Outbreaks leave wear and growth on the map. Clear these marks with Erase or let the city recover. Erase now also clears supply crates and closes shelters when you sweep over their centers.
-- Door damage, collapsed buildings and the recovery timer persist in saves.
+Install **ZombieCity-2.2.apk** on Android 5 or newer. This privately signed app installs alongside the old debug-signed 2.1 game. It starts with fresh local data. Keep your previous install to retain its saves.
 
-## Migration status
+- District generation filters distant centres in groups of 32 tiles.
+- Drivers read the four available road directions together and skip hazard checks on routes already ruled out. Kerb searches allocate fewer temporary arrays.
+- Infection heat, civilian risk and emergency coverage use occupied grid cells. The danger layer resets on changing cities.
+- Settings → Show FPS now separates time spent simulating from time spent preparing each frame. Drawing time excludes GPU completion.
+- Open the update log on the main menu for the changes.
 
-This Android build still uses smaller districts than the original 2.1 game. For example, the Metropolis preset is a 128 × 128 section of the original 664 × 664 medium map. Vehicle, character and crowd behavior still differ. This release addresses building damage and recovery. It does not establish gameplay or performance parity with 2.1.
+Across 12 fixed map seeds, roads, terrain, district boundaries, label positions and sampled building data matched 2.1. Two scripted outbreaks matched all 50 recorded behavior measures. Average simulation step times improved by about 1.5% in this small JVM sample, within run-to-run variation. Phone FPS and battery life remain unmeasured.
+
+Use the attached ZombieCitySandbox-2.2-source.zip for the Android project.

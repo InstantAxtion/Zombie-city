@@ -37,7 +37,7 @@ jobs:
             fi
             "$sdk/zipalign" -c -P 16 4 "$apk"
             "$sdk/aapt" dump badging "$apk" > package.txt
-            grep -F "package: name='com.instantaxtion.zombiecity3'" package.txt
+            grep -F "package: name='com.instantaxtion.zombiesandbox.mobile'" package.txt
             grep -F "versionName='$version'" package.txt
           fi
-          gh release create "zcs-v$version" "$apk" SHA256SUMS.txt "${flags[@]}" --target "$GITHUB_SHA" --title "Zombie City Sandbox $version" --notes-file RELEASE.md
+          gh release create "zcs-v$version" "$apk" "ZombieCitySandbox-$version-source.zip" SHA256SUMS.txt menu.png --latest "${flags[@]}" --target "$GITHUB_SHA" --title "Zombie City Sandbox $version" --notes-file RELEASE.md
