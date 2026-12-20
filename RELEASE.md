@@ -1,10 +1,10 @@
-## Android 2.8 · Metro Districts
+## Android 2.9 · Chain Reactions
 
-- Regional names distinguish island towns and desert cities. Towns take priority on the tactical map. Look for the service icon key below the pins.
-- Choose Metro under Map size on seven presets. Try Bridge City to explore a 1,512 × 1,512 city. Fixed layouts retain their original dimensions.
-- Jump to Market, Offices or Homes on the tactical map. Check nearby civilians and zombies before heading there. Tap Pin A or Pin B to remember a view, tap again to return, or hold to replace it.
-- With city life enabled, Metro shuttles take existing residents on errands between districts. They can divert from unsafe stops. Passengers and buses persist across saves.
-- Police and military prioritize exposed groups and can send vehicles farther across town. Classic remains the default. Battle places the opposing forces once, with no scheduled waves.
-- Route planning uses less memory. Auto now sizes the population budget for the Java heap. Settings → Device → Population limit also offers 24,000 and 40,000. Show FPS adds heap usage and simulation timing.
+- **Battle now opens on multiple streets.** Up to 240 zombies split between the main street, a flank and a second outbreak site where the road network allows it. They all start together. Classic remains the default.
+- **Hold the tactical map for help.** Hold for just over half a second near zombies or injured people to notify police or queue an ambulance. Tap to move the camera. This reports existing emergencies and does not create extra enemies.
+- **Inspect hospitals to see capacity.** ERs have 3–10 beds. The most serious injuries get treatment first. People seeking care favor nearby hospitals with room. A cleared hospital reopens faster if armed responders are nearby. Queued medical calls and lockdowns survive saving.
+- **Emergency vehicles coordinate approaches.** Police and military units favor different streets at major incidents and leave room for ambulances. Crews treat up to three patients per pass using a local search. A timeout far from the scene sends the vehicle back.
+- **Follow the spread.** Distant zombies can split between equally short paths to survivors. The timeline reports shuttles that unload passengers whose infection timers expired en route.
+- **Test result.** In ten 30-second simulations of the same Metropolis layout, seven new openings still had active zombies at the end. All ten single-line openings were contained. See Battle-audit.csv in the source archive for the matched runs.
 
-Download **ZombieCity-2.8.apk** for Android. Start with Auto. We recommend at least a 512 MiB Java heap for Metro. Manual population limits are ceilings. High settings can cause slowdowns or run out of memory. The source archive includes the test report and map measurements.
+Download **ZombieCity-2.9.apk** for Android. Leave Population limit on Auto for the first run. Metro is intended for devices with a large Java heap. The in-game update log is included.

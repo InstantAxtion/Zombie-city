@@ -25,7 +25,7 @@ done
 adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.mobile
-adb install ZombieCity-2.7.1.apk
+adb install ZombieCity-2.8.apk
 adb install -r "$apk"
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
