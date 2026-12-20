@@ -1,11 +1,12 @@
-## Street View
+## Android 3.5.0 · Living Streets
 
-Install **ZombieCity-3.4.0.apk** over 3.3.2, then choose **New Game**. Older saves cannot load because they may have people and routes inside buildings.
+Install **ZombieCity-3.5.0.apk** over 3.4.0 and choose **New Game**. This version requires a fresh city. Older saves are incompatible.
 
-- Buildings stay solid and opaque all the way in. Roof colors distinguish homes, shops, services and industry. Signs identify key buildings. The old 3D switch is gone.
-- Parked and moving cars share a simple shape with a pale band at the front. Police use blue and military units use sand. Ambulances carry a cross. Trucks, motorcycles, tanks, trains, boats, helicopters, jets and drones have distinct silhouettes or markings.
-- Everyone stays outdoors or aboard a vehicle. Street patrols and armed residents use exterior posts. Safe zones, roof lookouts, rescues, resupply and building damage remain.
-- Residential capacity still determines the starting population. Tap a home to see its capacity or use the housing density overlay. Larger households start more spread out across nearby streets.
-- The sandbox still starts without zombies. Start an outbreak with the brush and let bites spread it.
+- Metro-sized Metropolis now spans 1,600 × 1,600 tiles, about 12% more land area on the map. Look for outlying commercial centres, industrial districts, narrower local streets and more connections between neighbourhoods. Bridge City has more crossing options.
+- Zombies follow concentrations of survivors and favour less crowded approaches. Civilians can avoid recently dangerous corners.
+- Nearby police can back up outnumbered officers. Soldiers can guard a tank's flanks, and squads spread out when regrouping.
+- Responders account for traffic and wrecks when routing. Crews look for safer places to get out and drivers can reverse out of blocked approaches.
+- Updated street colours, trees, wreck markers and combat effects keep the action readable with the dot characters and solid buildings.
+- Smaller character and search buffers leave more room for crowds. Initial population follows housing and available memory. Large cities reserve space for responders and brush placements. Very large outbreaks can slow down, and placement can pause under memory pressure.
 
-Keeping more people on the street can make busy areas crowded. The game still simulates individual people and vehicles.
+Only you start outbreaks. Place zombies with the brush and let bites spread the infection. No waves, automatic outbreaks or building interiors.
