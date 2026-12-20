@@ -24,12 +24,12 @@ for i in {1..90}; do
 done
 adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
-if [[ "$apk" == ZombieCity-3.5.apk ]]; then
-  echo "d63769a4edba37150ef5b2a15944abb4a2a4bc778e61f18b479e89284c8d2da7  ZombieCity-3.4.apk" | sha256sum -c -
-  adb install ZombieCity-3.4.apk
+if [[ "$apk" == ZombieCity-3.6.apk ]]; then
+  echo "64c1a6f813652eabb4f27d63d1aa95c397e58657f7a1a1ccc22e1ef1ee7582e7  ZombieCity-3.5.apk" | sha256sum -c -
+  adb install ZombieCity-3.5.apk
   adb install -r "$apk"
   adb shell dumpsys package com.instantaxtion.zombiecity3 > "$RUNNER_TEMP/installed.txt"
-  grep -F "versionName=3.5" "$RUNNER_TEMP/installed.txt"
+  grep -F "versionName=3.6" "$RUNNER_TEMP/installed.txt"
 else
   adb install "$apk"
 fi

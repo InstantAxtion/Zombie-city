@@ -1,9 +1,9 @@
-# Zombie City Sandbox 3.5 — Outbreak replay and mobile settings
+# Zombie City Sandbox 3.6 — Shelter network
 
-Install over 3.4 on Android 7 or later, ARM64 or x86-64.
+Install over 3.5 on Android 7 or later, ARM64 or x86-64.
 
-- Open Menu → Stats and outbreak replay. Play or scrub the map to see people, zombies and new infections. Stats include treatments, evacuations, shots, deployed crew and sampled peak zombies.
-- Replay begins with three-second samples. The timeline combines samples in longer sessions to limit memory use. Each grid cell represents an area, with exact citywide counts at each sample. Old saves start a timeline when loaded.
-- Tap a news card to jump to an outbreak, deployment, treatment or evacuation. Disable cards under Mobile settings.
-- Autosave uses a separate file every 60 seconds of active play and on Android app pause after interaction. Restore it under Mobile settings. The three manual slots remain separate.
-- Optional 30 FPS cap, crisp pixel graphics and an FPS meter with average native update time per step, including frame data transfer. A frame cap does not change simulation speed settings.
+- Open Tools → Shelters and checkpoints. Open public shelters, place a four-guard safe zone on open ground or staff a road checkpoint with three police or soldiers.
+- Up to 12 sites can operate. Public shelters have 48 places, zones have 32 and checkpoints have 12. Occupancy, stock, defenses and guards persist across saves.
+- During an outbreak, residents seek space at reachable sites. The first two arrivals can arm themselves from stock. Civilians can also scavenge ammunition crates and weapons dropped by infected defenders.
+- Brutes hit barricades eight times as hard as ordinary zombies. A breach releases the occupants. Repair and restock from Tools.
+- The shelter layer shows threats and capacity. Select a site to check occupancy and supplies or jump to it. Rally and evacuation orders release shelter occupants.
