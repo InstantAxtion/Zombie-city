@@ -1,13 +1,10 @@
-## Android 2.4 · On the Move
+## Android 2.4.1 · Safer Spawning
 
-In Pan mode, double-tap and hold the second tap, then slide up to zoom in or down to zoom out. Pinch to zoom with any placement tool. Lift one finger and continue panning without placing anything. Hold still before lifting to stop the glide.
+This maintenance patch addresses a crash when dragging a unit brush close to Android’s heap limit. It includes the 2.4 camera and driving changes.
 
-Drivers check for pedestrians alongside them and look farther down the route for closures at speed. Police weigh direction, traffic and island crossings when assigning calls. The game remains a native Android sandbox. See Audit.md for measured limits.
+- When memory is low, the brush stops and displays a warning. A refused unit stroke preserves the previous Undo.
+- Lift your finger, undo or clear units, then start another stroke once memory has recovered.
+- Shrinking crowds release old unit references from the spatial index. Population limits stop a stroke without retrying every placement.
 
-### Install
+Download **ZombieCity-2.4.1.apk** below. The source ZIP includes the test report. The pressure test passed on a host JVM with about 2 MiB remaining on a 512 MiB heap. The Android release check upgrades from 2.4 on Android 15. The original Samsung Android 17 device has not been tested.
 
-Download **ZombieCity-2.4.apk**. The release workflow installs 2.3 first and updates it in place on Android 15. Tap the update log in the main menu for the new controls. The attached **ZombieCitySandbox-2.4-source.zip** contains the full Android project and test report.
-
-### What the simulations showed
-
-Across Metropolis and Archipelago with two fixed seeds, tight turns counted as spins fell from 41 to 28. The vehicle shove counter fell from 372 to zero. Response trips completed fell from 36 to 34. Metropolis mean arrival times increased on both seeds, and three foot units stalled in one Archipelago run. These are two-minute host simulations. Phone FPS and touchscreen feel still need real-device testing.
