@@ -1,12 +1,10 @@
-## Smooth Zoom
+## Households and Dots
 
-Install **ZombieCity-3.3.1.apk** over Android 3.3.0. This update addresses map texture seams during zoom and simulation delays in very large cities.
+Install **ZombieCity-3.3.2.apk** over 3.3.1. Start a new city to use the new household distribution. Existing saves keep their residents.
 
-- Map previews keep a consistent scale at fractional camera positions. While pinching, the game waits for a complete visible layer before changing detail. A temporarily softer view is expected while new tiles load.
-- Close-ups include neighbouring pixels around each edge. Raised roofs use the same alignment as the ground. Small changes in pinch distance near a threshold no longer repeatedly flip between resolutions.
-- Patrol officers use the responder list when looking for partners. Civilians rank possible defenders before checking lines of sight. Off-screen civilians can briefly keep a clear escape route, and movement updates account for elapsed simulation time.
-- The game can use up to 80 ms of elapsed time on slow frames in cities with at least 50,000 active units. The camera retains its own smoothing.
-
-**New Game → 105K** remains experimental. Outbreaks with thousands of zombies can still run slowly. All new cities start without zombies. The manual brush and bites remain the only sources of infection.
-
-The source archive includes camera tests and the APK comparison driver. The automated zoom check samples the map on a software Canvas. Hardware-specific display artifacts still need physical-device testing.
+- AI characters appear as colored dots at every zoom level. Look for orange civilians, blue police, sand-colored soldiers and green zombies. Runners have a brighter shade and larger infected have larger dots.
+- The character you control keeps a detailed close-up. Movement, combat, bites and indoor activity still run for individual agents. Outdoor crowds now draw in batches grouped by color and size.
+- Populated starts use the housing generated for that map. Houses have one to six places and apartment capacity depends on building size. County Roads no longer forces a target population. You can still choose Empty.
+- Removed the Auto and fixed population settings and the 105K preset. Old 105K city codes use the new household calculation. Manual placement can go beyond housing capacity.
+- The game pauses placement when Android heap space runs low and retries when memory is available. Very large crowds still cost memory and simulation time.
+- Cities start without zombies. Use the brush to start an outbreak. Bites can spread it.

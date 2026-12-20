@@ -1,2 +1,2 @@
-e146e4ffb8aea4fa719af3acff611927487284ccac5683231747aac64a41d683  ZombieCity-3.3.1.apk
-f85750b978ede6b7da6efd6a9eddb0799b5eedfa30d71443dcef2f72df6cf39e  ZombieCitySandbox-3.3.1-source.zip
+562046a9f88ef508dd1e19ee9f812c2ac6f23842f1401dc076340fb2cdab32c9  ZombieCity-3.3.2.apk
+9576b00a50015ae33d40b4d64873be4989e3f7edb449e474cf98b9cfe23fa8e1  ZombieCitySandbox-3.3.2-source.zip
