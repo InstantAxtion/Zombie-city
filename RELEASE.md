@@ -1,15 +1,12 @@
-## Living Cities
+## Smooth Zoom
 
-Open **New Game → Sandbox → 105K** or choose **105K** in Remix. On a supported phone, the new start aims for 105,000 civilians, 2,100 police and 2,100 soldiers. Extra officers arrive in pairs and military squads include a gunner and a corpsman. Each person is simulated individually.
+Install **ZombieCity-3.3.1.apk** over Android 3.3.0. This update addresses map texture seams during zoom and simulation delays in very large cities.
 
-- Civilians check escape direction, visibility, ammunition and nearby zombies before following defenders.
-- Zombies can notice a survivor ahead even when someone closer is behind them or obscured by smoke.
-- Dispatch protects fresh reports and reuses a responder list. In traffic deadlocks, vehicles on active calls get priority when another vehicle can safely reverse.
-- Large cities reduce repeated crowd warnings, distant movement decisions and work during camera pans. Zoomed-out crowds use fewer overlapping dots.
-- Populated and Empty remain available. Use **Settings → Device → Population limit → 130K** for manual placement in other cities.
+- Map previews keep a consistent scale at fractional camera positions. While pinching, the game waits for a complete visible layer before changing detail. A temporarily softer view is expected while new tiles load.
+- Close-ups include neighbouring pixels around each edge. Raised roofs use the same alignment as the ground. Small changes in pinch distance near a threshold no longer repeatedly flip between resolutions.
+- Patrol officers use the responder list when looking for partners. Civilians rank possible defenders before checking lines of sight. Off-screen civilians can briefly keep a clear escape route, and movement updates account for elapsed simulation time.
+- The game can use up to 80 ms of elapsed time on slow frames in cities with at least 50,000 active units. The camera retains its own smoothing.
 
-**Sandbox only.** No waves or automatic zombies. Place the first zombies with the brush, including Mixed, and bites can spread the infection.
+**New Game → 105K** remains experimental. Outbreaks with thousands of zombies can still run slowly. All new cities start without zombies. The manual brush and bites remain the only sources of infection.
 
-**Experimental capacity.** 105K is intended for phones with a 512 MiB or larger app heap. The game checks memory as it fills the city and may stop early. Smaller heaps start with a standard population. The 130K limit includes all active units and does not guarantee a frame rate. Start with Gigantic. Extremely large outbreaks can still slow play considerably.
-
-Install ZombieCity-3.3.0.apk over Android 3.2.1. Choose a new city to use the new start.
+The source archive includes camera tests and the APK comparison driver. The automated zoom check samples the map on a software Canvas. Hardware-specific display artifacts still need physical-device testing.
