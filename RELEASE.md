@@ -1,8 +1,12 @@
-# Zombie City Sandbox 3.11 — Inside the city
+# Zombie City Sandbox 3.12 — Damage and recovery
 
-Install over 3.10 on Android 7 or later, ARM64 or x86-64.
+Install over 3.11 on Android 7 or later, ARM64 or x86-64.
 
-- 1,874 buildings in the 24 classic districts now have connected floor plans and entrances. Their footprints match the original Java game. The rooms are new.
-- Mobile settings → 3D buildings raises walls and roofs using the original game's perspective style. Center a building and zoom in to reveal the interior. Turn it off for overhead play.
-- Zombies remember indoor targets for up to eight simulation seconds.
-- Independent music and effects volume controls, an original looping soundtrack and cues for blasts, gunfire and radio news.
+- Bombs knock down nearby buildings. Rubble opens new paths, and the affected clinic, shelter and civilian routes are recalculated. Recovery starts once the outbreak is clear. Occupied ruins wait until the site is empty before rebuilding.
+- Zombies batter closed doors. Brutes break through in one hit and can stop moving traffic.
+- Outbreaks leave wear and growth on the map. Clear these marks with Erase or let the city recover. Erase now also clears supply crates and closes shelters when you sweep over their centers.
+- Door damage, collapsed buildings and the recovery timer persist in saves.
+
+## Migration status
+
+This Android build still uses smaller districts than the original 2.1 game. For example, the Metropolis preset is a 128 × 128 section of the original 664 × 664 medium map. Vehicle, character and crowd behavior still differ. This release addresses building damage and recovery. It does not establish gameplay or performance parity with 2.1.
