@@ -51,7 +51,7 @@ if grep -F "$app" "$RUNNER_TEMP/crashes"; then exit 1; fi
 adb logcat -d > "$RUNNER_TEMP/city.log"
 if grep -E 'Zombie City: .*failed:' "$RUNNER_TEMP/city.log"; then exit 1; fi
 
-# Measure the same Battle seed through ART, in a fresh process per build.
+# Run the same Battle seed inside an Android Activity for each build.
 if [[ "$apk" == ZombieCity-3.1.0.apk ]]; then
     adb shell am force-stop "$app"
     dir="$RUNNER_TEMP/benchmark"
