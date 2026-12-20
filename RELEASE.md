@@ -1,11 +1,15 @@
-## Android 3.2.1 · Your Sandbox
+## Living Cities
 
-**New Game → Populated or Empty → Start city.** Every new city begins with zero zombies and zero infected residents. Choose Zombies to start an outbreak yourself. Mixed zombies uses the selected brush size. Squads → Horde is still a manual placement. Bites and infected deaths can spread the outbreak.
+Open **New Game → Sandbox → 105K** or choose **105K** in Remix. On a supported phone, the new start aims for 105,000 civilians, 2,100 police and 2,100 soldiers. Extra officers arrive in pairs and military squads include a gunner and a corpsman. Each person is simulated individually.
 
-- Removed the Battle and Hot starts, Groups panel, formations, fight cameras, tactical contact labels and manual backup and ammo commands. Police and military still respond on their own.
-- Removed timed zombie waves, other outbreak triggers and starting infected groups. Prison Island, plane crashes and ordinary deaths no longer start infections. Old city codes drop retired options.
-- Clear zombies and Undo free space while paused. Already bitten people can still turn. Clear everyone for a clean slate.
-- Loading the autosave preserves its contents. Save descriptions are optional if the city file was written successfully.
-- Recon Humvees retry blocked routes. Two guards can repair a quiet breach from up to four tiles inside the perimeter.
+- Civilians check escape direction, visibility, ammunition and nearby zombies before following defenders.
+- Zombies can notice a survivor ahead even when someone closer is behind them or obscured by smoke.
+- Dispatch protects fresh reports and reuses a responder list. In traffic deadlocks, vehicles on active calls get priority when another vehicle can safely reverse.
+- Large cities reduce repeated crowd warnings, distant movement decisions and work during camera pans. Zoomed-out crowds use fewer overlapping dots.
+- Populated and Empty remain available. Use **Settings → Device → Population limit → 130K** for manual placement in other cities.
 
-Install ZombieCity-3.2.1.apk over 3.2.0. Existing saves keep their people, zombies and infections. Use New Game for a fresh sandbox.
+**Sandbox only.** No waves or automatic zombies. Place the first zombies with the brush, including Mixed, and bites can spread the infection.
+
+**Experimental capacity.** 105K is intended for phones with a 512 MiB or larger app heap. The game checks memory as it fills the city and may stop early. Smaller heaps start with a standard population. The 130K limit includes all active units and does not guarantee a frame rate. Start with Gigantic. Extremely large outbreaks can still slow play considerably.
+
+Install ZombieCity-3.3.0.apk over Android 3.2.1. Choose a new city to use the new start.
