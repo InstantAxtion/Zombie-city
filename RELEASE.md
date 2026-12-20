@@ -1,15 +1,13 @@
-# Zombie City Sandbox 2.2 · Android
+## Android 2.3 · Streets and Stations
 
-This release continues the original Java game from 2.1. It opens on the live main menu. All 12 city presets, the full simulation, interiors, sandbox tools and touch controls come from that game.
+Start a fresh city with code `96-1008U` for Metropolis or `O7-1023U` for Archipelago. The new generator aligns connecting roads and puts shops on wider streets. Explore the wards and police stations, then start an outbreak to see crews approach from separate stopping places. The tactical map marks the hospital.
 
-Install **ZombieCity-2.2.apk** on Android 5 or newer. This privately signed app installs alongside the old debug-signed 2.1 game. It starts with fresh local data. Keep your previous install to retain its saves.
+Settings saves each choice automatically. Display controls the interface and camera, City controls simulation details, Audio separates dispatch voices from ambient and menu sounds, and Device contains population, graphics, frame rate and touch preferences. Reset affects only the open tab and requires confirmation.
 
-- District generation filters distant centres in groups of 32 tiles.
-- Drivers read the four available road directions together and skip hazard checks on routes already ruled out. Kerb searches allocate fewer temporary arrays.
-- Infection heat, civilian risk and emergency coverage use occupied grid cells. The danger layer resets on changing cities.
-- Settings → Show FPS now separates time spent simulating from time spent preparing each frame. Drawing time excludes GPU completion.
-- Open the update log on the main menu for the changes.
+### Installing
 
-Across 12 fixed map seeds, roads, terrain, district boundaries, label positions and sampled building data matched 2.1. Two scripted outbreaks matched all 50 recorded behavior measures. Average simulation step times improved by about 1.5% in this small JVM sample, within run-to-run variation. Phone FPS and battery life remain unmeasured.
+Download **ZombieCity-2.3.apk** below. This uses the Android 2.2 package and signing identity. Start a new city to get the updated layouts. Use the attached **ZombieCitySandbox-2.3-source.zip** for the Android project and test report.
 
-Use the attached ZombieCitySandbox-2.2-source.zip for the Android project.
+### Known limits
+
+Police cars and troop transports check junction exits, kerb clearance and nearby crowds. Vehicles can still circle. Archipelago trips took longer in the paired simulation, although more trips finished.
