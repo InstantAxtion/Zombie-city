@@ -1,9 +1,10 @@
-# Zombie City Sandbox 3.6 — Shelter network
+# Zombie City Sandbox 3.7 — City services
 
-Install over 3.5 on Android 7 or later, ARM64 or x86-64.
+Install over 3.6 on Android 7 or later, ARM64 or x86-64.
 
-- Open Tools → Shelters and checkpoints. Open public shelters, place a four-guard safe zone on open ground or staff a road checkpoint with three police or soldiers.
-- Up to 12 sites can operate. Public shelters have 48 places, zones have 32 and checkpoints have 12. Occupancy, stock, defenses and guards persist across saves.
-- During an outbreak, residents seek space at reachable sites. The first two arrivals can arm themselves from stock. Civilians can also scavenge ammunition crates and weapons dropped by infected defenders.
-- Brutes hit barricades eight times as hard as ordinary zombies. A breach releases the occupants. Repair and restock from Tools.
-- The shelter layer shows threats and capacity. Select a site to check occupancy and supplies or jump to it. Rally and evacuation orders release shelter occupants.
+- Start a fire or cut neighborhood utilities in Events. A neighborhood with at least 80 zombies can also lose service. Fire and repair trucks use the same streets, signals, roadblocks and congestion rules as other responders.
+- A power outage shuts off traffic signals, phone loss stops witness calls, and water loss triples firefighting time. Manual police and army dispatch still work.
+- Uncontained fires leave debris that slows movement. Repair trucks restore utilities and clean up after the local zombie count drops below 80. Blocked streets and isolated areas can delay or prevent service.
+- The minimap marks fires. Event cards and the Events panel report incidents and completed work. Save slots retain outages, fires and crew assignments.
+
+Generated cities use interior fire locations. Classic districts use nearby walkable ground because their original building types are unavailable.
