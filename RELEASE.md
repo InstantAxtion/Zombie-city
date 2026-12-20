@@ -1,9 +1,12 @@
-## Android 3.1.0 · Street Battles
+## Android 3.2.0 · City Under Siege
 
-- **New Game → Battle** can start three simultaneous street fights. Two extra streets add up to 288 zombies, 48 police and 48 soldiers. Classic, Hot and Empty retain their existing setups.
-- **Move → Groups** lets you aim with the crosshair. Tap Size to choose 192, 384 or 576 participants. Head-on puts a horde down the road. Pincer puts police and soldiers between two groups of infected. Each group includes six infected per officer and soldier pair. Placement runs once and can be cancelled. Space, population and memory limits apply.
-- **Next fight** cycles through the last three locations, which are saved with the city. The counts show zombies, police, army and civilians nearby. Go to pin returns to the bus stops.
-- **Navigation** now shares street sections between routes and uses fixed local search storage. Helicopters keep their crews and home pads through saves.
-- **New skyline skull** on the Android launcher and main menu. The in-game update log includes the new controls.
+**Try New Game → Battle.** Up to 24 packs of 24 infected start on streets around the main fights. All are present when play begins. They can encounter civilians, follow noise or approach a line from the sides. No timed waves.
 
-Download ZombieCity-3.1.0.apk. For huge cities start with Auto population. Larger battles can increase frame time. The source ZIP includes test drivers and Audit.md with the comparison against Android 3.0.0.
+- **Zombies → Mixed zombies.** Brush 1 picks a single zombie. Each full ten includes five shamblers, two runners, a bruiser, a brute and an armoured zombie. Brush 25 includes two full sets and five more. Tap or drag. Giants remain a separate choice.
+- **Move → Groups.** Tap Size to cycle from 192 through 1,152 in steps of 192. Tap the ratio for 3, 5 or 11 zombies per defender. Size counts both sides. Police and soldiers split the defending force. Choose Head-on or Pincer to deploy once. Cancel stops the remaining placements.
+- **Follow the fighting.** Live visits areas with responders targeting zombies. The tactical map labels up to four contacts. Red indicates more than three zombies per defender across that district. Next fight still visits your last three deployment locations.
+- **Support a district.** Select it with Live, then try Backup or Ammo truck. With no live selection, support goes to a priority contact. Available responders form a supporting line. Trucks use real ammunition from a secure base. Both police and military can draw supplies.
+- **Changing fronts.** Some idle zombies split around populated streets, spread their room searches and put more pressure on crowded entrances. Defenders can cover a low-ammo retreat. Response vehicles prefer safer stopping points and dismounts.
+- **Performance.** Crowded sight searches, target selection, personal space checks and blocked recon route retries have been reworked.
+
+Install ZombieCity-3.2.0.apk. Start with Auto population. Space, population and memory limits can reduce a deployment. Large fights increase simulation work. Classic, Hot and Empty starts remain available.
