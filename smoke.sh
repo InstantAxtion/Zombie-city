@@ -25,7 +25,7 @@ done
 adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.mobile
-adb install ZombieCity-2.9.apk
+adb install ZombieCity-3.0.0.apk
 adb install -r "$apk"
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
@@ -50,3 +50,13 @@ adb logcat -b crash -d > "$RUNNER_TEMP/crashes"
 if grep -F "$app" "$RUNNER_TEMP/crashes"; then exit 1; fi
 adb logcat -d > "$RUNNER_TEMP/city.log"
 if grep -E 'Zombie City: .*failed:' "$RUNNER_TEMP/city.log"; then exit 1; fi
+
+# Measure the same Battle seed through ART, in a fresh process per build.
+if [[ "$apk" == ZombieCity-3.1.0.apk ]]; then
+    adb shell am force-stop "$app"
+    dir="$RUNNER_TEMP/benchmark"
+    mkdir -p "$dir"
+    unzip -q ZombieCitySandbox-3.1.0-source.zip -d "$dir"
+    root=$PWD
+    (cd "$dir" && bash tools/benchmark-android.sh "$root/ZombieCity-3.0.0.apk" "$root/$apk")
+fi
