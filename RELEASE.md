@@ -1,10 +1,11 @@
-## Android 2.5 · City Reconstruction
+## Android 2.6 · Emergency Response
 
-- Idle zombies and horde leaders now drift toward distant survivors. A shared route map guides them around obstacles. Close chases, sounds and attacks still take priority.
-- New city codes end the seed with R. Each map has a named district. Shoreline setbacks, freight yards, wider median openings and island access checks change how streets meet buildings.
-- Shops and hospitals can have an amber rear entrance. Block the front to see people switch to the service door when the landing is clear.
-- Choose Place → Roadblock. Tap a straight road for a street connectivity preview. Tap the highlighted lanes again to close them. Undo reopens the street. A connection does not guarantee a clear drive through one-way lanes or traffic.
-- Large brushes work in batches of 16. The toolbar shows free population slots and queued units. Switching tools cancels remaining work. Undo also removes units already placed in that action.
-- Empty distant interiors release room details. Lake Country reuses shoreline data and a river index during generation.
+- The map shows lead response routes. Dispatch considers vehicle speed, staffing and delays when picking a patrol. Another patrol can cover an active call when a crew stalls for 12 seconds.
+- Responders aim for separate stopping places on their approach side. Police at safe zones leave an approach open toward the hospital. Ordered squads can take separate reachable doors.
+- Convoys can regroup beyond a junction, choose another leader or try a detour. Reversing vehicles check rear corners and nearby pedestrians.
+- Up to two municipal recovery trucks can collect abandoned wrecks. Bridges and junctions take priority. Riders can transfer to a nearby slow car or evacuation bus with room. Family boarding respects the last available seat.
+- Crews can refuel and resupply during depot repairs. The in-game update log lists the changes.
 
-Download **ZombieCity-2.5.apk**. The source archive includes a test report and seed results. The 512 MiB stress test ran on a host JVM. The install check upgrades from 2.4.1 on an Android 15 emulator. The original Android 17 Samsung phone has not been tested.
+Download **ZombieCity-2.6.apk** for Android. Install over 2.5. The source ZIP includes the audit and proposed 2.7–3.0 roadmap.
+
+On 32 scripted empty-road approaches, 32 reached the arrival threshold in 2.6 versus 16 in 2.5. Dense traffic and simultaneous incidents can still cause delays. The memory test used a 512 MiB host JVM. The upgrade check uses an Android 15 emulator. Results on the Android 17 Samsung phone are unverified.
