@@ -1,11 +1,12 @@
-## Android 2.6 · Emergency Response
+## Android 2.7 · Street Battles
 
-- The map shows lead response routes. Dispatch considers vehicle speed, staffing and delays when picking a patrol. Another patrol can cover an active call when a crew stalls for 12 seconds.
-- Responders aim for separate stopping places on their approach side. Police at safe zones leave an approach open toward the hospital. Ordered squads can take separate reachable doors.
-- Convoys can regroup beyond a junction, choose another leader or try a detour. Reversing vehicles check rear corners and nearby pedestrians.
-- Up to two municipal recovery trucks can collect abandoned wrecks. Bridges and junctions take priority. Riders can transfer to a nearby slow car or evacuation bus with room. Family boarding respects the last available seat.
-- Crews can refuel and resupply during depot repairs. The in-game update log lists the changes.
+- Pick Battle in New Game for a six-wave street fight. Police, riot officers, SWAT, soldiers and machine gunners face a horde. If defenders clear the street quickly, the next attack moves up. Later waves can attack both sides.
+- The full sequence requests up to 1,216 zombies across all six waves, including runners. Reinforcements enter in batches of up to eight per simulation step. Space, population and heap limits apply. Existing city units can also join.
+- Choose Hot for a smaller outbreak, Classic for the original setup, or Empty to place everyone yourself.
+- Select Move and open Battle. Pan the crosshair to a street and tap Set here to move future arrivals. Front returns to the current fight. Tap Stop to cancel pending arrivals. Tap Battle again to launch a new sequence.
+- Add 96 zombies, 24 police or 24 soldiers per tap. Queue limits are 384 zombies and 96 of each service. Hide folds the controls away while the fight continues.
+- Turn on Decoy at the crosshair to draw zombies away. Send the bus to A or B for a short boarding window. Out counts passengers who have escaped on these buses. A destroyed bus can leave passengers stranded.
+- The panel reports the local fight and achieved game speed. A blue P shows an available patrol when in view. Roadblock previews count nearby civilians. Active battles, the bus and the decoy survive saving and loading.
+- Idle zombies move faster toward distant survivors. The game stays a sandbox. No scripted victory is required.
 
-Download **ZombieCity-2.6.apk** for Android. Install over 2.5. The source ZIP includes the audit and proposed 2.7–3.0 roadmap.
-
-On 32 scripted empty-road approaches, 32 reached the arrival threshold in 2.6 versus 16 in 2.5. Dense traffic and simultaneous incidents can still cause delays. The memory test used a 512 MiB host JVM. The upgrade check uses an Android 15 emulator. Results on the Android 17 Samsung phone are unverified.
+Download **ZombieCity-2.7.apk** for Android. The source archive includes test notes. Tested with host simulations and an Android 15 emulator upgrade from 2.6. Physical phone performance can vary.
