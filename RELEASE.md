@@ -1,10 +1,11 @@
-## Households and Dots
+## Street View
 
-Install **ZombieCity-3.3.2.apk** over 3.3.1. Start a new city to use the new household distribution. Existing saves keep their residents.
+Install **ZombieCity-3.4.0.apk** over 3.3.2, then choose **New Game**. Older saves cannot load because they may have people and routes inside buildings.
 
-- AI characters appear as colored dots at every zoom level. Look for orange civilians, blue police, sand-colored soldiers and green zombies. Runners have a brighter shade and larger infected have larger dots.
-- The character you control keeps a detailed close-up. Movement, combat, bites and indoor activity still run for individual agents. Outdoor crowds now draw in batches grouped by color and size.
-- Populated starts use the housing generated for that map. Houses have one to six places and apartment capacity depends on building size. County Roads no longer forces a target population. You can still choose Empty.
-- Removed the Auto and fixed population settings and the 105K preset. Old 105K city codes use the new household calculation. Manual placement can go beyond housing capacity.
-- The game pauses placement when Android heap space runs low and retries when memory is available. Very large crowds still cost memory and simulation time.
-- Cities start without zombies. Use the brush to start an outbreak. Bites can spread it.
+- Buildings stay solid and opaque all the way in. Roof colors distinguish homes, shops, services and industry. Signs identify key buildings. The old 3D switch is gone.
+- Parked and moving cars share a simple shape with a pale band at the front. Police use blue and military units use sand. Ambulances carry a cross. Trucks, motorcycles, tanks, trains, boats, helicopters, jets and drones have distinct silhouettes or markings.
+- Everyone stays outdoors or aboard a vehicle. Street patrols and armed residents use exterior posts. Safe zones, roof lookouts, rescues, resupply and building damage remain.
+- Residential capacity still determines the starting population. Tap a home to see its capacity or use the housing density overlay. Larger households start more spread out across nearby streets.
+- The sandbox still starts without zombies. Start an outbreak with the brush and let bites spread it.
+
+Keeping more people on the street can make busy areas crowded. The game still simulates individual people and vehicles.
