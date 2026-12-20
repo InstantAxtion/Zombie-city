@@ -1,10 +1,9 @@
-# Zombie City Sandbox 3.7 — City services
+# Zombie City Sandbox 3.8 — Packs and ambushes
 
-Install over 3.6 on Android 7 or later, ARM64 or x86-64.
+Install over 3.7 on Android 7 or later, ARM64 or x86-64.
 
-- Start a fire or cut neighborhood utilities in Events. A neighborhood with at least 80 zombies can also lose service. Fire and repair trucks use the same streets, signals, roadblocks and congestion rules as other responders.
-- A power outage shuts off traffic signals, phone loss stops witness calls, and water loss triples firefighting time. Manual police and army dispatch still work.
-- Uncontained fires leave debris that slows movement. Repair trucks restore utilities and clean up after the local zombie count drops below 80. Blocked streets and isolated areas can delay or prevent service.
-- The minimap marks fires. Event cards and the Events panel report incidents and completed work. Save slots retain outages, fires and crew assignments.
-
-Generated cities use interior fire locations. Classic districts use nearby walkable ground because their original building types are unavailable.
+- Events → Hordes, ambushes and K9 places a 24-zombie horde with a six-hit leader. Idle zombies group around leaders. Fresh bites produce more runners after 90 outbreak seconds and more brutes after 180.
+- Hide a runner inside a building or a civilian car. A nearby person triggers the ambush. Clear zombies to cancel pending ambushes. Classic districts use open ground for building placements.
+- Civilian dogs follow their owners, alert them to danger and can find a new owner. Police dogs defend handlers. Police teams now include a dog. Relief sends a medic, three riflemen and supplies.
+- Crowds of fleeing people can stumble in a stampede. Check the Events panel for falls, hidden zombies and outbreak duration.
+- Companion threat scans use the infected index. Cities without rubble skip the debris movement check.
