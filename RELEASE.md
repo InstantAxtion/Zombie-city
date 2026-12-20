@@ -1,10 +1,13 @@
-## Android 2.9 · Chain Reactions
+## Android 3.0.0 · Remix the Outbreak
 
-- **Battle now opens on multiple streets.** Up to 240 zombies split between the main street, a flank and a second outbreak site where the road network allows it. They all start together. Classic remains the default.
-- **Hold the tactical map for help.** Hold for just over half a second near zombies or injured people to notify police or queue an ambulance. Tap to move the camera. This reports existing emergencies and does not create extra enemies.
-- **Inspect hospitals to see capacity.** ERs have 3–10 beds. The most serious injuries get treatment first. People seeking care favor nearby hospitals with room. A cleared hospital reopens faster if armed responders are nearby. Queued medical calls and lockdowns survive saving.
-- **Emergency vehicles coordinate approaches.** Police and military units favor different streets at major incidents and leave room for ambulances. Crews treat up to three patients per pass using a local search. A timeout far from the scene sends the vehicle back.
-- **Follow the spread.** Distant zombies can split between equally short paths to survivors. The timeline reports shuttles that unload passengers whose infection timers expired en route.
-- **Test result.** In ten 30-second simulations of the same Metropolis layout, seven new openings still had active zombies at the end. All ten single-line openings were contained. See Battle-audit.csv in the source archive for the matched runs.
+Open **Pause → Remix outbreak** to experiment with a city you are playing. This release continues the Java Android game from 2.9. The 3.0.0 tag keeps the earlier 3.0 release separate.
 
-Download **ZombieCity-2.9.apk** for Android. Leave Population limit on Auto for the first run. Metro is intended for devices with a large Java heap. The in-game update log is included.
+- **Replay a setup.** Reroll the outbreak seed while keeping the map. Standard uses the normal rules. Fast dead increases zombie movement speed by 30%. Carriers starts up to eight civilians with hidden bites.
+- **Share a plan.** Tap Copy code, then paste it under New Game → City code. The code includes the city, Build edits, starting mode, seed, fleeing behavior, outbreak rule and district plan. Device settings and population limits remain local.
+- **Build a district plan.** Pick a district, tap the group type to cycle through civilians, police, soldiers, zombies and bitten people, then choose Add to start. Deploy now adds that group directly to the current game. Use up to 12 plan entries and 576 extra units, subject to placement and device limits.
+- **Control local response.** Set a district's routine patrol assignment delay to 0, 15 or 45 seconds and starting ammo reserves to 50%, 100% or 200%. Nearby units can still defend themselves.
+- **Save two turning points.** Checkpoints A and B are on disk. Compare civilian losses, escape bus counts, zombies and first safe-zone breach. Restore either checkpoint without replacing the other. The six ordinary saves remain available.
+- **Read district history.** Tap the bars to see counts of people, responders and zombies on foot every ten seconds. Up to 24 samples persist through saves.
+- **Fixes.** Wide maps preserve Build edits beyond tile 255. Empty saves no longer acquire helicopter crews. Photo Mode was removed. Pinch zoom, pan and scrolling remain available.
+
+Download **ZombieCity-3.0.0.apk**. Start with Auto for the population limit. Codes recreate the starting setup. Use the checkpoints to revisit a live simulation. The source ZIP includes the audit and roadmap through 3.1.
