@@ -1,8 +1,8 @@
-# Zombie City Sandbox 3.2 — Streets and defenses
+# Zombie City Sandbox 3.3 — Reinforcements
 
-Install over 3.1 on Android 7 or later, ARM64 or x86-64.
+Install over 3.2 on Android 7 or later, ARM64 or x86-64.
 
-- Use Tools to block a straight road, undo the last closure, reopen all streets or clear a selected group. Occupied lanes are protected.
-- Enable Road traffic for vehicle density and blocked streets. People, vehicles and evacuation routes recalculate around closures.
-- Drag Bomb to aim and release to detonate. Touch with a second finger to cancel. Drag Erase to sweep along a path.
-- Choose 1, 5, 10, 12, 25 or 50 units per brush. Roadblocks persist in saves.
+- Open Tools → Reinforcements. Place fast runners, four-hit brutes, army marksmen or a four-officer police team with a shield and a marksman.
+- Watch ammunition in Control. Police carry 15 rounds and three magazines in reserve. Soldiers carry 30 plus three magazines. Reloads take two simulation seconds. Dry units retreat and seek visible supplies.
+- Place ammo crates, medkits or a staffed aid station. Nearby medics can treat civilians during their bite countdown. Relief teams now bring supplies.
+- Gunfire and explosions attract idle zombies within 192 world units. Inspect shots, shield blocks and treatments under Reinforcements. Saves retain supplies and equipment.
