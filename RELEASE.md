@@ -1,12 +1,9 @@
-## Android 2.7 · Street Battles
+## Android 2.7.1 · Freeform Sandbox
 
-- Pick Battle in New Game for a six-wave street fight. Police, riot officers, SWAT, soldiers and machine gunners face a horde. If defenders clear the street quickly, the next attack moves up. Later waves can attack both sides.
-- The full sequence requests up to 1,216 zombies across all six waves, including runners. Reinforcements enter in batches of up to eight per simulation step. Space, population and heap limits apply. Existing city units can also join.
-- Choose Hot for a smaller outbreak, Classic for the original setup, or Empty to place everyone yourself.
-- Select Move and open Battle. Pan the crosshair to a street and tap Set here to move future arrivals. Front returns to the current fight. Tap Stop to cancel pending arrivals. Tap Battle again to launch a new sequence.
-- Add 96 zombies, 24 police or 24 soldiers per tap. Queue limits are 384 zombies and 96 of each service. Hide folds the controls away while the fight continues.
-- Turn on Decoy at the crosshair to draw zombies away. Send the bus to A or B for a short boarding window. Out counts passengers who have escaped on these buses. A destroyed bus can leave passengers stranded.
-- The panel reports the local fight and achieved game speed. A blue P shows an available patrol when in view. Roadblock previews count nearby civilians. Active battles, the bus and the decoy survive saving and loading.
-- Idle zombies move faster toward distant survivors. The game stays a sandbox. No scripted victory is required.
+- Classic is the default. Start in an ordinary city, a small outbreak, a single large confrontation or an empty map.
+- Battle places up to 240 zombies, 32 officers, 28 soldiers and 14 civilians near a street during city creation. There are no follow-up attacks on a clock. The existing city AI handles pursuit, infection, dispatch and reinforcements.
+- Pick Move and tap Groups. Pan to place the crosshair. Add 96 zombies or 24 civilians, police or soldiers around it. You can set up both sides while paused. Groups keep their own positions even if you pan away.
+- Pin sets the local count and bus stops independently of troop placement. Use Go to pin to return. Decoy and the two pickup buttons still work.
+- Old 2.7 battle saves discard any scheduled attacks. The separate optional sandbox event from 2.1 runs only when explicitly chosen.
 
-Download **ZombieCity-2.7.apk** for Android. The source archive includes test notes. Tested with host simulations and an Android 15 emulator upgrade from 2.6. Physical phone performance can vary.
+Download **ZombieCity-2.7.1.apk** for Android. Install over 2.7. The in-game update log and Android source are included.
