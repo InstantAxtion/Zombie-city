@@ -1,0 +1,73 @@
+--- a/tests/src/com/instantaxtion/zombiesandbox/UiTests.java
++++ b/tests/src/com/instantaxtion/zombiesandbox/UiTests.java
+@@ -553,6 +553,7 @@
+         check(!evac, "no evacuation convoy on the Events tool");
+         CityConfig c = cfg(CityConfig.SMALL, 91);
+         World w = new World(c);
++        w.setMaxPopulation(6000);
+         w.populate(c);
+         // A safe zone full of people, and the city's own convoys looked at: none comes for them.
+         City.Facility st = null;
+@@ -571,6 +572,8 @@
+         Entity rider = null;
+         for (Entity e : w.entities) if (!e.dead && e.type == Entity.CIVILIAN && e.ride == null && w.city.insideOf(e.x, e.y) == null) { rider = e; break; }
+         Fleet.Vehicle bus = col.vs.get(0);
++        if (rider==null) rider=w.spawn(Entity.CIVILIAN,bus.x,bus.y);
++        check(rider!=null,"legacy convoy passenger fixture");
+         rider.dead = true;
+         rider.removed = true;
+         bus.riders.add(rider);
+--- a/tests/src/com/instantaxtion/zombiesandbox/SandboxTests.java
++++ b/tests/src/com/instantaxtion/zombiesandbox/SandboxTests.java
+@@ -28,6 +28,12 @@
+     static void events(){
+
+         GameView v=SpawnMemoryTests.prepare();
++        for(int width:new int[]{360,740}) {
++            v.layout(width,1100-width);
++            check(v.hiddenTool(GameView.TOOL_EVENT) && v.toolRects[GameView.TOOL_EVENT].isEmpty(),
++                    "Events and the legacy Flare and Mines commands are absent from the toolbar");
++            check(!v.toolRects[GameView.TOOL_ZOMBIE].isEmpty(),"manual brush visible");
++        }
+         int[] ids={1,3,4,5,7,8,9,10,12,13,14,15,18};
+         check(GameView.EVENT_NAMES.length==ids.length && GameView.EVENT_INFO.length==ids.length,"event alignment");
+         for(int i=0;i<ids.length;i++){
+--- a/tests/src/com/instantaxtion/zombiesandbox/DrivingTests.java
++++ b/tests/src/com/instantaxtion/zombiesandbox/DrivingTests.java
+@@ -455,6 +455,7 @@
+             inc.x = q[0];
+             inc.y = q[1];
+             inc.place = "test";
++            inc.clearTimer=2; // Already surveyed and quiet, unlike a fresh unverified call.
+             d.incidents.add(inc);
+         }
+         boolean before = w.callsLost;
+--- a/tests/src/com/instantaxtion/zombiesandbox/WorldTests.java
++++ b/tests/src/com/instantaxtion/zombiesandbox/WorldTests.java
+@@ -1741,13 +1741,8 @@
+         fx2.events(w, fx - 300, fy - 300, fx + 300, fy + 300);
+         fx2.drawAbove(cv, fx - 300, fy - 300, fx + 300, fy + 300);
+         check(true, "drawn");
+-        // The tools: named, described and priced.
+-        java.lang.reflect.Field names = GameView.class.getDeclaredField("EVENT_NAMES"), info = GameView.class.getDeclaredField("EVENT_INFO");
+-        names.setAccessible(true);
+-        info.setAccessible(true);
+-        String[] en = (String[]) names.get(null), ei = (String[]) info.get(null);
+-        check(en.length >= 9 && ei.length == en.length && "Flare".equals(en[7]) && "Mines".equals(en[8]),
+-                "flares and mines among the events");
++        // This tests internal mechanics. Player availability is checked against
++        // the mobile toolbar in SandboxTests, independently of historical IDs.
+     }
+
+     static void roadblockBarriers() throws Exception {
+--- a/test.sh
++++ b/test.sh
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env bash
+-# Runs the game's 40 test groups on a desktop JVM (no Android device needed), split across shards.
+-#   ./test.sh                 all 40 test groups, in parallel (SHARDS=N to choose how many JVMs; at most 6)
++# Runs the game's 41 test groups on a desktop JVM (no Android device needed), split across shards.
++#   ./test.sh                 all 41 test groups, in parallel (SHARDS=N to choose how many JVMs; at most 6)
+ #   FAST=1 ./test.sh          only the fast tier (run after every merge)
+ #   ./test.sh "maps"          only the tests whose names start with "maps" (in one JVM)
+ #   ./test.sh --list          the tests, the fast ones marked

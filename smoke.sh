@@ -40,6 +40,23 @@ grep 'ZCS live main menu ready' "$RUNNER_TEMP/city.log"
 adb shell pidof "$app"
 # Wait for Android to present the first frames after app startup.
 sleep 10
+# A slow cold boot can leave a Pixel Launcher dialog over the foreground game.
+# Only dismiss that specific launcher dialog on this disposable emulator.
+for attempt in 1 2 3; do
+    adb shell uiautomator dump /sdcard/city-view.xml >/dev/null
+    adb exec-out cat /sdcard/city-view.xml > "$RUNNER_TEMP/city-view.xml"
+    if ! grep -q "Pixel Launcher.*responding" "$RUNNER_TEMP/city-view.xml"; then break; fi
+    python3 - "$RUNNER_TEMP/city-view.xml" <<'PYCODE'
+import re, subprocess, sys, xml.etree.ElementTree as ET
+nodes=list(ET.parse(sys.argv[1]).iter("node"))
+assert any("Pixel Launcher" in n.get("text","") and "responding" in n.get("text","") for n in nodes)
+button=next(n for n in nodes if n.get("text")=="Wait" and n.get("package")=="android")
+x,y,r,b=map(int,re.findall(r"[0-9]+",button.get("bounds")))
+subprocess.run(["adb","shell","input","tap",str((x+r)//2),str((y+b)//2)],check=True)
+PYCODE
+    sleep 2
+done
+adb shell dumpsys window | grep -F mCurrentFocus | grep -F "$app"
 adb exec-out screencap -p > menu.png
 adb shell input keyevent KEYCODE_HOME
 sleep 2
