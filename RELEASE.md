@@ -1,12 +1,11 @@
-## Android 3.2.0 · City Under Siege
+## Android 3.2.1 · Your Sandbox
 
-**Try New Game → Battle.** Up to 24 packs of 24 infected start on streets around the main fights. All are present when play begins. They can encounter civilians, follow noise or approach a line from the sides. No timed waves.
+**New Game → Populated or Empty → Start city.** Every new city begins with zero zombies and zero infected residents. Choose Zombies to start an outbreak yourself. Mixed zombies uses the selected brush size. Squads → Horde is still a manual placement. Bites and infected deaths can spread the outbreak.
 
-- **Zombies → Mixed zombies.** Brush 1 picks a single zombie. Each full ten includes five shamblers, two runners, a bruiser, a brute and an armoured zombie. Brush 25 includes two full sets and five more. Tap or drag. Giants remain a separate choice.
-- **Move → Groups.** Tap Size to cycle from 192 through 1,152 in steps of 192. Tap the ratio for 3, 5 or 11 zombies per defender. Size counts both sides. Police and soldiers split the defending force. Choose Head-on or Pincer to deploy once. Cancel stops the remaining placements.
-- **Follow the fighting.** Live visits areas with responders targeting zombies. The tactical map labels up to four contacts. Red indicates more than three zombies per defender across that district. Next fight still visits your last three deployment locations.
-- **Support a district.** Select it with Live, then try Backup or Ammo truck. With no live selection, support goes to a priority contact. Available responders form a supporting line. Trucks use real ammunition from a secure base. Both police and military can draw supplies.
-- **Changing fronts.** Some idle zombies split around populated streets, spread their room searches and put more pressure on crowded entrances. Defenders can cover a low-ammo retreat. Response vehicles prefer safer stopping points and dismounts.
-- **Performance.** Crowded sight searches, target selection, personal space checks and blocked recon route retries have been reworked.
+- Removed the Battle and Hot starts, Groups panel, formations, fight cameras, tactical contact labels and manual backup and ammo commands. Police and military still respond on their own.
+- Removed timed zombie waves, other outbreak triggers and starting infected groups. Prison Island, plane crashes and ordinary deaths no longer start infections. Old city codes drop retired options.
+- Clear zombies and Undo free space while paused. Already bitten people can still turn. Clear everyone for a clean slate.
+- Loading the autosave preserves its contents. Save descriptions are optional if the city file was written successfully.
+- Recon Humvees retry blocked routes. Two guards can repair a quiet breach from up to four tiles inside the perimeter.
 
-Install ZombieCity-3.2.0.apk. Start with Auto population. Space, population and memory limits can reduce a deployment. Large fights increase simulation work. Classic, Hot and Empty starts remain available.
+Install ZombieCity-3.2.1.apk over 3.2.0. Existing saves keep their people, zombies and infections. Use New Game for a fresh sandbox.
