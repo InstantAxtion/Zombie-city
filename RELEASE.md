@@ -1,13 +1,13 @@
-## Android 2.3 · Streets and Stations
+## Android 2.4 · On the Move
 
-Start a fresh city with code `96-1008U` for Metropolis or `O7-1023U` for Archipelago. The new generator aligns connecting roads and puts shops on wider streets. Explore the wards and police stations, then start an outbreak to see crews approach from separate stopping places. The tactical map marks the hospital.
+In Pan mode, double-tap and hold the second tap, then slide up to zoom in or down to zoom out. Pinch to zoom with any placement tool. Lift one finger and continue panning without placing anything. Hold still before lifting to stop the glide.
 
-Settings saves each choice automatically. Display controls the interface and camera, City controls simulation details, Audio separates dispatch voices from ambient and menu sounds, and Device contains population, graphics, frame rate and touch preferences. Reset affects only the open tab and requires confirmation.
+Drivers check for pedestrians alongside them and look farther down the route for closures at speed. Police weigh direction, traffic and island crossings when assigning calls. The game remains a native Android sandbox. See Audit.md for measured limits.
 
-### Installing
+### Install
 
-Download **ZombieCity-2.3.apk** below. This uses the Android 2.2 package and signing identity. Start a new city to get the updated layouts. Use the attached **ZombieCitySandbox-2.3-source.zip** for the Android project and test report.
+Download **ZombieCity-2.4.apk**. The release workflow installs 2.3 first and updates it in place on Android 15. Tap the update log in the main menu for the new controls. The attached **ZombieCitySandbox-2.4-source.zip** contains the full Android project and test report.
 
-### Known limits
+### What the simulations showed
 
-Police cars and troop transports check junction exits, kerb clearance and nearby crowds. Vehicles can still circle. Archipelago trips took longer in the paired simulation, although more trips finished.
+Across Metropolis and Archipelago with two fixed seeds, tight turns counted as spins fell from 41 to 28. The vehicle shove counter fell from 372 to zero. Response trips completed fell from 36 to 34. Metropolis mean arrival times increased on both seeds, and three foot units stalled in one Archipelago run. These are two-minute host simulations. Phone FPS and touchscreen feel still need real-device testing.
