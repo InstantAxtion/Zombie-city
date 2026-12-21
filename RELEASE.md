@@ -1,12 +1,14 @@
-## Android 3.5.0 · Living Streets
+## Android 3.6.0 · Take the Streets
 
-Install **ZombieCity-3.5.0.apk** over 3.4.0 and choose **New Game**. This version requires a fresh city. Older saves are incompatible.
+Install **ZombieCity-3.6.0.apk** over 3.5.0.
 
-- Metro-sized Metropolis now spans 1,600 × 1,600 tiles, about 12% more land area on the map. Look for outlying commercial centres, industrial districts, narrower local streets and more connections between neighbourhoods. Bridge City has more crossing options.
-- Zombies follow concentrations of survivors and favour less crowded approaches. Civilians can avoid recently dangerous corners.
-- Nearby police can back up outnumbered officers. Soldiers can guard a tank's flanks, and squads spread out when regrouping.
-- Responders account for traffic and wrecks when routing. Crews look for safer places to get out and drivers can reverse out of blocked approaches.
-- Updated street colours, trees, wreck markers and combat effects keep the action readable with the dot characters and solid buildings.
-- Smaller character and search buffers leave more room for crowds. Initial population follows housing and available memory. Large cities reserve space for responders and brush placements. Very large outbreaks can slow down, and placement can pause under memory pressure.
+**Try this** — Place a mixed group of zombies near a busy road. Pause and open **Fronts** to jump to the outbreak. Tap **Tools** and set a **Rally** on one side of the neighbourhood and a **Siren** on the other. Order police across the escape route, unpause and see who gets through.
 
-Only you start outbreaks. Place zombies with the brush and let bites spread the infection. No waves, automatic outbreaks or building interiors.
+- **Fronts** lists local groups of zombies even before a witness calls. Compare civilian, defender and zombie counts, then tap a location to jump there.
+- **Orders** lets you select an officer or drag a box around a group. Tap a destination to move and hold. Select a unit and tap it again to resume patrol.
+- **Place** offers 20 options including vehicles, ammunition, aid stations and barricades. Roadblock shows a preview before you close a street.
+- **Build** lets you change roads, walls, buildings and terrain. Occupied lots reject new construction.
+- **Signals** includes guarded zones and three temporary tools. Siren attracts existing zombies for 30 seconds. Rally gathers free civilians for a minute and stops guiding them when zombies threaten the meeting point. Monitor tracks local counts for two minutes. Changes show nearby population movement and losses combined.
+- Each temporary tool has one movable marker. Use Stand down to stop one early. Temporary signals end on reload. Tap **Units** to return to the brushes.
+
+No automatic outbreaks, waves, campaign or new game mode. The player starts every outbreak.
