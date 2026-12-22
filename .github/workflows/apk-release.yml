@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Android 15 launch and simulation check
-        timeout-minutes: 12
+        timeout-minutes: 18
         run: |
           set -euo pipefail
           sha256sum -c SHA256SUMS.txt
@@ -38,7 +38,7 @@ jobs:
             "$sdk/zipalign" -c -P 16 4 "$apk"
             "$sdk/aapt" dump badging "$apk" > package.txt
             app=com.instantaxtion.zombiesandbox.mobile
-            if [[ "$version" == 4.* || "$version" == 5.* ]]; then app=com.instantaxtion.zombiesandbox.atlas; fi
+            if [[ "$version" == 4.* || "$version" == 5.* || "$version" == 6.* ]]; then app=com.instantaxtion.zombiesandbox.atlas; fi
             grep -F "package: name='$app'" package.txt
             grep -F "versionName='$version'" package.txt
           fi
@@ -53,6 +53,9 @@ jobs:
           if [[ -s florida.png ]]; then extra+=(florida.png); fi
           if [[ -s reports.png ]]; then extra+=(reports.png); fi
           if [[ -s late.png ]]; then extra+=(late.png); fi
+          if [[ -s settings.png ]]; then extra+=(settings.png); fi
+          if [[ -s dispatch.png ]]; then extra+=(dispatch.png); fi
+          if [[ -s launch/Atlas-6.0-Signal-Fires.mp3 ]]; then extra+=(launch/Atlas-6.0-Signal-Fires.mp3); fi
           latest=$(gh release view --json tagName -q .tagName)
           promote=true
           if [[ "$latest" == zcs-v* ]] && [[ "$(printf '%s\n' "${latest#zcs-v}" "$version" | sort -V | tail -1)" != "$version" ]]; then promote=false; fi
