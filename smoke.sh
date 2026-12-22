@@ -26,7 +26,7 @@ adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-6.1.0.apk
+adb install ZombieCity-6.2.0.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -152,6 +152,7 @@ sleep 2
 tap_ui "Start Florida"
 wait_log "Florida board opened"
 tap_ui Play
+tap_ui "Outbreak recipes"
 tap_ui Done
 tap_ui Explore
 tap_ui "Parallel worlds"
@@ -207,6 +208,7 @@ adb exec-out screencap -p > dispatch.png
 tap_ui Done
 tap_ui Reports
 tap_ui "Run report"
+tap_ui "Run archive"
 tap_ui Done
 tap_ui Reports
 tap_ui "Field reports"
@@ -246,6 +248,7 @@ adb shell dumpsys gfxinfo "$app" reset >/dev/null
 sleep 110
 adb shell dumpsys gfxinfo "$app" | grep -E "Total frames rendered|Janky frames|percentile:" | head -12 || true
 adb exec-out screencap -p > late.png
+adb shell dumpsys meminfo "$app" | grep -E "TOTAL PSS|Java Heap:|Graphics:" || true
 adb shell input keyevent KEYCODE_HOME
 sleep 5
 adb shell am force-stop "$app"
@@ -294,3 +297,31 @@ adb logcat -b crash -d > "$RUNNER_TEMP/crashes"
 if grep -F "$app" "$RUNNER_TEMP/crashes"; then exit 1; fi
 adb logcat -d > "$RUNNER_TEMP/city.log"
 if grep -E 'Zombie City: .*failed:' "$RUNNER_TEMP/city.log"; then exit 1; fi
+# Detect empty screenshots, missing map layers or a blank menu on the test device.
+cat > "$RUNNER_TEMP/ScreenCheck.java" <<'JAVA'
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.util.*;
+import javax.imageio.ImageIO;
+class ScreenCheck {
+    public static void main(String[] files)throws Exception{
+        for(String file:files){
+            BufferedImage image=ImageIO.read(new File(file));
+            int w=image.getWidth(),h=image.getHeight(),lit=0,red=0,green=0;
+            Set<Integer> tones=new HashSet<>();
+            for(int y=h/5;y<h*4/5;y+=3)for(int x=0;x<w;x+=3){
+                int rgb=image.getRGB(x,y),r=(rgb>>16)&255,g=(rgb>>8)&255,b=rgb&255;
+                tones.add(rgb&0xf0f0f0);
+                if(r+g+b>390)lit++;
+                if(r>105&&r>g+28&&r>b+20)red++;
+                if(g>100&&g>r+25&&g>b)green++;
+            }
+            System.out.printf("VISUAL %s %dx%d tones %d lit %d red %d green %d%n",file,w,h,tones.size(),lit,red,green);
+            if(w<320||h<=w||tones.size()<12||lit<25||
+                (file.equals("late.png")&&red<25)||(file.equals("florida.png")&&green<25))
+                throw new AssertionError(file);
+        }
+    }
+}
+JAVA
+java "$RUNNER_TEMP/ScreenCheck.java" menu.png settings.png florida.png dispatch.png reports.png late.png
