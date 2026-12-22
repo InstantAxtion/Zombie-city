@@ -26,7 +26,7 @@ adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-4.4.0.apk
+adb install ZombieCity-4.5.0.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -99,7 +99,7 @@ sys.exit(1)
 PY
  sleep 2
 }
-# Save an actual 4.4 outbreak before upgrading the package.
+# Save an actual 4.5 outbreak before upgrading the package.
 tap_ui 'Start Florida'
 tap_ui 'Place Z'
 tap_ui Play
@@ -172,6 +172,37 @@ wait_log "restored true tick"
 grep -E 'restored true tick [1-9]' "$RUNNER_TEMP/atlas.log"
 
 sleep 2
+# Fresh World run and cross-border controls. Keep the Florida screenshot.
+adb shell input keyevent KEYCODE_HOME
+sleep 4
+adb shell am force-stop "$app"
+adb logcat -c
+adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
+wait_log "READY S12 population 23372215 menu true"
+tap_ui 'Start World'
+wait_log 'READY WORLD population 8218063962 menu false'
+tap_ui World
+tap_ui 'World benchmark'
+wait_log 'BENCH World'
+adb shell input keyevent 4
+sleep 2
+tap_ui "Place Z"
+wait_log "Placed 1000"
+tap_ui Play
+wait_log "Clock started"
+sleep 4
+adb exec-out screencap -p > reports.png
+tap_ui World
+tap_ui 'Scheduled flights'
+tap_ui Done
+adb shell input keyevent KEYCODE_HOME
+wait_log 'Saved tick'
+adb shell am force-stop "$app"
+adb logcat -c
+adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
+wait_log "READY S12 population 23372215 menu true"
+tap_ui 'Saved games'
+wait_log "READY WORLD population 8218063962 menu false restored true tick"
 adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
 sleep 5
 adb shell pidof "$app"
