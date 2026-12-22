@@ -1,6 +1,6 @@
-## Zombie City Atlas 5.3.0 · Turning Points
+## Zombie City Atlas 4.7.0 · First Contact
 
-Scrub through outbreak history with regional comparisons and a timeline of pivotal events.
+Choose your starting conditions from a redesigned home screen. Explore brings outbreak tools and reports together.
 
 Tap Start Florida or Start World to begin. Place zombies manually and press Play. Explore opens the reports and tools. No scripted outbreaks.
 

@@ -26,7 +26,7 @@ adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-5.2.0.apk
+adb install ZombieCity-4.6.0.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -50,7 +50,7 @@ for attempt in 1 2 3; do
 import re, subprocess, sys, xml.etree.ElementTree as ET
 nodes=list(ET.parse(sys.argv[1]).iter("node"))
 assert any("Pixel Launcher" in n.get("text","") and "responding" in n.get("text","") for n in nodes)
-button=next(n for n in nodes if n.get("text")=="Wait" and n.get("package")=="android")
+button=next(n for n in nodes if n.get("text")=="Close app" and n.get("package")=="android")
 x,y,r,b=map(int,re.findall(r"[0-9]+",button.get("bounds")))
 subprocess.run(["adb","shell","input","tap",str((x+r)//2),str((y+b)//2)],check=True)
 PYCODE
@@ -77,11 +77,18 @@ import sys,subprocess,re,time,xml.etree.ElementTree as ET
 needle=sys.argv[1]
 def adb(*args):
  return subprocess.check_output(['adb',*args]).decode('utf8','replace')
-for attempt in range(5):
+for attempt in range(9):
  adb('shell','uiautomator','dump','/sdcard/atlas-ui.xml')
  data=adb('exec-out','cat','/sdcard/atlas-ui.xml')
  nodes=list(ET.fromstring(data).iter('node'))
  def bounds(n):return list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+ # Only dismiss the known Pixel Launcher overlay, never an Atlas crash.
+ if any("Pixel Launcher" in n.get("text","") and "responding" in n.get("text","") for n in nodes):
+  close=next(n for n in nodes if n.get("text")=="Close app" and n.get("package")=="android")
+  x,y,r,b=bounds(close)
+  adb("shell","input","tap",str((x+r)//2),str((y+b)//2))
+  time.sleep(2)
+  continue
  for n in nodes:
   if n.get('text','').lower()!=needle.lower():continue
   x,y,r,b=bounds(n)
@@ -140,8 +147,9 @@ adb shell input keyevent 4
 sleep 2
 tap_ui "Start Florida"
 wait_log "Florida board opened"
+tap_ui "Quick setup"
+tap_ui Done
 tap_ui Explore
-tap_ui "Story atlas"
 tap_ui Done
 tap_ui Tune
 tap_ui Done
