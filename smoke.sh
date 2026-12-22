@@ -241,9 +241,16 @@ tap_ui Play
 wait_log "Clock started"
 sleep 4
 adb exec-out screencap -p > reports.png
+# Quiesce the clock and restore editor geometry before querying Android.
+# A moving ticker can prevent uiautomator from ever returning fresh bounds.
+adb shell input keyevent KEYCODE_HOME
+wait_log 'Saved tick'
+adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
+sleep 4
 tap_ui World
 tap_ui 'Scheduled flights'
 tap_ui Done
+adb logcat -c
 adb shell input keyevent KEYCODE_HOME
 wait_log 'Saved tick'
 adb shell am force-stop "$app"
