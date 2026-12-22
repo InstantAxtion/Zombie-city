@@ -1,17 +1,16 @@
-## Android 3.8.0 · City Under Siege
+## 4.0.0 · Pandemic Scale
 
-Install **ZombieCity-3.8.0.apk** and choose **New Game**. The revised layouts require a fresh save. This is the native Java Android version.
+**ZombieCity-4.0.0.apk** installs as **Zombie City Atlas** (Android 8+). Classic 3.8.0 is [a separate download](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v3.8.0/ZombieCity-3.8.0.apk). The apps can coexist, with independent saves.
 
-### Try an evacuation
+### Start in Florida
 
-Place civilians near a wide road, station police nearby and put a mixed zombie group at one end. Open **Tools → Signals → Evac lane** and tap the road. Free units can take staggered posts along the escape route. If nobody is available, civilians still get a rally point. The tactical map marks the exit in cyan.
+Tap **Start Florida**, then **Find** a town or tap a location. Use **Qty** to choose an exact count and **Place Z** to seed it. Switch on **Brush** to paint across locations. Switch it off again to pan. Pinch or double tap to zoom. Tap **Play** to run the clock. You decide where outbreaks start. There are no scheduled waves.
 
-- Police and soldiers can request backup, withdraw together and put temporary barricades on clear shoulders. Ambulances can take a seriously injured survivor back once a return route is confirmed.
-- Use **Signals → Resupply** on a police station, safe zone or survivor base. A convoy heading into a large crowd can get an extra Humvee.
-- Armed bands can fortify outdoor compounds. Members collect nearby ammunition and request help from military stocks. Workshops pause during attacks. A surrounded defense that stays out of ammunition can fall.
-- Survivors look for injured companions more regularly. Hordes regroup across clear ground, probe around blocked flanks, investigate abandoned defenses and leave scars when they break through in force.
-- County Roads has more villages, outlying settlements and cross-country links. Town size affects street layouts. Commercial, industrial and suburban blocks have different alley and yard layouts.
-- Cycle the map overlay to **Living population** or **Street control**. Inspect a unit to see local numbers. Wide views scroll farther and close views stop sooner.
-- The simulation packs crowd categories into the spatial index, shares walking routes, distributes street threat checks across workers on large maps and spends less time on distant, calm civilians.
+- Explore 67 Florida counties with 23,372,215 residents distributed across 1,634 locations. Watch the heat map change as people evacuate and infections spread.
+- Open **Orders** for police, troops, supplies, evacuation, quarantine, closures, camps and defensive lines. Florida convoys travel in stages. Local staffing, finite reserves, ammo, congestion and reporting delays affect the response.
+- Tap the selected location's name for medical capacity, combat losses, travel times and incoming groups. **Reports** includes regional comparisons, dispatches and seven days of hourly outbreak history.
+- Adjust bites, incubation, movement, accuracy, government response, rail and evacuations under **Menu → Sandbox rules**. The clock ranges from real time to ten simulated days per minute, subject to device speed.
+- **Choose map** includes other US states, national maps and World. Florida has the most detail. Other maps simplify regional populations, transport, terrain and reserves. Maps are independent simulations.
+- The main menu benchmark runs a separate Florida simulation with one million manually seeded zombies. It measures simulation time only. Your save stays separate.
 
-Only player placement and bites introduce zombies. No waves or timed invasions. Large cities still depend on device memory and CPU speed.
+Population groups, station locations, medical capacity, combat, travel and deployments are modeled estimates. This is a fictional sandbox. The game runs offline. Geography and population data include US Census Bureau, Natural Earth and [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), adapted for the game.
