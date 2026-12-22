@@ -1,6 +1,8 @@
 # Zombie City Atlas · Android launch kit
 
-[Play 5.7.0](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v5.7.0/ZombieCity-5.7.0.apk) · [Simulation trials](Trials.md) · [Source archive](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v5.7.0/ZombieCitySandbox-5.7.0-source.zip)
+[Release guide and seven-day test](Changes.md)
+
+[Play 6.0.0](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.0.0/ZombieCity-6.0.0.apk) · [Simulation trials](Trials.md) · [Source archive](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.0.0/ZombieCitySandbox-6.0.0-source.zip)
 
 ## Draft store listing
 
@@ -41,7 +43,7 @@ The GitHub game is already free. Test demand for a distinctly described supporte
 
 ## Prepare a separate offline project
 
-Extract the 5.7.0 source archive. Use its directory containing AndroidManifest.xml as the first argument and a new sibling directory as the second. Use Python 3, JDK 17 and Android SDK 36.
+Extract the 6.0.0 source archive. Use its directory containing AndroidManifest.xml as the first argument and a new sibling directory as the second. Use Python 3, JDK 17 and Android SDK 36.
 
 ```sh
 python3 prepare_play.py extracted-source atlas-offline
