@@ -1,6 +1,8 @@
-## Zombie City Atlas 4.9.0 · After Action
+## Zombie City Atlas 5.4.0 · Living Atlas
 
-Review the outbreak as a documentary, see the places and people affected, and choose whether to share your report.
+Navigate the map at different scales with clearer location detail and improved camera controls.
+
+Tap Map scale to jump between region, city and local levels or find pinned places. Drag the overview locator when zoomed in. The global view can wrap across the date line. Movement columns use grouped markers.
 
 Tap Start Florida or Start World to begin. Place zombies manually and press Play. Explore opens the reports and tools. No scripted outbreaks.
 
