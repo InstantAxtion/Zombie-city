@@ -1,10 +1,6 @@
-## Zombie City Atlas 5.7.0 · Second Chance
+## Zombie City Atlas 5.8.0 · Living World
 
-Try Miami with 1,250 zombies. Across twelve test starts, six were still active after one simulated day.
+Local infrastructure and settlement patterns now shape how residents react to danger. Watch early departures, congestion and alarm spread across adjoining places.
+Read the map through outbreak contours, refugee columns and military convoys. Open Explore → Living world to compare communities and trace people on the road.
 
-* On a clean map, Play opens a choice of manual placements or a peaceful clock. Brush and Place Z still work directly.
-* The clock pauses once at containment, including checks for carriers, infected travelers and migrating zombies. Press Play to watch recovery.
-* Open Reports → Run report for peak size and time, losses, evacuations and a recent incident you can locate on the map.
-* Retry first placement starts a new Standard run at midnight with the same location and starting number. The previous peak and losses stay visible for comparison. Save a checkpoint first to retain the whole previous game.
-
-Install over Atlas 5.6. Older saves do not contain the original placement, so retry is available for outbreaks started in this version. The sandbox has no automatic starting zombies or scripted waves.
+Abandoned shelters no longer cover the map. Zoom in for occupied shelters or use Fronts for overrun markers. The last civilian loss now links to the run report.
