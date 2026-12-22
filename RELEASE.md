@@ -1,14 +1,8 @@
-## Zombie City Atlas 5.5.0 · Front Lines
+## Zombie City Atlas 5.6.0 · Parallel Worlds
 
-Defenders coordinate their response across neighboring locations. Explore the changing fronts without issuing orders.
+Save a fork of your outbreak, simulate alternative rules side by side and compare what happens without disturbing your live world.
 
-# 5.5.0 · Front lines
-
-Every 30 simulated minutes, regional command ranks reported concentrations, chooses fallback checkpoints and looks for a second safe location behind each front. Staffed checkpoints can guide evacuees through two linked roads. If the route closes or a post becomes unsafe, travelers stop or return to the preceding location.
-
-Nearby posts can send ammunition and relief personnel. Tired police and Guard units wait for replacements before traveling back to rest. Equipment and responders come from the existing map.
-
-Explore → Front lines shows active routes, relief handovers and arrivals. Prioritize a selected location, turn regional coordination on or off, or control rotations and guarded evacuations separately. The planner respects closures, manual evacuation orders, line overrides and sandbox automation settings. Local dispatch remains independent.
+Compare one to 48 simulated hours using the current rules and a single change. Each branch starts from the same population, clock, traffic and random state. Review survival curves, peak zombies, responder losses, evacuations and the places that changed most. The comparison uses a temporary private snapshot and leaves the original map paused. Applying a rule to the live game requires a separate confirmation.
 
 Tap Start Florida or Start World to begin. Place zombies manually and press Play. Explore opens the reports and tools. No scripted outbreaks.
 
