@@ -1,21 +1,19 @@
-## Zombie City Atlas 4.1.0 · Lines of Defense
+## Zombie City Atlas 4.2.0 · Rescue and Diversion
 
-Install **ZombieCity-4.1.0.apk** over Atlas 4.0.0 or as a new Android app. The revised maps need a fresh simulation. [Classic 3.8.0](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v3.8.0/ZombieCity-3.8.0.apk) remains a separate game.
+Install **ZombieCity-4.2.0.apk** once to get the new update controls. This standalone Android app can coexist with [Classic 3.8.0](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v3.8.0/ZombieCity-3.8.0.apk). Atlas 4.1 checkpoints and autosaves are supported. Start fresh if upgrading from 4.0.
 
-### Try a different outcome
+### Change the course of an outbreak
 
-1. Start Florida and tap **Find** to choose a town. Use **Orders** to open a refugee camp.
-2. Select another town. Tap **Ops → Evacuation** and choose the camp as the destination. Review the route and travel estimate.
-3. Use **Qty** and **Place Z** to start an outbreak. Save a checkpoint in **Reports** before pressing **Play**.
-4. Follow the outbreak with **Next alert**. Compare losses, then reopen the checkpoint and try a defensive line or quarantine instead.
+- **Orders → Sound siren** attracts existing zombies from nearby connected locations for two hours. Blocked routes and quarantine still matter. Silence it early to change your evacuation plan.
+- **Ops → Helicopter rescue** moves up to 24 active police and soldiers, with ammunition, across closed roads. Pick a landing site. Flight time depends on distance. Expect at least one simulated hour before another flight.
+- Small outbreaks have more varied detection times. Responders hesitate to fire into crowds before they form a defensive line.
+- **Reports → Outbreak chronicle** shows turning points from your own run, with links to locations and hourly replay. Tap headlines to jump to incidents. Pinned places get priority.
+- All 298 offline maps, six sandbox presets, manual zombie placement and five checkpoint slots remain available. No automatic waves or forced scenarios.
 
-### What's new
+### Get future releases in the game
 
-- Plan evacuations, police transfers, military deployments and ammunition convoys between specific locations. Staging points show where personnel and supplies are available. Closed links can interrupt a journey.
-- Direct entire regions. Open camps, evacuate threatened towns, lift quarantines or withdraw defensive lines. Watch shelter capacity, fatigue, field treatments and incoming reinforcements. Medical drops have a finite reserve and a one-hour cooldown.
-- Switch among six editable sandbox presets. Try slow carriers, rapid infection, local response or a fixed horde with new bites disabled. No preset places zombies. There are no timed invasions.
-- Compare outcomes with a watchlist, trend charts, regional reports, deployment tracking and a seven-day replay. Keep five manual checkpoints alongside an autosave.
-- Florida now has 1,728 locations across 67 counties. Revised US town and rural populations use Census estimates. US state maps use sampled highway and railway connections. Labels, touch selection, momentum scrolling and brush strokes have been revised.
-- Fixed infection countdowns in transit, double requests for reinforcements, player defense orders being overridden and hidden layers reappearing in replay.
+On the main menu, open **Updates**. Enable **Check daily when opened** and **Download on unmetered networks** to fetch stable updates automatically when opening or returning to the app. Both options are off by default. You can also check and download manually.
 
-The offline maps use modeled population groups. Routes, emergency resources and medical outcomes are fictional estimates. Automatic dispatch outside Florida uses simplified regional travel. Data include US Census Bureau, Natural Earth and [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See ATLAS.md in the source for data credits and limitations.
+The game contacts the public InstantAxtion/Zombie-city GitHub release endpoint. It checks the expected APK name, size, SHA-256 digest, package, version and signing certificates. Save files stay on your phone. Tap **Install** for a verified download. Android may ask you to allow installations from Atlas. Return to Updates to continue after granting access. Android requires confirmation before installing.
+
+Data and gameplay limits are in ATLAS.md. Maps use fictional response estimates, modeled populations and simplified transport links. Sources include US Census Bureau, Natural Earth and [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

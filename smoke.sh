@@ -26,8 +26,7 @@ adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-4.0.0.apk
-adb install -r "$apk"
+adb install ZombieCity-4.1.0.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -58,7 +57,7 @@ PYCODE
     sleep 2
 done
 adb shell dumpsys window | grep -F mCurrentFocus | grep -F "$app"
-adb exec-out screencap -p > menu.png
+
 adb shell pm path com.instantaxtion.zombiesandbox.mobile
 adb shell pm path "$app"
 wait_log(){
@@ -100,6 +99,41 @@ sys.exit(1)
 PY
  sleep 2
 }
+# Save an actual 4.1 outbreak before upgrading the package.
+tap_ui 'Start Florida'
+tap_ui 'Place Z'
+tap_ui Play
+wait_log 'Clock started'
+sleep 3
+adb shell input keyevent KEYCODE_HOME
+wait_log 'Saved tick'
+adb shell am force-stop "$app"
+adb install -r "$apk"
+adb logcat -c
+adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
+wait_log "READY S12 population 23372215 menu true"
+sleep 3
+adb exec-out screencap -p > menu.png
+tap_ui Updates
+tap_ui "Check daily when opened"
+tap_ui "Download on unmetered networks"
+tap_ui Done
+adb shell input keyevent KEYCODE_HOME
+sleep 2
+adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
+sleep 5
+adb logcat -d -s Atlas:I > "$RUNNER_TEMP/updates.log"
+grep -E "Update check completed|Update unavailable" "$RUNNER_TEMP/updates.log" || true
+tap_ui 'Saved games'
+wait_log 'restored true tick'
+grep -E 'restored true tick [1-9]' "$RUNNER_TEMP/atlas.log"
+adb shell input keyevent KEYCODE_HOME
+sleep 4
+adb shell am force-stop "$app"
+adb logcat -c
+adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
+wait_log "READY S12 population 23372215 menu true"
+sleep 3
 tap_ui Benchmark
 wait_log 'BENCH Florida'
 adb shell input keyevent 4
@@ -109,6 +143,8 @@ wait_log "Florida board opened"
 tap_ui Ops
 tap_ui Evacuation
 tap_ui Cancel
+tap_ui Orders
+tap_ui "Sound siren"
 tap_ui Orders
 tap_ui 'Refugee camp'
 tap_ui Done
@@ -120,6 +156,7 @@ sleep 4
 adb exec-out screencap -p > florida.png
 tap_ui Reports
 adb exec-out screencap -p > reports.png
+tap_ui "Outbreak chronicle"
 tap_ui Done
 adb shell input keyevent KEYCODE_HOME
 wait_log 'Saved tick'
