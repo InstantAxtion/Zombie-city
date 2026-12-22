@@ -1,6 +1,8 @@
-## Zombie City Atlas 4.9.0 · After Action
+## Zombie City Atlas 5.0.0 · Live Coverage
 
-Review the outbreak as a documentary, see the places and people affected, and choose whether to share your report.
+Watch the map with an immersive viewing layout and live story cues. Return to the controls whenever you want.
+
+Expand opens the wide viewing area. Keep watching live bulletins, tap a headline to visit the incident or move freely without an automatic camera. Controls or Android Back returns to the full interface.
 
 Tap Start Florida or Start World to begin. Place zombies manually and press Play. Explore opens the reports and tools. No scripted outbreaks.
 
