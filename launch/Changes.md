@@ -1,12 +1,13 @@
 # Signal Fires · Android release guide
 
-All three are standalone updates to the Atlas package. Install only the newest APK if you want all of the features. The original 3.8 Classic app remains separate.
+These builds are standalone updates to the Atlas package. Install only the newest APK if you want all of the features. The original 3.8 Classic app remains separate.
 
 | Release | What to try |
 |---|---|
 | [5.8 Living World](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v5.8.0) | Start Florida, pick a town and open Explore → Living world. Compare civilian alarm and available exits near a bridge and at a rail interchange. Place zombies yourself. The red contour represents concentration. It is not a territorial border. |
-| [5.9 Civilization Collapse](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v5.9.0) | Use Explore → Civil defense → Services map after several simulated hours. A region can mobilize reserves and still lose power, clinic capacity and transport access. Check whether relief columns arrive. |
+| [5.9 Civilization Collapse](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v5.9.0) | Use Explore → Response → Civil defense → Services map after several simulated hours. A region can mobilize reserves and still lose power, clinic capacity and transport access. Check whether relief columns arrive. |
 | [6.0 Signal Fires](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v6.0.0) | Try the original music and event sounds in Settings. Start in Miami and watch the map clear its editing buttons as time starts. Tap a headline for an illustrated incident, or use Reports → Local dispatch. Pause to place more zombies. |
+| [6.1 Holdouts](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v6.1.0) | Open Explore → Watch → Lifelines. See community transfers, defenses and withdrawals. Use City watch to follow a town and stop on its next major change. |
 
 ## Reading the map
 
@@ -39,3 +40,16 @@ These are individual simulated runs. Counts, geography and service capacities ar
 ## Sound
 
 [Listen to the 42-second score preview](Atlas-6.0-Signal-Fires.mp3). ScorePreview.java drives the in-game synthesizer through both themes and six scripted test cues. The game composes its own mix from local combat, illness, overload and changes in emergency response.
+
+## 6.1 follow-up
+
+**Try Miami with 3,250 zombies.** Tap Start Florida, select Miami, press Play and choose Custom quantity. A single placement stayed active for a day in 27 of 48 runs. [Results across all 480 trials](Balance.md) use the current version. The older 1,250 recommendation was specific to the 5.6 simulation.
+
+- **Explore → Watch** has City watch, Lifelines, Last lights, Places to try, Parallel worlds and Living world. Following does not move the camera. Next local change advances by up to 24 hours and returns to your saved speed after the stop.
+- **Explore → Response** shows the Survivor network and Siege desk. A convoy or evacuation can stop short if conditions change. Movement counts represent journeys, so repeat trips can appear.
+- **Explore → History** has the recorded timeline, event reports, origins and documentary.
+- **Layers** lets you switch off the simplified symbols used when the map is crowded. The reduction applies only to rendering. Zoom in for more detail.
+
+Using the same seven-day procedure on the signed 6.1 release source, the Miami test ended with 3,725,786 living and 15,778,578 zombies. The World test ended with 3,536,908,286 living, 3,604,339,092 zombies and 95,158 traveling groups. Daily saves reopened with matching counts. These are simulated outcomes from a single starting seed.
+
+CheckWorld.java runs an additional 48 hours on World using seed 6106 with one million zombies distributed across 50 hubs. At the final survey, community relief had moved 33,409 people to their destinations, 1,536 were still traveling, and 11,079 had been interrupted. The teams delivered 3,141 medical kits. The test checks seat and shelter reservations hourly and reloads at the end of each day.

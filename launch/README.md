@@ -2,7 +2,7 @@
 
 [Release guide and seven-day test](Changes.md)
 
-[Play 6.0.0](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.0.0/ZombieCity-6.0.0.apk) · [Simulation trials](Trials.md) · [Source archive](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.0.0/ZombieCitySandbox-6.0.0-source.zip)
+[Play 6.1.0](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.1.0/ZombieCity-6.1.0.apk) · [Simulation trials](Balance.md) · [Source archive](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.1.0/ZombieCitySandbox-6.1.0-source.zip)
 
 ## Draft store listing
 
@@ -24,7 +24,7 @@ Record a real phone in the game's native orientation. Capture several uninterrup
 
 | Seconds | Footage | Caption |
 |---|---|---|
-| 0–3 | Cut between the two outcomes | Same city. Same 1,250 zombies. |
+| 0–3 | Cut between the two outcomes | Same city. Same 3,250 zombies. |
 | 3–7 | Select Miami, enter the quantity and start | Where would you start? |
 | 7–13 | Follow a dispatched crew and show its destination | Help is on the way |
 | 13–18 | Show the first spread into a second district | Too late? |
@@ -43,7 +43,7 @@ The GitHub game is already free. Test demand for a distinctly described supporte
 
 ## Prepare a separate offline project
 
-Extract the 6.0.0 source archive. Use its directory containing AndroidManifest.xml as the first argument and a new sibling directory as the second. Use Python 3, JDK 17 and Android SDK 36.
+Extract the 6.1.0 source archive. Use its directory containing AndroidManifest.xml as the first argument and a new sibling directory as the second. Use Python 3, JDK 17 and Android SDK 36.
 
 ```sh
 python3 prepare_play.py extracted-source atlas-offline
