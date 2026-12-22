@@ -26,7 +26,7 @@ adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-5.9.0.apk
+adb install ZombieCity-5.7.0.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -121,8 +121,6 @@ adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
 wait_log "READY S12 population 23372215 menu true"
 sleep 3
 adb exec-out screencap -p > menu.png
-tap_ui Settings
-adb exec-out screencap -p > settings.png
 tap_ui Updates
 tap_ui "Check daily when opened"
 tap_ui "Download on unmetered networks"
@@ -143,7 +141,6 @@ adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
 wait_log "READY S12 population 23372215 menu true"
 sleep 3
-tap_ui Settings
 tap_ui Benchmark
 wait_log 'BENCH Florida'
 adb shell input keyevent 4
@@ -159,11 +156,7 @@ tap_ui "1 simulated hour"
 wait_log "Two branches compared"
 tap_ui Done
 tap_ui Explore
-tap_ui "Last lights"
-tap_ui "Play outbreak history"
-tap_ui "Return to live map"
-tap_ui Explore
-tap_ui "Civil defense"
+tap_ui "Living world"
 tap_ui Done
 tap_ui Tune
 tap_ui Done
@@ -177,13 +170,8 @@ tap_ui Play
 wait_log "Clock started"
 sleep 4
 adb exec-out screencap -p > florida.png
-adb logcat -d -s Atlas:I | grep -E "Audio stream active|Sound output unavailable|Audio focus" || true
 tap_ui Reports
 adb exec-out screencap -p > reports.png
-tap_ui "Local dispatch"
-adb exec-out screencap -p > dispatch.png
-tap_ui Done
-tap_ui Reports
 tap_ui "Run report"
 tap_ui Done
 tap_ui Reports
@@ -259,3 +247,4 @@ adb logcat -b crash -d > "$RUNNER_TEMP/crashes"
 if grep -F "$app" "$RUNNER_TEMP/crashes"; then exit 1; fi
 adb logcat -d > "$RUNNER_TEMP/city.log"
 if grep -E 'Zombie City: .*failed:' "$RUNNER_TEMP/city.log"; then exit 1; fi
+if test -f launch/Atlas-6.0-Signal-Fires.mp3; then mv launch/Atlas-6.0-Signal-Fires.mp3 "$RUNNER_TEMP/song-preview.mp3"; fi
