@@ -26,6 +26,7 @@ adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
+adb install ZombieCity-4.0.0.apk
 adb install -r "$apk"
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
@@ -70,30 +71,62 @@ wait_log(){
  cat "$RUNNER_TEMP/atlas.log"
  exit 1
 }
-tap_layout(){
- wait_log "LAYOUT $1 "
- read -r x y < <(awk -v mode="$1" -v fraction="$2" -v offset="$3" '/LAYOUT/ && $(NF-3)==mode { x=int($(NF-2)*fraction);y=int($(NF-1)+$NF*offset) } END{print x,y}' "$RUNNER_TEMP/atlas.log")
- adb shell input tap "$x" "$y"
+# Canvas exposes virtual buttons. Resolve each target via the current accessibility tree.
+tap_ui(){
+ python3 - "$1" <<'PY'
+import sys,subprocess,re,time,xml.etree.ElementTree as ET
+needle=sys.argv[1]
+def adb(*args):
+ return subprocess.check_output(['adb',*args]).decode('utf8','replace')
+for attempt in range(5):
+ adb('shell','uiautomator','dump','/sdcard/atlas-ui.xml')
+ data=adb('exec-out','cat','/sdcard/atlas-ui.xml')
+ nodes=list(ET.fromstring(data).iter('node'))
+ def bounds(n):return list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+ for n in nodes:
+  if n.get('text','').lower()!=needle.lower():continue
+  x,y,r,b=bounds(n)
+  if b<=y or r<=x:continue
+  print('Tap',needle,n.get('bounds'))
+  adb('shell','input','tap',str((x+r)//2),str((y+b)//2))
+  sys.exit(0)
+ scroller=next((n for n in nodes if n.get('scrollable')=='true'),None)
+ if scroller is not None:
+  x,y,r,b=bounds(scroller);mid=str((x+r)//2)
+  adb('shell','input','swipe',mid,str((y+4*b)//5),mid,str((4*y+b)//5),'400')
+ time.sleep(1)
+print('Missing target',needle,[(n.get('text'),n.get('bounds')) for n in nodes][:60])
+sys.exit(1)
+PY
  sleep 2
 }
-tap_layout 1 .75 145
+tap_ui Benchmark
 wait_log 'BENCH Florida'
 adb shell input keyevent 4
 sleep 2
-tap_layout 1 .5 35
+tap_ui "Start Florida"
 wait_log "Florida board opened"
-tap_layout 2 .5 73
+tap_ui Ops
+tap_ui Evacuation
+tap_ui Cancel
+tap_ui Orders
+tap_ui 'Refugee camp'
+tap_ui Done
+tap_ui "Place Z"
 wait_log "Placed 1000"
-tap_layout 2 .16 127
+tap_ui Play
 wait_log "Clock started"
 sleep 4
 adb exec-out screencap -p > florida.png
+tap_ui Reports
+adb exec-out screencap -p > reports.png
+tap_ui Done
 adb shell input keyevent KEYCODE_HOME
 wait_log 'Saved tick'
 adb shell am force-stop "$app"
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
 sleep 5
-tap_layout 1 .75 91
+tap_ui 'Saved games'
 wait_log "restored true tick"
 grep -E 'restored true tick [1-9]' "$RUNNER_TEMP/atlas.log"
 

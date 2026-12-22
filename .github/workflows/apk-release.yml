@@ -51,4 +51,5 @@ jobs:
           fi
           extra=()
           if [[ -s florida.png ]]; then extra+=(florida.png); fi
+          if [[ -s reports.png ]]; then extra+=(reports.png); fi
           gh release create "zcs-v$version" "$apk" "ZombieCitySandbox-$version-source.zip" SHA256SUMS.txt menu.png "${extra[@]}" --latest "${flags[@]}" --target "$GITHUB_SHA" --title "Zombie City Sandbox $version" --notes-file RELEASE.md

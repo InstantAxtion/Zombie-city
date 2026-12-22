@@ -1,16 +1,21 @@
-## 4.0.0 · Pandemic Scale
+## Zombie City Atlas 4.1.0 · Lines of Defense
 
-**ZombieCity-4.0.0.apk** installs as **Zombie City Atlas** (Android 8+). Classic 3.8.0 is [a separate download](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v3.8.0/ZombieCity-3.8.0.apk). The apps can coexist, with independent saves.
+Install **ZombieCity-4.1.0.apk** over Atlas 4.0.0 or as a new Android app. The revised maps need a fresh simulation. [Classic 3.8.0](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v3.8.0/ZombieCity-3.8.0.apk) remains a separate game.
 
-### Start in Florida
+### Try a different outcome
 
-Tap **Start Florida**, then **Find** a town or tap a location. Use **Qty** to choose an exact count and **Place Z** to seed it. Switch on **Brush** to paint across locations. Switch it off again to pan. Pinch or double tap to zoom. Tap **Play** to run the clock. You decide where outbreaks start. There are no scheduled waves.
+1. Start Florida and tap **Find** to choose a town. Use **Orders** to open a refugee camp.
+2. Select another town. Tap **Ops → Evacuation** and choose the camp as the destination. Review the route and travel estimate.
+3. Use **Qty** and **Place Z** to start an outbreak. Save a checkpoint in **Reports** before pressing **Play**.
+4. Follow the outbreak with **Next alert**. Compare losses, then reopen the checkpoint and try a defensive line or quarantine instead.
 
-- Explore 67 Florida counties with 23,372,215 residents distributed across 1,634 locations. Watch the heat map change as people evacuate and infections spread.
-- Open **Orders** for police, troops, supplies, evacuation, quarantine, closures, camps and defensive lines. Florida convoys travel in stages. Local staffing, finite reserves, ammo, congestion and reporting delays affect the response.
-- Tap the selected location's name for medical capacity, combat losses, travel times and incoming groups. **Reports** includes regional comparisons, dispatches and seven days of hourly outbreak history.
-- Adjust bites, incubation, movement, accuracy, government response, rail and evacuations under **Menu → Sandbox rules**. The clock ranges from real time to ten simulated days per minute, subject to device speed.
-- **Choose map** includes other US states, national maps and World. Florida has the most detail. Other maps simplify regional populations, transport, terrain and reserves. Maps are independent simulations.
-- The main menu benchmark runs a separate Florida simulation with one million manually seeded zombies. It measures simulation time only. Your save stays separate.
+### What's new
 
-Population groups, station locations, medical capacity, combat, travel and deployments are modeled estimates. This is a fictional sandbox. The game runs offline. Geography and population data include US Census Bureau, Natural Earth and [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), adapted for the game.
+- Plan evacuations, police transfers, military deployments and ammunition convoys between specific locations. Staging points show where personnel and supplies are available. Closed links can interrupt a journey.
+- Direct entire regions. Open camps, evacuate threatened towns, lift quarantines or withdraw defensive lines. Watch shelter capacity, fatigue, field treatments and incoming reinforcements. Medical drops have a finite reserve and a one-hour cooldown.
+- Switch among six editable sandbox presets. Try slow carriers, rapid infection, local response or a fixed horde with new bites disabled. No preset places zombies. There are no timed invasions.
+- Compare outcomes with a watchlist, trend charts, regional reports, deployment tracking and a seven-day replay. Keep five manual checkpoints alongside an autosave.
+- Florida now has 1,728 locations across 67 counties. Revised US town and rural populations use Census estimates. US state maps use sampled highway and railway connections. Labels, touch selection, momentum scrolling and brush strokes have been revised.
+- Fixed infection countdowns in transit, double requests for reinforcements, player defense orders being overridden and hidden layers reappearing in replay.
+
+The offline maps use modeled population groups. Routes, emergency resources and medical outcomes are fictional estimates. Automatic dispatch outside Florida uses simplified regional travel. Data include US Census Bureau, Natural Earth and [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See ATLAS.md in the source for data credits and limitations.
