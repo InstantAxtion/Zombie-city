@@ -1,9 +1,13 @@
-## Zombie City Atlas 5.0.0 · Live Coverage
+## Zombie City Atlas 4.6.0 · World Atlas
 
-Watch the map with an immersive viewing layout and live story cues. Return to the controls whenever you want.
+Tap **Start World**, select a location and place zombies. Press Play to watch the response. Tap a country label to zoom in, or use **World → Find a country**. Try **Hidden carriers** for longer incubation.
 
-Expand opens the wide viewing area. Keep watching live bulletins, tap a headline to visit the incident or move freely without an automatic camera. Controls or Android Back returns to the full interface.
+- A connected worldwide map with 8,003 population groups, 246 countries and territories, and 8,218,063,962 modeled residents. The other 297 offline maps are unchanged.
+- 18,598 connections, including 322 marked water links. Zombies cannot walk over marked water. Travelers can carry infection by land, sea and air.
+- 675 modeled air hubs connect nearby countries and rotate longer routes. Air travel follows population, mobility, flight time and local alerts. No spontaneous infections.
+- Country shading, international alerts, live crossings and a log of infected arrivals. Switch flights, borders and alert-based flight suspensions on or off. Automatic police and military dispatch draws from national resources.
+- **World → World benchmark** runs a separate one-million-zombie simulation. The home benchmark still measures Florida.
 
-Tap Start Florida or Start World to begin. Place zombies manually and press Play. Explore opens the reports and tools. No scripted outbreaks.
+Install over 4.5.0. **Start a fresh World map.** Other maps keep their existing geography. The asset named reports.png shows the world map.
 
-Atlas is a mobile sandbox with modeled populations, routes and emergency resources. The World map introduced in 4.6 requires a fresh World save when upgrading from earlier maps. Install over the previous Atlas version.
+The model uses settlement catchments, not individual people. City assignments, response resources, borders, transport links and flight schedules are approximations. Compare ATLAS46.md in the source for map credits and details.

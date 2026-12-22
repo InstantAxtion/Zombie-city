@@ -26,7 +26,7 @@ adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-4.9.0.apk
+adb install ZombieCity-4.5.0.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -99,7 +99,7 @@ sys.exit(1)
 PY
  sleep 2
 }
-# Save an actual prior outbreak before upgrading the package.
+# Save an actual 4.5 outbreak before upgrading the package.
 tap_ui 'Start Florida'
 tap_ui 'Place Z'
 tap_ui Play
@@ -140,10 +140,6 @@ adb shell input keyevent 4
 sleep 2
 tap_ui "Start Florida"
 wait_log "Florida board opened"
-tap_ui Explore
-tap_ui Done
-tap_ui Expand
-tap_ui Controls
 tap_ui Tune
 tap_ui Done
 tap_ui Status
