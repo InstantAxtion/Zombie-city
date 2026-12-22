@@ -1,4 +1,4 @@
-"""Prepare a separate offline project from an extracted Atlas 5.6.0 source release.
+"""Prepare a separate offline project from an extracted Atlas 5.6.0 or 5.7.0 source release.
 
 Usage: python3 prepare_play.py path/to/extracted/source path/to/new/project
 Leaves the original GitHub app untouched. No keys, downloads or uploads.
@@ -10,8 +10,8 @@ from pathlib import Path
 
 def prepare(source, target):
     manifest = (source/'AndroidManifest.xml').read_text()
-    if 'android:versionName="5.6.0"' not in manifest:
-        raise ValueError('Use the 5.6.0 source archive')
+    if not re.search(r'android:versionName="5\.[67]\.0"',manifest):
+        raise ValueError('Use the 5.6.0 or 5.7.0 source archive')
     if target.exists() or source in target.parents:
         raise ValueError('Choose a new output folder outside the source')
     target.mkdir(parents=True)

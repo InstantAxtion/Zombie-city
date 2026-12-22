@@ -22,3 +22,13 @@ bash test.sh
 javac -cp build/test -d build/test /path/to/MiamiTrials.java
 java -Xmx128m -cp build/test com.instantaxtion.zombiesandbox.MiamiTrials
 ```
+
+## Verify containment in 5.7.0
+
+The last zombie visible on the map can disappear while a carrier is traveling. The clock should continue until that traveler is accounted for. This synthetic test checks both people who turn during travel and zombies already on the move. It then clears the last threat and checks that the automatic pause triggers once.
+
+```sh
+bash test.sh
+javac -cp build/test -d build/test /path/to/TransitTest.java
+java -Xmx128m -cp build/test com.instantaxtion.zombiesandbox.TransitTest
+```
