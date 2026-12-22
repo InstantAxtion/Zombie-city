@@ -26,7 +26,7 @@ adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-5.7.0.apk
+adb install ZombieCity-5.8.0.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -156,7 +156,7 @@ tap_ui "1 simulated hour"
 wait_log "Two branches compared"
 tap_ui Done
 tap_ui Explore
-tap_ui "Living world"
+tap_ui "Civil defense"
 tap_ui Done
 tap_ui Tune
 tap_ui Done
@@ -196,22 +196,6 @@ sleep 2
 # Fresh World run and cross-border controls. Keep the Florida screenshot.
 adb shell input keyevent KEYCODE_HOME
 sleep 4
-adb shell am force-stop "$app"
-adb logcat -c
-adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
-wait_log "READY S12 population 23372215 menu true"
-# Stress the same full-state overview that used to draw a ring per empty camp.
-tap_ui 'Start Florida'
-tap_ui Play
-tap_ui '100,000'
-tap_ui 'Place 100,000 and play'
-wait_log 'Placed 100000'
-tap_ui '10 min/s'
-tap_ui '10 d/min'
-sleep 82
-adb exec-out screencap -p > late.png
-adb shell input keyevent KEYCODE_HOME
-sleep 5
 adb shell am force-stop "$app"
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"

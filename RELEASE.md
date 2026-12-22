@@ -1,6 +1,5 @@
-## Zombie City Atlas 5.8.0 · Living World
+## Zombie City Atlas 5.9.0 · Civilization Collapse
 
-Local infrastructure and settlement patterns now shape how residents react to danger. Watch early departures, congestion and alarm spread across adjoining places.
-Read the map through outbreak contours, refugee columns and military convoys. Open Explore → Living world to compare communities and trace people on the road.
-
-Abandoned shelters no longer cover the map. Zoom in for occupied shelters or use Fronts for overrun markers. The last civilian loss now links to the run report.
+Power failures slow traffic and reduce clinic capacity. Crowded host communities consume supplies. Relief convoys draw on neighboring depots and can turn back.
+Regional authorities escalate from alert to emergency and continuity operations using existing reserves. Watch civilian departures and isolated communities through Explore → Civil defense.
+Choose the Services map to find disrupted infrastructure, shelter crises and isolated survivors. Conditions update hourly and can recover after containment.
