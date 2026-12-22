@@ -26,7 +26,7 @@ adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-5.9.0.apk
+adb install ZombieCity-6.0.0.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -163,8 +163,23 @@ tap_ui "Last lights"
 tap_ui "Play outbreak history"
 tap_ui "Return to live map"
 tap_ui Explore
+tap_ui "Response"
 tap_ui "Civil defense"
 tap_ui Done
+tap_ui Explore
+tap_ui "Response"
+tap_ui "Siege desk"
+tap_ui Done
+tap_ui Explore
+tap_ui "City watch"
+tap_ui "Follow Miami"
+tap_ui Done
+tap_ui Explore
+tap_ui Lifelines
+tap_ui "View network"
+tap_ui Explore
+tap_ui Lifelines
+tap_ui "Return to mixed map"
 tap_ui Tune
 tap_ui Done
 tap_ui Status
@@ -220,7 +235,7 @@ tap_ui 'Place 100,000 and play'
 wait_log 'Placed 100000'
 tap_ui '10 min/s'
 tap_ui '10 d/min'
-sleep 82
+sleep 110
 adb exec-out screencap -p > late.png
 adb shell input keyevent KEYCODE_HOME
 sleep 5
@@ -245,8 +260,12 @@ adb exec-out screencap -p > reports.png
 # A moving ticker can prevent uiautomator from ever returning fresh bounds.
 adb shell input keyevent KEYCODE_HOME
 wait_log 'Saved tick'
+adb shell am force-stop "$app"
+adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
-sleep 4
+wait_log "READY S12 population 23372215 menu true"
+tap_ui 'Saved games'
+wait_log "READY WORLD population 8218063962 menu false restored true tick"
 tap_ui World
 tap_ui 'Scheduled flights'
 tap_ui Done
