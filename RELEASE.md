@@ -1,14 +1,17 @@
-## Android 3.7.0 · A City That Fights Back
+## Android 3.8.0 · City Under Siege
 
-Install **ZombieCity-3.7.0.apk** and choose **New Game**. Earlier saves are incompatible with the revised city layouts.
+Install **ZombieCity-3.8.0.apk** and choose **New Game**. The revised layouts require a fresh save. This is the native Java Android version.
 
-Try placing two groups of civilians on opposite sides of a large idle horde. Follow the groups through **Fronts** or draw them back together with **Tools → Signals → Siren**.
+### Try an evacuation
 
-- Hordes weigh crowd size, distance, existing zombies and defenders. Idle packs of at least twelve can split when two crowds separate. A new branch resists distant noise briefly. Sirens and close encounters still matter.
-- Civilians trapped against obstacles check side exits for zombies, congestion and defenders. They can route around a wall to reach an officer or soldier.
-- Police and soldiers can back up each other and withdraw together. Loaded, healthy defenders cover retreating teammates, who fan out on the way back. Posted and player-controlled units retain their orders.
-- Recorded escapes require an actual move out of danger to a living defender. Check the timeline and survivor stories for named escapes and defenders lost under pressure. Fronts shows changes in district zombie counts between the last two ten-second samples.
-- Districts can generate new four-building blocks with open pedestrian crossings, from narrow market lanes to wider campus greens and warehouse yards.
-- Large-city work includes fewer repeated warnings, staggered movement reviews, tighter target searches and a single pass for simultaneous horde surges. Very large battles can still slow the simulation.
+Place civilians near a wide road, station police nearby and put a mixed zombie group at one end. Open **Tools → Signals → Evac lane** and tap the road. Free units can take staggered posts along the escape route. If nobody is available, civilians still get a rally point. The tactical map marks the exit in cyan.
 
-Outbreaks still begin only with player placement and spread through bites. No waves or scripted outbreak events.
+- Police and soldiers can request backup, withdraw together and put temporary barricades on clear shoulders. Ambulances can take a seriously injured survivor back once a return route is confirmed.
+- Use **Signals → Resupply** on a police station, safe zone or survivor base. A convoy heading into a large crowd can get an extra Humvee.
+- Armed bands can fortify outdoor compounds. Members collect nearby ammunition and request help from military stocks. Workshops pause during attacks. A surrounded defense that stays out of ammunition can fall.
+- Survivors look for injured companions more regularly. Hordes regroup across clear ground, probe around blocked flanks, investigate abandoned defenses and leave scars when they break through in force.
+- County Roads has more villages, outlying settlements and cross-country links. Town size affects street layouts. Commercial, industrial and suburban blocks have different alley and yard layouts.
+- Cycle the map overlay to **Living population** or **Street control**. Inspect a unit to see local numbers. Wide views scroll farther and close views stop sooner.
+- The simulation packs crowd categories into the spatial index, shares walking routes, distributes street threat checks across workers on large maps and spends less time on distant, calm civilians.
+
+Only player placement and bites introduce zombies. No waves or timed invasions. Large cities still depend on device memory and CPU speed.
