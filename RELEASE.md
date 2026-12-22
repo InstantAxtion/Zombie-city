@@ -1,12 +1,10 @@
-## Zombie City Atlas 4.4.0 · Breaking Point
+## Zombie City Atlas 4.5.0 · Holdfast
 
-Place zombies and press Play. No commands required. Try one in a busy city for an uncertain beginning or 10,000 to watch a major response.
+Start a Florida outbreak, press Play and watch the response.
 
-- Watch battle rings and local zombie trends. Regional markers show collapse (!), overrun (×) and recovery (✓).
-- Open **Reports → Regional timeline** for the latest 96 changes. Tap an entry to visit the location. Counts are regional snapshots. Travelers join local totals on arrival.
-- Scattered sightings in crowds can delay detection. Only placement and infections create zombies.
-- Responders protect reserves and stage troops near threatened approaches. Rested detachments can reinforce other towns.
-- After six clear hours, displaced groups can gradually settle in safer areas. Housing is reserved in transit. Groups represent populations, not individual families.
-- The map reuses drawing data between frames. The simulation and map remain separate performance costs.
+- Field reports track shifts in fighting, rescues, losses and changes in the worst affected town. Open Reports → Field reports to revisit a location.
+- Guard detachments can support a neighboring fight. Prepared lines rotate personnel and conserve ammunition. Exposed units can retreat.
+- Community shelters can issue medical supplies or relocate residents to nearby camps. Seats are reserved while groups travel.
+- Empty towns send hordes along open walking routes toward occupied locations. Automatic dispatch reuses road geometry and stops searching when farther donors cannot improve the response.
 
-Install over Atlas 4.3.0. Prior timeline events cannot be reconstructed from older saves. Automatic update checks are optional under Updates. Android prompts before installation.
+Install over 4.4.0. The incident history begins collecting new details after upgrade. No scripted waves or automatic zombie spawns.
