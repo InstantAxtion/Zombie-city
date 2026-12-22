@@ -1,6 +1,6 @@
-## Zombie City Atlas 6.1.0 · Holdouts
+## Zombie City Atlas 6.2.0 · Breaking Point
 
-Organized communities send help to isolated neighbors. Follow aid traffic and see which rescue efforts reach a safe destination. Responders now reassess sieges, reinforce threatened places and retreat from untenable positions.
-Pin places in Status and use City watch to follow evacuations, local blackouts, approaching hordes and relief. Skip to the next major local change without moving the camera. The live game always starts with your own placement.
-
-Crowded maps use grouped heat and fewer markers. Watch the Lifelines map for rescue parties and defensive movements. Explore now separates Watch, Response and History. Rural map sectors show direction and distance from the local station. Places to try suggests openings using the actual local network.
+Select Story pace in the speed menu to race through quieter stretches at five days per minute. Breaking news briefly slows playback to ten game minutes per second. The camera stays with you. You still choose every initial outbreak.
+Tap a headline or open Reports → City dispatches. Follow up to 16 places through evacuations, last stands, relief and recovery. Illustrated timelines keep each opening and the latest developments with your save.
+Watch for rescue and defense effects on the map. Approaching hordes show their direction. Roads draw in batches and Android 10+ can reuse layers when the view holds still.
+Settings → Performance offers three refresh targets and a rolling readout of drawing and simulation wait times. The clock worker prepares map counts, tracks arrivals by deadline and updates traveling populations as they change.

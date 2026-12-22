@@ -26,7 +26,7 @@ adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-6.0.0.apk
+adb install ZombieCity-6.1.0.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -144,6 +144,7 @@ adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
 wait_log "READY S12 population 23372215 menu true"
 sleep 3
 tap_ui Settings
+tap_ui Performance
 tap_ui Benchmark
 wait_log 'BENCH Florida'
 adb shell input keyevent 4
@@ -180,6 +181,9 @@ tap_ui "View network"
 tap_ui Explore
 tap_ui Lifelines
 tap_ui "Return to mixed map"
+tap_ui Explore
+tap_ui "City dispatches"
+tap_ui Done
 tap_ui Tune
 tap_ui Done
 tap_ui Status
@@ -196,6 +200,9 @@ adb logcat -d -s Atlas:I | grep -E "Audio stream active|Sound output unavailable
 tap_ui Reports
 adb exec-out screencap -p > reports.png
 tap_ui "Local dispatch"
+tap_ui Done
+tap_ui Reports
+tap_ui "City dispatches"
 adb exec-out screencap -p > dispatch.png
 tap_ui Done
 tap_ui Reports
@@ -235,7 +242,9 @@ tap_ui 'Place 100,000 and play'
 wait_log 'Placed 100000'
 tap_ui '10 min/s'
 tap_ui '10 d/min'
+adb shell dumpsys gfxinfo "$app" reset >/dev/null
 sleep 110
+adb shell dumpsys gfxinfo "$app" | grep -E "Total frames rendered|Janky frames|percentile:" | head -12 || true
 adb exec-out screencap -p > late.png
 adb shell input keyevent KEYCODE_HOME
 sleep 5
