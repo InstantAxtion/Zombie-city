@@ -1,0 +1,7 @@
+day 1 trips 15832 full 0.9701 indexed 0.7510 ms
+day 2 trips 29929 full 1.5709 indexed 1.2383 ms
+day 3 trips 44562 full 1.5148 indexed 1.3706 ms
+day 4 trips 60305 full 1.9587 indexed 1.8110 ms
+day 5 trips 78072 full 2.4551 indexed 2.4370 ms
+day 6 trips 91614 full 2.8154 indexed 2.9658 ms
+day 7 trips 99421 full 2.9956 indexed 3.2616 ms
