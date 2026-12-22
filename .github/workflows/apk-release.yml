@@ -38,7 +38,7 @@ jobs:
             "$sdk/zipalign" -c -P 16 4 "$apk"
             "$sdk/aapt" dump badging "$apk" > package.txt
             app=com.instantaxtion.zombiesandbox.mobile
-            if [[ "$version" == 4.* ]]; then app=com.instantaxtion.zombiesandbox.atlas; fi
+            if [[ "$version" == 4.* || "$version" == 5.* ]]; then app=com.instantaxtion.zombiesandbox.atlas; fi
             grep -F "package: name='$app'" package.txt
             grep -F "versionName='$version'" package.txt
           fi
@@ -52,4 +52,7 @@ jobs:
           extra=()
           if [[ -s florida.png ]]; then extra+=(florida.png); fi
           if [[ -s reports.png ]]; then extra+=(reports.png); fi
-          gh release create "zcs-v$version" "$apk" "ZombieCitySandbox-$version-source.zip" SHA256SUMS.txt menu.png "${extra[@]}" --latest "${flags[@]}" --target "$GITHUB_SHA" --title "Zombie City Sandbox $version" --notes-file RELEASE.md
+          latest=$(gh release view --json tagName -q .tagName)
+          promote=true
+          if [[ "$latest" == zcs-v* ]] && [[ "$(printf '%s\n' "${latest#zcs-v}" "$version" | sort -V | tail -1)" != "$version" ]]; then promote=false; fi
+          gh release create "zcs-v$version" "$apk" "ZombieCitySandbox-$version-source.zip" SHA256SUMS.txt menu.png "${extra[@]}" --latest="$promote" "${flags[@]}" --target "$GITHUB_SHA" --title "Zombie City Sandbox $version" --notes-file RELEASE.md
