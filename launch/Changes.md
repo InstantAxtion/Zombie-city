@@ -1,4 +1,4 @@
-# Signal Fires · Android release guide
+# Breaking Point · Android release guide
 
 These builds are standalone updates to the Atlas package. Install only the newest APK if you want all of the features. The original 3.8 Classic app remains separate.
 
@@ -8,6 +8,7 @@ These builds are standalone updates to the Atlas package. Install only the newes
 | [5.9 Civilization Collapse](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v5.9.0) | Use Explore → Response → Civil defense → Services map after several simulated hours. A region can mobilize reserves and still lose power, clinic capacity and transport access. Check whether relief columns arrive. |
 | [6.0 Signal Fires](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v6.0.0) | Try the original music and event sounds in Settings. Start in Miami and watch the map clear its editing buttons as time starts. Tap a headline for an illustrated incident, or use Reports → Local dispatch. Pause to place more zombies. |
 | [6.1 Holdouts](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v6.1.0) | Open Explore → Watch → Lifelines. See community transfers, defenses and withdrawals. Use City watch to follow a town and stop on its next major change. |
+| [6.2 Breaking Point](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v6.2.0) | Pick Story pace under the clock. Tap a dispatch to read the history of the same community. See [playback and performance](Playback.md) for the map key and measurements. |
 
 ## Reading the map
 

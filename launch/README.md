@@ -1,8 +1,8 @@
 # Zombie City Atlas · Android launch kit
 
-[Release guide and seven-day test](Changes.md)
+[Release guide and seven-day test](Changes.md) · [How to watch a city and measure performance](Playback.md)
 
-[Play 6.1.0](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.1.0/ZombieCity-6.1.0.apk) · [Simulation trials](Balance.md) · [Source archive](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.1.0/ZombieCitySandbox-6.1.0-source.zip)
+[Play 6.2.0](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.2.0/ZombieCity-6.2.0.apk) · [Simulation trials](Balance.md) · [Source archive](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.2.0/ZombieCitySandbox-6.2.0-source.zip)
 
 ## Draft store listing
 
@@ -13,6 +13,8 @@ Place one zombie or a million. Watch the world respond.
 How long would Miami hold out? Drop zombies into a neighborhood, press Play and watch the first ambulance arrive. As hospitals fill, crews divert to other towns. Police call for help. Families flee along roads that could carry the outbreak with them.
 
 Start in Florida or zoom out to the world. Follow a single city's changing fortunes, trace an outbreak across borders or watch the last evacuation route come under pressure. You decide where it begins. Everyone on the map acts on their own.
+
+Try Story pace to speed through quiet stretches and pause on a headline yourself. Open City dispatches to see who made it out and which neighborhoods recovered.
 
 Wonder how much difference travel makes? Open Parallel Worlds and compare two versions of the next 48 hours without losing your place. Share the story of the run with a friend.
 
@@ -43,7 +45,7 @@ The GitHub game is already free. Test demand for a distinctly described supporte
 
 ## Prepare a separate offline project
 
-Extract the 6.1.0 source archive. Use its directory containing AndroidManifest.xml as the first argument and a new sibling directory as the second. Use Python 3, JDK 17 and Android SDK 36.
+Extract the 6.2.0 source archive. Use its directory containing AndroidManifest.xml as the first argument and a new sibling directory as the second. Use Python 3, JDK 17 and Android SDK 36.
 
 ```sh
 python3 prepare_play.py extracted-source atlas-offline
