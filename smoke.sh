@@ -26,7 +26,7 @@ adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-4.6.0.apk
+adb install ZombieCity-4.8.0.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -147,9 +147,8 @@ adb shell input keyevent 4
 sleep 2
 tap_ui "Start Florida"
 wait_log "Florida board opened"
-tap_ui "Quick setup"
-tap_ui Done
 tap_ui Explore
+tap_ui "After action"
 tap_ui Done
 tap_ui Tune
 tap_ui Done

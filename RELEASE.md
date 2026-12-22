@@ -1,6 +1,6 @@
-## Zombie City Atlas 4.7.0 · First Contact
+## Zombie City Atlas 4.9.0 · After Action
 
-Choose your starting conditions from a redesigned home screen. Explore brings outbreak tools and reports together.
+Review the outbreak as a documentary, see the places and people affected, and choose whether to share your report.
 
 Tap Start Florida or Start World to begin. Place zombies manually and press Play. Explore opens the reports and tools. No scripted outbreaks.
 
