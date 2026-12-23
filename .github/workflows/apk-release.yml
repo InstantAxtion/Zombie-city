@@ -38,7 +38,7 @@ jobs:
             "$sdk/zipalign" -c -P 16 4 "$apk"
             "$sdk/aapt" dump badging "$apk" > package.txt
             app=com.instantaxtion.zombiesandbox.mobile
-            if [[ "$version" == 4.* || "$version" == 5.* || "$version" == 6.* ]]; then app=com.instantaxtion.zombiesandbox.atlas; fi
+            if [[ "$version" == 4.* || "$version" == 5.* || "$version" == 6.* || "$version" == 7.* ]]; then app=com.instantaxtion.zombiesandbox.atlas; fi
             grep -F "package: name='$app'" package.txt
             grep -F "versionName='$version'" package.txt
           fi
