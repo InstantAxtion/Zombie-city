@@ -1,7 +1,7 @@
-## Zombie City Atlas 6.3.0 · Aftershock
+## Zombie City Atlas 6.4.0 · Crossroads
 
-Watch the selected city from street level in a symbolic animated strip. Look for battle arcs, people evacuating in pairs, military convoys, moving horde tails and skylines changing as communities fall or recover. Story pace accelerates quiet stretches below five percent survivors. Tap the counters to find Last lights.
-Local authorities prioritize evacuation corridors, shelters or entry screening. Evacuees account for congestion and people already headed to refuge. Responders prepare temporary positions, send supplies and help neighboring communities recover. Regional policies are fictional.
-Choose Play → Outbreak recipes to change zombie behavior and government readiness. Share a starting code or shuffle conditions. Run archive compares your latest 24 runs and After action shows milestones. Only you place the first zombies.
-Drag the timeline in Reports to check earlier counts. The animated home screen opens your archive directly. Settings puts playback and map options together.
-Busy maps use bounded heat textures and cached geography. The engine indexes high priority movements and exposure risks. On supported Android devices, a busy clock can leave the last complete frame on screen without blocking a redraw.
+Open the Opening book on the title screen to preview ten sandbox starts. Try two strains in the same Miami neighborhood or follow travel from São Paulo, London, Tokyo, Lagos or Sydney. Customize any start before you place zombies. No waves, timers or automatic outbreaks.
+Reports → City journeys traces civilian travel from your first outbreak through up to five connected places. Play an illustrated journal of departures, arrivals, blackouts and recoveries. Choose Follow its journeys in Status to track a second community without moving your camera.
+The faster setup screen puts the placement quantity near the top. Save and return is easier to find. Settings → Map details includes Reduce motion.
+Road classification, city ranking and shoreline preparation now run during background loading. The map draws smaller heat regions and uses a compact index for dangerous travel and emergency traffic.
+Settings → Performance → Measure next playback records new draws, clock progress, battery readings and Android thermal status when available. Play, pause and return there to review or copy your report. Recording is optional and local.

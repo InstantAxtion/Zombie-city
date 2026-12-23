@@ -26,7 +26,7 @@ adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-6.2.0.apk
+adb install ZombieCity-6.3.0.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -90,7 +90,7 @@ for attempt in range(9):
   time.sleep(2)
   continue
  for n in nodes:
-  if n.get('text','').lower()!=needle.lower():continue
+  if n.get('text','').lower().split()!=needle.lower().split():continue
   x,y,r,b=bounds(n)
   if b<=y or r<=x:continue
   print('Tap',needle,n.get('bounds'))
@@ -121,6 +121,9 @@ adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
 wait_log "READY S12 population 23372215 menu true"
 sleep 3
 adb exec-out screencap -p > menu.png
+tap_ui "Opening book"
+tap_ui "Miami   ·   Slow burn"
+tap_ui Done
 tap_ui Settings
 adb exec-out screencap -p > settings.png
 tap_ui Updates
@@ -143,6 +146,9 @@ adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
 wait_log "READY S12 population 23372215 menu true"
 sleep 3
+tap_ui Settings
+tap_ui Performance
+tap_ui "Measure next playback"
 tap_ui Settings
 tap_ui Performance
 tap_ui Benchmark
@@ -204,6 +210,10 @@ tap_ui "Local dispatch"
 tap_ui Done
 tap_ui Reports
 tap_ui "City dispatches"
+tap_ui Done
+tap_ui Reports
+tap_ui "City journeys"
+tap_ui "Play journey"
 adb exec-out screencap -p > dispatch.png
 tap_ui Done
 tap_ui Reports
@@ -219,6 +229,10 @@ tap_ui Done
 tap_ui Reports
 tap_ui "Outbreak chronicle"
 tap_ui Done
+tap_ui Menu
+tap_ui Settings
+tap_ui Performance
+tap_ui "Copy report"
 adb shell input keyevent KEYCODE_HOME
 wait_log 'Saved tick'
 adb shell am force-stop "$app"
