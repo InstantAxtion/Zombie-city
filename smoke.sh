@@ -35,7 +35,7 @@ adb shell settings put global animator_duration_scale 1
 sleep 8
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-6.4.0.apk
+adb install ZombieCity-7.0.0.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -123,6 +123,22 @@ measure(){
     adb shell dumpsys gfxinfo "$app" > "$RUNNER_TEMP/frames-$1.txt"
     grep -E "Total frames rendered|Janky frames|percentile:" "$RUNNER_TEMP/frames-$1.txt" | head -12
     grep -E 'Total frames rendered: [1-9]' "$RUNNER_TEMP/frames-$1.txt" >/dev/null
+    adb shell dumpsys gfxinfo "$app" framestats > "$RUNNER_TEMP/pipeline-$1.txt"
+    python3 - "$RUNNER_TEMP/pipeline-$1.txt" <<'STAGES'
+import sys,statistics as st
+samples={"record":[], "render":[], "finish":[]}
+for line in open(sys.argv[1]):
+ parts=line.strip().split(",")
+ if parts[0]=="Flags": fields=parts
+ if parts[0]!="0" or "fields" not in locals(): continue
+ row=dict(zip(fields,parts))
+ for k,a,b in [("record","DrawStart","SyncQueued"),("render","IssueDrawCommandsStart","SwapBuffers"),("finish","SwapBuffers","FrameCompleted")]:
+  if a in row and b in row and row[a].isdigit() and row[b].isdigit():
+   d=(int(row[b])-int(row[a]))/1e6
+   if 0<=d<5000: samples[k].append(d)
+for k,v in samples.items():
+ if v:print("FRAME STAGE",k,len(v),"median ms",round(st.median(v),2),"p95 ms",round(sorted(v)[int(.95*len(v))],2))
+STAGES
     adb shell dumpsys meminfo "$app" | grep -E "TOTAL PSS|Java Heap:|Graphics:" || true
 }
 # Save a full outbreak on the preceding release and upgrade it in place.
@@ -133,7 +149,7 @@ tap_ui 'Place 100,000 and play'
 wait_log 'Placed 100000'
 tap_ui '10 min/s'
 tap_ui '10 d/min'
-measure 640
+measure 700
 adb shell input keyevent KEYCODE_HOME
 wait_log 'Saved tick'
 adb shell am force-stop "$app"
@@ -292,10 +308,17 @@ tap_ui 'Place 100,000 and play'
 wait_log 'Placed 100000'
 tap_ui '10 min/s'
 tap_ui '10 d/min'
-measure 700
+measure 701
+adb logcat -d -s Atlas:I | grep 'Overview composition' | tail -10 || true
+# Block a release if this APK renders fewer frames than its predecessor
+# on the same AVD and manual opening, even when the interaction checks pass.
+frames() { awk '/Total frames rendered:/ {print $4;exit}' "$RUNNER_TEMP/frames-$1.txt"; }
+oldframes=$(frames 700)
+newframes=$(frames 701)
+echo "Frame comparison $oldframes to $newframes"
 adb exec-out screencap -p > fronts.png
 sleep 65
-echo "FRAME WINDOW 700 extended"
+echo "FRAME WINDOW 701 extended"
 adb shell dumpsys gfxinfo "$app" | grep -E "Total frames rendered|Janky frames|percentile:" | head -12 || true
 adb exec-out screencap -p > late.png
 adb shell dumpsys meminfo "$app" | grep -E "TOTAL PSS|Java Heap:|Graphics:" || true
@@ -375,3 +398,5 @@ class ScreenCheck {
 }
 JAVA
 java "$RUNNER_TEMP/ScreenCheck.java" menu.png settings.png setup.png florida.png dispatch.png reports.png late.png live.png fronts.png
+
+test "$newframes" -ge "$oldframes"
