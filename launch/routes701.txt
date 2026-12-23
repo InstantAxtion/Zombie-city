@@ -1,0 +1,3 @@
+S12 equal 1200 paired full searches. old CPU 529031452 new CPU 416776192
+ID equal 60 paired full searches. old CPU 0 new CPU 0
+WORLD equal 60 paired full searches. old CPU 0 new CPU 0

@@ -1,0 +1,9 @@
+S12 equal 1200 paired full searches. old CPU 943448959 new CPU 778617821
+ID equal 60 paired full searches. old CPU 0 new CPU 0
+WORLD equal 60 paired full searches. old CPU 0 new CPU 0
+S12 equal 1200 paired full searches. old CPU 508196465 new CPU 460312463
+ID equal 60 paired full searches. old CPU 0 new CPU 0
+WORLD equal 60 paired full searches. old CPU 0 new CPU 0
+S12 equal 1200 paired full searches. old CPU 577815217 new CPU 496434626
+ID equal 60 paired full searches. old CPU 0 new CPU 0
+WORLD equal 60 paired full searches. old CPU 0 new CPU 0

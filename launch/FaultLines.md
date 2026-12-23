@@ -2,6 +2,8 @@
 
 [Android APK](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v7.0.0/ZombieCity-7.0.0.apk) · [Source zip](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v7.0.0/ZombieCitySandbox-7.0.0-source.zip) · [Checksums and screenshots](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v7.0.0)
 
+[7.0.1 performance patch](Playback701.md) · [Download the updated APK](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v7.0.1/ZombieCity-7.0.1.apk)
+
 **Use a fresh map for the new patrol distribution.** The APK updates the signed Atlas app on Android 8 and newer. Classic 3.8 remains separate. Existing saves retain the positions of their original responders. Locations from old saves start at neutral readiness.
 
 ## Three ways to play
@@ -42,6 +44,8 @@ Two previous-version checkpoints restored at tick 576 and matched a fresh serial
 [Florida](long-S12.txt) · [World](long-WORLD.txt) · [Stress log](stress70.txt) · [Endurance](Endurance.java) · [Upgrade](Upgrade70.java) · [Stress](Stress.java)
 
 ### What changed in Miami
+
+![Miami containment and Guard presence in eight paired starts at each of nine sizes](miami.svg)
 
 The standard Miami test uses nine quantities with seeds 1–8 at each quantity. Each session advances for up to one simulated day, ending earlier if there are no zombies or carriers. Both releases use the same sites and seed numbers. Changed simulation rules can still produce different decisions.
 
