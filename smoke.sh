@@ -2,7 +2,7 @@
 set -euo pipefail
 apk=$1
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-image="system-images;android-35;google_apis;x86_64"
+image="system-images;android-35;default;x86_64"
 sdkmanager --install "emulator" "$image" >/dev/null
 export ANDROID_USER_HOME="$HOME/.android"
 export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
@@ -18,9 +18,9 @@ adb start-server
 function adb() {
     timeout --kill-after=4s 50s "$ANDROID_HOME/platform-tools/adb" "$@"
 }
-emulator @citytest -feature -Vulkan -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -memory 2560 -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+emulator @citytest -feature -Vulkan -no-window -no-audio -no-snapshot -no-boot-anim -gpu software -memory 3072 -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
-trap 'tail -50 "$RUNNER_TEMP/emulator.log"; adb emu kill || true' EXIT
+trap 'tail -50 "$RUNNER_TEMP/emulator.log" | grep -vE "adb.pubkey|Sending adb public key" || true; adb emu kill || true' EXIT
 for i in {1..90}; do
  kill -0 "$pid"
  if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
@@ -126,6 +126,7 @@ wait_log 'Saved tick'
 adb shell am force-stop "$app"
 adb install -r "$apk"
 adb logcat -c
+adb logcat -T 1 -s Atlas:I AndroidRuntime:E &
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
 wait_log "READY S12 population 23372215 menu true"
 sleep 3
