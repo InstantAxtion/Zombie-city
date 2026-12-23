@@ -14,7 +14,11 @@ printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd" > "$ANDROID
 emulator -list-avds | grep -Fx citytest
 sudo chmod 666 /dev/kvm
 adb start-server
-emulator @citytest -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -memory 3072 -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+# Bound offline-device waits while preserving all install, gameplay and crash assertions.
+function adb() {
+    timeout --kill-after=4s 50s "$ANDROID_HOME/platform-tools/adb" "$@"
+}
+emulator @citytest -feature -Vulkan -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -memory 2560 -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
 trap 'tail -50 "$RUNNER_TEMP/emulator.log"; adb emu kill || true' EXIT
 for i in {1..90}; do
@@ -24,6 +28,11 @@ for i in {1..90}; do
 done
 adb shell getprop ro.build.version.sdk
 adb shell input keyevent 82
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 1
+# Do not let background launcher setup interrupt the first upgrade.
+sleep 8
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
 adb install ZombieCity-6.3.0.apk
@@ -76,7 +85,7 @@ tap_ui(){
 import sys,subprocess,re,time,xml.etree.ElementTree as ET
 needle=sys.argv[1]
 def adb(*args):
- return subprocess.check_output(['adb',*args]).decode('utf8','replace')
+ return subprocess.check_output(['adb',*args],timeout=38).decode('utf8','replace')
 for attempt in range(9):
  adb('shell','uiautomator','dump','/sdcard/atlas-ui.xml')
  data=adb('exec-out','cat','/sdcard/atlas-ui.xml')
@@ -104,7 +113,7 @@ for attempt in range(9):
 print('Missing target',needle,[(n.get('text'),n.get('bounds')) for n in nodes][:60])
 sys.exit(1)
 PY
- sleep 2
+ sleep 1
 }
 # Save an actual prior outbreak before upgrading the package.
 tap_ui 'Start Florida'
