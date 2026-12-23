@@ -35,7 +35,7 @@ adb shell settings put global animator_duration_scale 1
 sleep 8
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-6.3.0.apk
+adb install ZombieCity-6.4.0.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -115,12 +115,25 @@ sys.exit(1)
 PY
  sleep 1
 }
-# Save an actual prior outbreak before upgrading the package.
+# Compare identical manual Florida settings on one AVD. The two runs use fresh seeds.
+measure(){
+    echo "FRAME WINDOW $1 45s"
+    adb shell dumpsys gfxinfo "$app" reset >/dev/null
+    sleep 45
+    adb shell dumpsys gfxinfo "$app" > "$RUNNER_TEMP/frames-$1.txt"
+    grep -E "Total frames rendered|Janky frames|percentile:" "$RUNNER_TEMP/frames-$1.txt" | head -12
+    grep -E 'Total frames rendered: [1-9]' "$RUNNER_TEMP/frames-$1.txt" >/dev/null
+    adb shell dumpsys meminfo "$app" | grep -E "TOTAL PSS|Java Heap:|Graphics:" || true
+}
+# Save a full outbreak on the preceding release and upgrade it in place.
 tap_ui 'Start Florida'
-tap_ui 'Place Z'
 tap_ui Play
-wait_log 'Clock started'
-sleep 3
+tap_ui '100,000'
+tap_ui 'Place 100,000 and play'
+wait_log 'Placed 100000'
+tap_ui '10 min/s'
+tap_ui '10 d/min'
+measure 640
 adb shell input keyevent KEYCODE_HOME
 wait_log 'Saved tick'
 adb shell am force-stop "$app"
@@ -131,6 +144,10 @@ adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
 wait_log "READY S12 population 23372215 menu true"
 sleep 3
 adb exec-out screencap -p > menu.png
+tap_ui "Opening book"
+tap_ui "Surprise me"
+tap_ui "Review and place"
+tap_ui Done
 tap_ui "Opening book"
 tap_ui "Miami   ·   Slow burn"
 tap_ui Done
@@ -168,6 +185,8 @@ sleep 2
 tap_ui "Start Florida"
 wait_log "Florida board opened"
 tap_ui Play
+tap_ui "2,500"
+adb exec-out screencap -p > setup.png
 tap_ui "Outbreak recipes"
 tap_ui Done
 tap_ui Explore
@@ -207,15 +226,17 @@ tap_ui Status
 tap_ui Done
 tap_ui Incoming
 tap_ui Done
-tap_ui "Place Z"
-wait_log "Placed 1000"
 tap_ui Play
+tap_ui "10,000"
+tap_ui "Place 10,000 and play"
+wait_log "Placed 10000"
 wait_log "Clock started"
 sleep 4
 adb exec-out screencap -p > florida.png
 adb logcat -d -s Atlas:I | grep -E "Audio stream active|Sound output unavailable|Audio focus" || true
 tap_ui Reports
-adb exec-out screencap -p > reports.png
+adb exec-out screencap -p > live.png
+wait_log 'Live reports advancing'
 tap_ui "Local dispatch"
 tap_ui Done
 tap_ui Reports
@@ -231,12 +252,15 @@ tap_ui "Run report"
 tap_ui "Run archive"
 tap_ui Done
 tap_ui Reports
+tap_ui History
 tap_ui "Field reports"
 tap_ui Done
 tap_ui Reports
+tap_ui History
 tap_ui "Regional timeline"
 tap_ui Done
 tap_ui Reports
+tap_ui History
 tap_ui "Outbreak chronicle"
 tap_ui Done
 tap_ui Menu
@@ -268,8 +292,10 @@ tap_ui 'Place 100,000 and play'
 wait_log 'Placed 100000'
 tap_ui '10 min/s'
 tap_ui '10 d/min'
-adb shell dumpsys gfxinfo "$app" reset >/dev/null
-sleep 110
+measure 700
+adb exec-out screencap -p > fronts.png
+sleep 65
+echo "FRAME WINDOW 700 extended"
 adb shell dumpsys gfxinfo "$app" | grep -E "Total frames rendered|Janky frames|percentile:" | head -12 || true
 adb exec-out screencap -p > late.png
 adb shell dumpsys meminfo "$app" | grep -E "TOTAL PSS|Java Heap:|Graphics:" || true
@@ -348,4 +374,4 @@ class ScreenCheck {
     }
 }
 JAVA
-java "$RUNNER_TEMP/ScreenCheck.java" menu.png settings.png florida.png dispatch.png reports.png late.png
+java "$RUNNER_TEMP/ScreenCheck.java" menu.png settings.png setup.png florida.png dispatch.png reports.png late.png live.png fronts.png

@@ -1,2 +1,2 @@
-28e68f9a0bfc1526a7a0ae0427f64c0a966bbee2ebd784b0676a5acbc7e24913  ZombieCity-6.4.0.apk
-9051ec0c9e051cbc0ae4bfdb0e83153c4c0890ee62eeec4ed933158cf04a5c70  ZombieCitySandbox-6.4.0-source.zip
+74ea9ddeee6f415c19fd3afe0741e6f92f2a6f7572c0b785126e8e6c5e7fb246  ZombieCity-7.0.0.apk
+879e392fefc1b88039384d96f22e546683283535ae24491a1954c4b6025b89ff  ZombieCitySandbox-7.0.0-source.zip

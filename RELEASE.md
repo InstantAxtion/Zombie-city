@@ -1,7 +1,11 @@
-## Zombie City Atlas 6.4.0 · Crossroads
+## Zombie City Atlas 7.0.0 · Fault Lines
 
-Open the Opening book on the title screen to preview ten sandbox starts. Try two strains in the same Miami neighborhood or follow travel from São Paulo, London, Tokyo, Lagos or Sydney. Customize any start before you place zombies. No waves, timers or automatic outbreaks.
-Reports → City journeys traces civilian travel from your first outbreak through up to five connected places. Play an illustrated journal of departures, arrivals, blackouts and recoveries. Choose Follow its journeys in Status to track a second community without moving your camera.
-The faster setup screen puts the placement quantity near the top. Save and return is easier to find. Settings → Map details includes Reduce motion.
-Road classification, city ranking and shoreline preparation now run during background loading. The map draws smaller heat regions and uses a compact index for dangerous travel and emergency traffic.
-Settings → Performance → Measure next playback records new draws, clock progress, battery readings and Android thermal status when available. Play, pause and return there to review or copy your report. Recording is optional and local.
+Start a **fresh map** for the new balance. Existing Atlas saves keep their patrol positions. Classic 3.8 remains separate.
+
+* Try **Opening book → Jacksonville · Patient zero** with one zombie, or **Miami · Breaking point** with 2,500. Review a random opening with Surprise me, change its rules, then decide whether to place anything. No scripted waves.
+* Local patrols, staggered reserves, regional readiness, pursuit along evacuation routes and pressure on defensive lines change the course of a battle. Police and military responses are autonomous. Direct orders have been removed.
+* Terrain, ferry links, city skylines, advancing hordes, convoys and evacuation traffic carry more of the story. Tap Reports while playing to watch local changes without stopping the clock. Explore opens Watch, Response, History and Data.
+* The clock pauses once at the last civilian. Review the outcome, continue watching or try the same opening with a different seed.
+* Updated clock scheduling, travel indexes and cached map layers. Music responds to combat and the final survivors. Event cues prioritize major developments.
+
+[Player guide and testing notes](https://github.com/InstantAxtion/Zombie-city/blob/zcs-android-releases/launch/FaultLines.md) · [All release files](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v7.0.0)
