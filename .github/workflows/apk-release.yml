@@ -4,18 +4,61 @@ on:
     branches: [zcs-android-releases]
     paths: ['ZombieCity-*.apk', 'smoke.sh']
 permissions:
-  contents: write
+  contents: read
 jobs:
-  release:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check the packaged simulation and full opening matrix
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          src=$(awk '$2 ~ /-source.zip$/ {print $2}' SHA256SUMS.txt)
+          unzip -q "$src" -d "$RUNNER_TEMP/atlas-source"
+          cd "$RUNNER_TEMP/atlas-source"
+          bash test.sh
+          java -Xmx128m -cp build/test com.instantaxtion.zombiesandbox.BalanceTest full
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - name: Android 15 launch and simulation check
-        timeout-minutes: 18
+        timeout-minutes: 22
         run: |
           set -euo pipefail
           sha256sum -c SHA256SUMS.txt
           bash smoke.sh "$(awk 'NR==1 {print $2}' SHA256SUMS.txt)"
+      - name: Preserve Android screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-screens
+          path: |
+            menu.png
+            settings.png
+            setup.png
+            florida.png
+            live.png
+            dispatch.png
+            late.png
+            fronts.png
+            reports.png
+          if-no-files-found: error
+          retention-days: 7
+  release:
+    needs: [simulation, android]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-screens
       - name: Verify and publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,6 +98,7 @@ jobs:
           if [[ -s late.png ]]; then extra+=(late.png); fi
           if [[ -s settings.png ]]; then extra+=(settings.png); fi
           if [[ -s dispatch.png ]]; then extra+=(dispatch.png); fi
+          for image in setup.png live.png fronts.png; do if [[ -s "$image" ]]; then extra+=("$image"); fi; done
           if [[ -s launch/Atlas-6.0-Signal-Fires.mp3 ]]; then extra+=(launch/Atlas-6.0-Signal-Fires.mp3); fi
           latest=$(gh release view --json tagName -q .tagName)
           promote=true
