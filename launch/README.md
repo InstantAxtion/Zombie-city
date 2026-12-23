@@ -2,9 +2,9 @@
 
 [Release guide and seven-day test](Changes.md) · [How to watch a city and measure performance](Playback.md)
 
-[Play 6.3.0](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.3.0/ZombieCity-6.3.0.apk) · [Simulation trials](Balance.md) · [Source archive](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.3.0/ZombieCitySandbox-6.3.0-source.zip)
+[Play 6.4.0](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.4.0/ZombieCity-6.4.0.apk) · [Simulation trials](Balance.md) · [Source archive](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v6.4.0/ZombieCitySandbox-6.4.0-source.zip)
 
-[6.3 visual guide and performance checks](Aftershock.md)
+[6.4 player guide and performance checks](Crossroads.md)
 
 ## Draft store listing
 
@@ -47,7 +47,7 @@ The GitHub game is already free. Test demand for a distinctly described supporte
 
 ## Prepare a separate offline project
 
-Extract the 6.3.0 source archive. Use its directory containing AndroidManifest.xml as the first argument and a new sibling directory as the second. Use Python 3, JDK 17 and Android SDK 36.
+Extract the 6.4.0 source archive. Use its directory containing AndroidManifest.xml as the first argument and a new sibling directory as the second. Use Python 3, JDK 17 and Android SDK 36.
 
 ```sh
 python3 prepare_play.py extracted-source atlas-offline
