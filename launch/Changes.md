@@ -1,4 +1,4 @@
-# Crossroads · Android release guide
+# Fault Lines · Android release guide
 
 These builds are standalone updates to the Atlas package. Install only the newest APK if you want all of the features. The original 3.8 Classic app remains separate.
 
@@ -11,6 +11,7 @@ These builds are standalone updates to the Atlas package. Install only the newes
 | [6.2 Breaking Point](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v6.2.0) | Pick Story pace under the clock. Tap a dispatch to read the history of the same community. See [playback and performance](Playback.md) for the map key and measurements. |
 | [6.3 Aftershock](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v6.3.0) | Try a shared opening, watch a local defense and compare runs. [6.3 guide](Aftershock.md) |
 | [6.4 Crossroads](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v6.4.0) | Preview ten openings or follow real travel outcomes in City journeys. [Release guide and checks](Crossroads.md) |
+| [7.0 Fault Lines](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v7.0.0) | Start a fresh map for distributed patrols. Try Jacksonville with one zombie and tap Reports during play. [Guide and measurements](FaultLines.md) |
 
 ## Reading the map
 

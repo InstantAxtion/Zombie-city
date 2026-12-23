@@ -1,0 +1,49 @@
+0 Gainesville 1 139 34 2 0 0
+348 Jacksonville 1 104 44 7 0 0
+549 Tampa 1 108 40 2 0 0
+772 Tallahassee 1 115 31 6 0 0
+1027 Key West 1 129 73 3 0 0
+1097 Orlando 1 97 103 13 0 0
+0 Gainesville 2 103 19 1 0 0
+348 Jacksonville 2 65 288 50 8 14
+549 Tampa 2 110 23 2 0 0
+772 Tallahassee 2 116 11 1 0 0
+1027 Key West 2 97 36 2 0 0
+1097 Orlando 2 82 136 20 0 0
+0 Gainesville 3 139 14 1 0 0
+348 Jacksonville 3 88 191 26 0 0
+549 Tampa 3 111 4 1 0 0
+772 Tallahassee 3 119 4 1 0 0
+1027 Key West 3 123 18 1 0 0
+1097 Orlando 3 105 4 1 0 0
+0 Gainesville 4 105 23 2 0 0
+348 Jacksonville 4 120 9 1 0 0
+549 Tampa 4 145 15 1 0 0
+772 Tallahassee 4 90 35 3 0 0
+1027 Key West 4 122 12 1 0 0
+1097 Orlando 4 88 95 9 0 0
+0 Gainesville 5 141 32 3 0 0
+348 Jacksonville 5 80 122 18 0 0
+549 Tampa 5 75 186 29 0 0
+772 Tallahassee 5 91 145 19 0 0
+1027 Key West 5 121 70 4 0 0
+1097 Orlando 5 103 91 7 0 0
+0 Gainesville 6 105 44 2 0 0
+348 Jacksonville 6 73 210 65 0 0
+549 Tampa 6 78 68 16 0 0
+772 Tallahassee 6 134 23 1 0 0
+1027 Key West 6 118 29 2 0 0
+1097 Orlando 6 126 18 1 0 0
+0 Gainesville 7 142 9 1 0 0
+348 Jacksonville 7 64 247 32 0 0
+549 Tampa 7 110 41 2 0 0
+772 Tallahassee 7 104 45 1 0 0
+1027 Key West 7 115 14 1 0 0
+1097 Orlando 7 109 18 1 0 0
+0 Gainesville 8 97 30 2 0 0
+348 Jacksonville 8 125 20 1 0 0
+549 Tampa 8 102 27 1 0 0
+772 Tallahassee 8 77 70 3 0 0
+1027 Key West 8 118 13 1 0 0
+1097 Orlando 8 96 42 2 0 0
+runs 48 day1active 1

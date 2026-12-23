@@ -1,0 +1,12 @@
+Miami Slow burn site 900 size 1250 seed 63001 endTick 58 peakZ 1250 exposedSitesMax 8 firstOutsideMin 15 now  60m=3Z+945I 290m=0Z+0I
+Miami Sprinters site 900 size 1250 seed 63001 endTick -1 peakZ 4607484 exposedSitesMax 175 firstOutsideMin 15 now  60m=3450Z+1051I 360m=271801Z+38282I 1440m=4607484Z+19705I
+Key West The long bridge site 1027 size 500 seed 63001 endTick 169 peakZ 500 exposedSitesMax 5 firstOutsideMin 25 now  60m=33Z+695I 360m=11Z+108I 845m=0Z+0I
+Orlando No roaming site 1097 size 5000 seed 63001 endTick -1 peakZ 1148680 exposedSitesMax 133 firstOutsideMin 10 now  60m=4564Z+14411I 360m=40158Z+26733I 1440m=1148680Z+60811I
+Tampa A fixed horde site 549 size 5000 seed 63001 endTick 47 peakZ 5000 exposedSitesMax 4 firstOutsideMin 25 now  60m=4089Z+0I 235m=0Z+0I
+Jacksonville Patient zero site 348 size 1 seed 2 endTick -1 peakZ 50 exposedSitesMax 15 firstOutsideMin 60 now  60m=3Z+3I 360m=27Z+49I 1440m=8Z+14I
+Miami Breaking point site 900 size 2500 seed 1 endTick -1 peakZ 118898 exposedSitesMax 42 firstOutsideMin 15 now  60m=4164Z+2367I 360m=5354Z+2408I 1440m=118898Z+30911I
+London Departure gate site 2849 size 50000 seed 63001 endTick -1 peakZ 50000 exposedSitesMax 10 firstOutsideMin 10 now  60m=4107Z+67740I 360m=14Z+18528I 1440m=1Z+4I
+Tokyo Rush hour site 4554 size 75000 seed 49854748 endTick -1 peakZ 29894770 exposedSitesMax 11 firstOutsideMin 70 now  60m=165548Z+46806I 360m=10868317Z+759467I 1440m=29853365Z+2506I
+São Paulo Mutual aid site 590 size 50000 seed 1338988 endTick 124 peakZ 50000 exposedSitesMax 6 firstOutsideMin 50 now  60m=2674Z+64515I 360m=14Z+147I 620m=0Z+0I
+Lagos Ground routes site 5592 size 100000 seed 1000732 endTick 115 peakZ 100000 exposedSitesMax 6 firstOutsideMin 45 now  60m=0Z+117152I 360m=5Z+51I 575m=0Z+0I
+Sydney One contact site 221 size 1 seed 1350652 endTick -1 peakZ 58 exposedSitesMax 3 firstOutsideMin 970 now  60m=1Z+13I 360m=2Z+44I 1440m=58Z+648I

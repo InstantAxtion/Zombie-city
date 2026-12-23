@@ -1,0 +1,21 @@
+1152 1482 3.899 17.640 -648603509 326 1321 0
+1440 1584 8.011 27.937 1973936242 481 1383 0
+1728 1668 4.036 15.261 -350628088 506 240 0
+2016 1546 2.121 10.169 -2052437306 468 320 0
+Application samples 1003
+Outbreak.step=108
+Outbreak.arrive=93
+MapStats.update=80
+Atlas.highway=56
+Outbreak.battle=49
+Outbreak.spare=43
+Atlas.bridge=41
+Routes.offer=38
+Outbreak.minutes=33
+Outbreak.time=29
+HordeFlow.draw=28
+Routes.advance=27
+HordeFlow.trails=27
+Outbreak.mobilize=26
+RegionalLife.update=24
+Outbreak.shiftsEnd=20

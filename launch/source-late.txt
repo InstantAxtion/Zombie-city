@@ -1,0 +1,21 @@
+1152 1188 4.140 12.976 2118146707 151 756 0
+1440 1376 10.178 31.222 -1485664726 233 1559 0
+1728 1983 9.821 38.833 509471698 343 1089 0
+2016 1492 3.692 14.389 1092877532 369 409 0
+Application samples 1780
+Routes.offer=232
+Routes.advance=140
+Outbreak.step=111
+Outbreak.spare=105
+Outbreak.battle=104
+Outbreak.arrive=84
+Routes.donor=57
+Outbreak.send=55
+Outbreak.mobilize=54
+Outbreak.minutes=53
+Outbreak$TransitIndex.leg=51
+Outbreak.request=42
+Outbreak.chance=39
+Routes.pop=39
+HordeFlow.draw=33
+RegionalLife.update=33
