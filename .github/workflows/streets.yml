@@ -1,0 +1,37 @@
+name: Zombie City Streets on Android
+on:
+  push:
+    branches: [zcs-android-releases]
+    paths: ['streets/*.apk', 'streets/playtest.sh', 'streets/*source.zip']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify source and signed application
+        working-directory: streets
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          sdk=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$sdk/apksigner" verify --print-certs "$(awk 'NR==1 {print $2}' SHA256SUMS.txt)"
+          unzip -q "$(awk 'NR==2 {print $2}' SHA256SUMS.txt)" -d "$RUNNER_TEMP/src"
+          cd "$RUNNER_TEMP/src"
+          bash test.sh
+      - name: Install and play
+        working-directory: streets
+        run: bash playtest.sh "$(awk 'NR==1 {print $2}' SHA256SUMS.txt)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: streets-playback
+          path: |
+            streets/*.png
+            streets/perf.txt
+          if-no-files-found: warn
+          retention-days: 7
