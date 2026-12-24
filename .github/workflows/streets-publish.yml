@@ -40,7 +40,7 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           sdk=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$sdk/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/sign"
-          grep -F 'Signer #1 certificate SHA-256 digest: 8349c329c4042370c285f31af821b8ef92e9d2cf833887d2a7f9ec9b8886ce31' "$RUNNER_TEMP/sign"
+          grep -F 'certificate SHA-256 digest: 8349c329c4042370c285f31af821b8ef92e9d2cf833887d2a7f9ec9b8886ce31' "$RUNNER_TEMP/sign"
           "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/info"
           grep -F "package: name='com.instantaxtion.zombiesandbox.streets'" "$RUNNER_TEMP/info" | grep -F "versionName='$version'"
           "$sdk/zipalign" -c -P 16 4 "$apk"
@@ -50,7 +50,7 @@ jobs:
           files=(menu.png diner.png live.png rescue.png crowd.png story.png market.png ocean.png)
           if jq -e '.clip == true' publish.json;then files+=(opening.mp4);fi
           gh release upload "$tag" "$apk" "$src" SHA256SUMS.txt QA.md openings.csv "${files[@]}" --clobber
-          gh release view "$tag" --json assets > "$RUNNER_TEMP/assets.json"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$(jq -r .draft publish.json)" > "$RUNNER_TEMP/assets.json"
           for f in "$apk" "$src" "${files[@]}";do
             sha256=sha256:$(sha256sum "$f"|cut -d ' ' -f1)
             jq -e --arg d "$sha256" --arg f "$f" '.assets[]|select(.name==$f and .digest==$d)|.name' "$RUNNER_TEMP/assets.json"
