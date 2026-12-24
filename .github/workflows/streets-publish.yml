@@ -1,0 +1,59 @@
+name: Publish a tested Streets APK
+on:
+  push:
+    branches: [zcs-android-releases]
+    paths: ['streets/publish.json']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            streets
+          sparse-checkout-cone-mode: false
+      - name: Match the draft to the tested Android build
+        working-directory: streets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run=$(jq -r .run publish.json)
+          version=$(jq -r .version publish.json)
+          [[ "$run" =~ ^[0-9]+$ && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag=zcs-v$version
+          apk=ZombieCity-$version.apk
+          src=ZombieCitySandbox-$version-source.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" > "$RUNNER_TEMP/run.json"
+          jq -e '.conclusion=="success" and .head_branch=="zcs-android-releases" and .path==".github/workflows/streets.yml" and .event=="push"' "$RUNNER_TEMP/run.json"
+          sha=$(jq -r .head_sha "$RUNNER_TEMP/run.json")
+          gh release view "$tag" --json isDraft,targetCommitish | jq -e --arg s "$sha" '.isDraft and .targetCommitish==$s'
+          for f in "$apk" "$src" SHA256SUMS.txt; do
+            hash=$(gh api "repos/$GITHUB_REPOSITORY/contents/streets/$f?ref=$sha" --jq .sha)
+            test "$hash" = "$(git hash-object "$f")"
+          done
+          sha256sum -c SHA256SUMS.txt
+          sdk=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$sdk/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/sign"
+          grep -F 'Signer #1 certificate SHA-256 digest: 8349c329c4042370c285f31af821b8ef92e9d2cf833887d2a7f9ec9b8886ce31' "$RUNNER_TEMP/sign"
+          "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/info"
+          grep -F "package: name='com.instantaxtion.zombiesandbox.streets'" "$RUNNER_TEMP/info" | grep -F "versionName='$version'"
+          "$sdk/zipalign" -c -P 16 4 "$apk"
+          gh run download "$run" --pattern 'streets-*' --dir "$RUNNER_TEMP/captures"
+          find "$RUNNER_TEMP/captures" -type f -name '*.png' -size +15k -exec cp '{}' . \;
+          find "$RUNNER_TEMP/captures" -type f -name 'opening.mp4' -size +100k -exec cp '{}' . \;
+          files=(menu.png diner.png live.png rescue.png crowd.png story.png market.png ocean.png)
+          if jq -e '.clip == true' publish.json;then files+=(opening.mp4);fi
+          gh release upload "$tag" "$apk" "$src" SHA256SUMS.txt QA.md openings.csv "${files[@]}" --clobber
+          gh release view "$tag" --json assets > "$RUNNER_TEMP/assets.json"
+          for f in "$apk" "$src" "${files[@]}";do
+            sha256=sha256:$(sha256sum "$f"|cut -d ' ' -f1)
+            jq -e --arg d "$sha256" --arg f "$f" '.assets[]|select(.name==$f and .digest==$d)|.name' "$RUNNER_TEMP/assets.json"
+          done
+          gh release edit "$tag" --notes-file RELEASE.md --draft=false --latest
+          gh release view "$tag" --json url,isDraft
