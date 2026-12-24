@@ -35,7 +35,7 @@ adb shell settings put global animator_duration_scale 1
 sleep 8
 app=com.instantaxtion.zombiesandbox.atlas
 adb install ZombieCity-3.8.0.apk
-adb install ZombieCity-7.0.0.apk
+adb install ZombieCity-7.0.1.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n "$app/com.instantaxtion.zombiesandbox.MainActivity"
@@ -113,7 +113,7 @@ for attempt in range(9):
 print('Missing target',needle,[(n.get('text'),n.get('bounds')) for n in nodes][:60])
 sys.exit(1)
 PY
- sleep 1
+ sleep .4
 }
 # Compare identical manual Florida settings on one AVD. The two runs use fresh seeds.
 measure(){
@@ -149,7 +149,7 @@ tap_ui 'Place 100,000 and play'
 wait_log 'Placed 100000'
 tap_ui '10 min/s'
 tap_ui '10 d/min'
-measure 700
+measure 701
 adb shell input keyevent KEYCODE_HOME
 wait_log 'Saved tick'
 adb shell am force-stop "$app"
@@ -265,6 +265,10 @@ adb exec-out screencap -p > dispatch.png
 tap_ui Done
 tap_ui Reports
 tap_ui "Run report"
+adb exec-out screencap -p > outcome.png
+tap_ui "Defense and evacuations"
+adb exec-out screencap -p > evacuation.png
+tap_ui "Run report"
 tap_ui "Run archive"
 tap_ui Done
 tap_ui Reports
@@ -308,17 +312,17 @@ tap_ui 'Place 100,000 and play'
 wait_log 'Placed 100000'
 tap_ui '10 min/s'
 tap_ui '10 d/min'
-measure 701
+measure 710
 adb logcat -d -s Atlas:I | grep 'Overview composition' | tail -10 || true
 # Block a release if this APK renders fewer frames than its predecessor
 # on the same AVD and manual opening, even when the interaction checks pass.
 frames() { awk '/Total frames rendered:/ {print $4;exit}' "$RUNNER_TEMP/frames-$1.txt"; }
-oldframes=$(frames 700)
-newframes=$(frames 701)
+oldframes=$(frames 701)
+newframes=$(frames 710)
 echo "Frame comparison $oldframes to $newframes"
 adb exec-out screencap -p > fronts.png
 sleep 65
-echo "FRAME WINDOW 701 extended"
+echo "FRAME WINDOW 710 extended"
 adb shell dumpsys gfxinfo "$app" | grep -E "Total frames rendered|Janky frames|percentile:" | head -12 || true
 adb exec-out screencap -p > late.png
 adb shell dumpsys meminfo "$app" | grep -E "TOTAL PSS|Java Heap:|Graphics:" || true
@@ -397,6 +401,6 @@ class ScreenCheck {
     }
 }
 JAVA
-java "$RUNNER_TEMP/ScreenCheck.java" menu.png settings.png setup.png florida.png dispatch.png reports.png late.png live.png fronts.png
+java "$RUNNER_TEMP/ScreenCheck.java" menu.png settings.png setup.png florida.png dispatch.png reports.png late.png live.png fronts.png outcome.png evacuation.png
 
 test "$newframes" -ge "$oldframes"

@@ -47,6 +47,8 @@ jobs:
             late.png
             fronts.png
             reports.png
+            outcome.png
+            evacuation.png
           if-no-files-found: error
           retention-days: 7
   release:
@@ -98,7 +100,7 @@ jobs:
           if [[ -s late.png ]]; then extra+=(late.png); fi
           if [[ -s settings.png ]]; then extra+=(settings.png); fi
           if [[ -s dispatch.png ]]; then extra+=(dispatch.png); fi
-          for image in setup.png live.png fronts.png; do if [[ -s "$image" ]]; then extra+=("$image"); fi; done
+          for image in setup.png live.png fronts.png outcome.png evacuation.png; do if [[ -s "$image" ]]; then extra+=("$image"); fi; done
           if [[ -s launch/Atlas-6.0-Signal-Fires.mp3 ]]; then extra+=(launch/Atlas-6.0-Signal-Fires.mp3); fi
           latest=$(gh release view --json tagName -q .tagName)
           promote=true
