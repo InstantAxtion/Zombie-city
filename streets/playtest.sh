@@ -65,7 +65,8 @@ adb shell input keyevent KEYCODE_MENU
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put secure immersive_mode_confirmations confirmed
-adb install "$apk"
+adb install ../ZombieCity-7.1.0.apk
+adb install ZombieCity-8.0.0.apk
 adb shell pm path "$app"
 adb logcat -c
 
@@ -154,12 +155,56 @@ launch(){
     wait_log "READY $1"
     adb shell pidof "$app"
 }
+sample(){
+    local name=$1
+    echo "Testing $name"
+    adb shell dumpsys gfxinfo "$app" reset >/dev/null
+    adb shell dumpsys SurfaceFlinger --timestats -enable -clear >/dev/null
+    local start=$(date +%s%N)
+    sleep 12
+    local end=$(date +%s%N)
+    adb shell dumpsys SurfaceFlinger --timestats -dump > "$RUNNER_TEMP/timing"
+    adb shell dumpsys SurfaceFlinger --timestats -disable >/dev/null
+    adb shell dumpsys gfxinfo "$app" > "$RUNNER_TEMP/frames"
+    adb shell dumpsys meminfo "$app" > "$RUNNER_TEMP/memory"
+    {
+        echo "Pixel 5 AVD, Android 15, two cores, software graphics, $name"
+        awk -v start="$start" -v end="$end" 'BEGIN{print "Duration",(end-start)/1e9}'
+        grep -F -A12 "$app" "$RUNNER_TEMP/timing" || echo 'No per-surface timing available'
+        if [[ $name == baseline ]];then
+            grep -E 'Total frames rendered|Janky frames|percentile:' "$RUNNER_TEMP/frames" || true
+        else
+            adb logcat -d -s Streets:I | grep 'PLAYBACK' | tail -4
+        fi
+        grep -E 'TOTAL PSS|Java Heap:|Graphics:' "$RUNNER_TEMP/memory" || true
+    } | tee "$name.txt"
+}
+launch new
+tap_ui "Place 14 walkers"
+tap_ui Play
+sleep 8
+sample baseline
+healthy
+adb logcat -c
+adb shell input keyevent KEYCODE_HOME
+wait_log Saved
+adb shell am force-stop "$app"
+adb install -r "$apk"
+adb shell pm path com.instantaxtion.zombiesandbox.atlas
+adb shell dumpsys package "$app" | grep 'versionCode=8100 '
+adb logcat -c
 launch new
 ui see Settings
 capture menu
 tap_ui Settings
 ui see Done
 capture settings
+tap_ui Performance
+ui see Detail
+capture performance
+tap_ui Light
+ui see Balanced
+tap_ui Balanced
 tap_ui Done
 ui tap 'Place 14 walkers'
 sleep 1.4
@@ -175,38 +220,27 @@ if wait "$clip"; then
 else
     tail -8 "$RUNNER_TEMP/cliplog"
 fi
-# Isolate the playback sample from screenshot readbacks and accessibility dumps.
-adb shell dumpsys gfxinfo "$app" reset >/dev/null
-start=$(date +%s%N)
-sleep 12
-end=$(date +%s%N)
-adb shell dumpsys gfxinfo "$app" > "$RUNNER_TEMP/streets-frames"
+sample perf
+grep -Eq 'PLAYBACK .*posts=[1-9].*placed=14' perf.txt
 capture rescue
-adb shell dumpsys meminfo "$app" > "$RUNNER_TEMP/streets-memory"
-{
-    echo "Pixel 5 AVD, Android 15, two cores, software graphics, 14 manually placed walkers"
-    awk -v start="$start" -v end="$end" '/Total frames rendered:/ {
-        duration=(end-start)/1e9
-        printf "Sample %.3f seconds, approximate FPS %.2f\n",duration,$4/duration
-        exit
-    }' "$RUNNER_TEMP/streets-frames"
-    grep -E 'Total frames rendered|Janky frames|percentile:' "$RUNNER_TEMP/streets-frames"
-    grep -E 'TOTAL PSS|Java Heap:|Graphics:' "$RUNNER_TEMP/streets-memory" || true
-} | tee perf.txt
-grep -Eq 'Total frames rendered: [1-9]' perf.txt
 tap_ui Pause
+tap_ui 'Pin person'
+ui see Unpin
 tap_ui 'Maya Ortiz'
 ui see Done
 capture story
 tap_ui Done
 tap_ui 'Close card'
 tap_ui 'Add zombies'
-tap_ui '50'
+tap_ui '250'
 capture brush
 tap_ui 'Place here'
 ui resume Play
 sleep 1
 capture crowd
+adb logcat -c
+sample crowd-perf
+grep -Eq 'PLAYBACK .*placed=264' crowd-perf.txt
 tap_ui Pause
 tap_ui 'Street menu'
 tap_ui 'Run report'
@@ -231,6 +265,18 @@ sleep 1
 ui see Pause
 capture restored
 tap_ui Pause
+tap_ui "Street menu"
+tap_ui "Find someone"
+ui see "Pinned"
+capture pinned
+tap_ui Done
+for block in 'Firehouse Plaza:fire' 'Guard Post:guard' 'Pelican Pier:pier' 'Banyan Grove:grove' 'Freight Yard:freight' 'Coral Court:coral';do
+    tap_ui "Street menu"
+    tap_ui "Jump to a block"
+    tap_ui "${block%:*}"
+    sleep .8
+    capture "${block#*:}"
+done
 tap_ui "Street menu"
 tap_ui "Jump to a block"
 tap_ui "Ocean Drive"
@@ -290,6 +336,6 @@ class CheckStreets {
 }
 JAVA
 java "$RUNNER_TEMP/CheckStreets.java" menu.png settings.png diner.png live.png \
-    rescue.png story.png crowd.png report.png restored.png brush.png ocean.png market.png overview.png setup.png continue.png quiet.png
+    rescue.png story.png crowd.png report.png restored.png brush.png ocean.png market.png overview.png setup.png continue.png quiet.png performance.png pinned.png fire.png guard.png pier.png grove.png freight.png coral.png
 if cmp -s live.png rescue.png; then echo "Identical playback frames"; exit 1; fi
 echo 'Passed Android 15 launch, manual placement, gameplay, reports and cold restore.'

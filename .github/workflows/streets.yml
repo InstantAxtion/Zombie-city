@@ -66,3 +66,28 @@ jobs:
             streets/quiet.png
           if-no-files-found: warn
           retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: streets-landmarks
+          path: |
+            streets/fire.png
+            streets/guard.png
+            streets/pier.png
+            streets/grove.png
+            streets/freight.png
+            streets/coral.png
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: streets-upgrade
+          path: |
+            streets/performance.png
+            streets/pinned.png
+            streets/baseline.txt
+            streets/crowd-perf.txt
+          if-no-files-found: warn
+          retention-days: 7
