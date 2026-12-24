@@ -1,32 +1,27 @@
-# Zombie City Streets · 8.0.0
+# Zombie City Streets 8.1.0
 
-[Install the signed Android APK](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.0.0/ZombieCity-8.0.0.apk) · [Source code](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.0.0/ZombieCitySandbox-8.0.0-source.zip)
+[Download the signed Android APK](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.1.0/ZombieCity-8.1.0.apk) · [Game source and assets](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.1.0/ZombieCitySandbox-8.1.0-source.zip)
 
-**Android 8 or newer.** Streets installs as its own app alongside [Atlas 7.1](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v7.1.0) and [Classic 3.8](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v3.8.0). Download the APK on this page for the first installation. Keep your existing games and their saves.
+**Coming from Atlas 7.1?** Open the APK link above in your browser and then open the downloaded file. Atlas can report “update not installed” because its updater checks for the Atlas app ID. Android adds a separate **Zombie City Streets** icon. Keep Atlas installed to keep playing that save. You can turn off daily checks in Atlas under Settings → Updates.
 
-[Watch the Android capture](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.0.0/opening.mp4) · [Diner screenshot](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.0.0/diner.png) · [Horde screenshot](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.0.0/crowd.png) · [Test results](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.0.0/QA.md)
+**Already on Streets 8.0?** Open this APK to update in place. The larger city starts a fresh save. The 8.0 save stays on disk and cannot be resumed in 8.1. Android 8 or later is required.
 
-### Play the diner rescue
+[Gameplay clip](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.1.0/opening.mp4) · [Diner rescue](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.1.0/diner.png) · [Firehouse Plaza](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.1.0/fire.png) · [Pelican Pier](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.1.0/pier.png) · [City overview](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.1.0/overview.png) · [Test results](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.1.0/QA.md)
 
-1. Choose **Place 14 walkers** at Palm Diner. The opening starts paused.
-2. Tap ▶ to watch Maya run for the ambulance. Tap her card to see her history and find her friend Ana.
-3. Drag to explore and pinch to zoom. Tap the clock to jump to a block, find a survivor, check the report or save and exit.
-4. Close the card and select **Add zombies** for more placements. You control every drop. Bites spread infection between people.
+### Across town
 
-### Build your own outbreak
+* **81 crossings** replace the original nine. Choose from nine starting landmarks with picture previews. The six additions are Firehouse Plaza, Banyan Grove, Freight Yard, Guard Post, Pelican Pier and Coral Court. The map reuses 36 illustrated street corners.
+* **753 civilians and 55 initial responders.** The cast has 24 base designs, new outfits, names, occupations and personal details. Tap a resident, star their card and return through the clock → Find someone. Pins persist after you close the app.
+* **Nine local responses.** Ambulances and police cover separate districts. Civilians check for walkers on evacuation routes. Friends can reunite in an ambulance and a field medic stays behind to treat bites. Police build barricades, walkers try to flank them and up to four Guard teams drive from their post to threatened crossings.
+* **Playback settings.** A dedicated drawing thread reuses the street background when the camera is still. Smaller sprites and a single background image reduce drawing work at city scale. Choose Light, Balanced or Detail under Settings → Performance. The same simulation runs at each setting.
 
-Select the location on the title screen to pick Palm Diner, Market Square or Ocean Drive. They share nine connected intersections. Open with 1, 14, 36 or 100 walkers and choose Mixed, Fast or Armored. **Start quiet** leaves the streets clear until you place someone.
+### Try a rescue
 
-* Patrols fight from the crossing, fall back and return for ammunition. A crowd can break through the barricade. The Guard can arrive in a vehicle and deploy on foot.
-* Friends look for one another. The medic can treat bites before a person turns. Passengers board the ambulance individually and only count as rescued when it reaches safety.
-* The street stays open after containment. Add walkers somewhere else or look through the report to see what happened to the people you watched.
-* Music, street sounds, flashing lights, text size, power saving and optional GitHub update checks are in Settings.
+Choose **Place 14 walkers**, press Play and star Maya. Watch her route to the ambulance. For a second incident, pause and use the clock → Jump to a block → Pelican Pier. Close any open resident card, select **Add zombies**, position the ring and press **Place here**. Play again and see which crews can reach both scenes. Pinch to zoom or double-tap to return to street level.
 
-### Scope and testing
+Only player placements and bites create zombies. Start quiet for a peaceful city. The camera stays under your control. No waves or direct squad orders.
 
-This is one close-up neighborhood with reusable pixel artwork, solid buildings and a local save slot. Streets is a new native Java sandbox that draws on Classic and Atlas. No world map, imported saves, scripted waves or troop orders. The launch composition is staged. Once you press Play, individual actors and vehicles run in the simulation.
-
-[Android playtest](https://github.com/InstantAxtion/Zombie-city/actions/runs/51498382348) · [Controls and build instructions](https://github.com/InstantAxtion/Zombie-city/blob/zcs-v8.0.0/streets/README.md)
+[Trial data](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.1.0/openings.csv) · [Checksums](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.1.0/SHA256SUMS.txt)
 
 
-The software-rendered Android 15 emulator averaged 11.16 fps in a short sample. The game is untested on physical phones.
+On one Android 15 emulator the diner rescue rose from 12.3 to 19.9 FPS. With 250 more walkers, 8.1 averaged 14.9 FPS. Process memory at the opening increased from 65.6 to 111.8 MiB. Physical phone results are unknown. Buildings and outfits repeat across the city.

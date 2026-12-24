@@ -47,7 +47,7 @@ jobs:
           gh run download "$run" --pattern 'streets-*' --dir "$RUNNER_TEMP/captures"
           find "$RUNNER_TEMP/captures" -type f -name '*.png' -size +15k -exec cp '{}' . \;
           find "$RUNNER_TEMP/captures" -type f -name 'opening.mp4' -size +100k -exec cp '{}' . \;
-          files=(menu.png diner.png live.png rescue.png crowd.png story.png market.png ocean.png)
+          files=(menu.png diner.png live.png rescue.png crowd.png story.png market.png ocean.png fire.png guard.png pier.png overview.png setup.png pinned.png)
           if jq -e '.clip == true' publish.json;then files+=(opening.mp4);fi
           gh release upload "$tag" "$apk" "$src" SHA256SUMS.txt QA.md openings.csv "${files[@]}" --clobber
           gh api "repos/$GITHUB_REPOSITORY/releases/$(jq -r .draft publish.json)" > "$RUNNER_TEMP/assets.json"

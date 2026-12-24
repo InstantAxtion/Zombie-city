@@ -1,39 +1,59 @@
-# Zombie City Streets 8.0.0 playtest
+# Zombie City Streets 8.1.0 Android playtest
 
-[Android workflow and logs](https://github.com/InstantAxtion/Zombie-city/actions/runs/51498382348) · [Release](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v8.0.0) · [Trial results in CSV](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.0.0/openings.csv)
+[Android verification](https://github.com/InstantAxtion/Zombie-city/actions/runs/51503380745) · [Release](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v8.1.0) · [All simulation results](https://github.com/InstantAxtion/Zombie-city/releases/download/zcs-v8.1.0/openings.csv)
 
-## What changes the outcome?
+## Install and save data
 
-For a quiet neighborhood, use **Start quiet**. With nobody placed, the city stays uninfected. For the diner rescue, leave the settings on Mixed and 14. For a much more dangerous opening, try 100 at Market Square. You can also add separate groups behind the police line.
+The Android test uses an Android 15 Pixel 5 virtual device, 1080 × 2340, two CPU cores, 3 GiB RAM and software graphics. It installs Atlas 7.1 and Streets 8.0, saves a running 8.0 street, upgrades the Streets APK in place and checks that Android still has Atlas installed. Streets 8.1 starts a fresh neighborhood. Launch the new app through its own icon. The Atlas 7.1 updater cannot install this Android package. The installation test uses Android Debug Bridge. It does not exercise browser permissions or the in-game network installer.
 
-The table counts **outbreaks contained by two simulated minutes** at the crossing of your choice. Containment means no active walkers and no pending bites across the neighborhood. It does not mean that everyone escaped. No extra walkers were placed during these tests.
+A local clean rebuild of the attached source archive reproduced all 35 APK payload entries byte for byte including classes.dex, resources, artwork and audio. Android signing metadata is excluded from this comparison. Use SHA256SUMS.txt to check the signed download.
 
-| Opening size | Mixed | Fast | Armored | People who turned across individual trials |
+## What to expect in the first two minutes
+
+Each table cell counts outbreaks with **no walkers or pending bites** by 120 seconds of simulated play. One run per landmark and setting, 108 total. Seed 80 corresponds to Palm Diner, 81 to Market Square and so on in the order shown in setup, ending at Coral Court with seed 88. The three modes are 0 for Mixed, 1 for Fast and 2 for Armored. The test places each opening group once and stops at containment or the time limit. The same seeds reproduced the results on a second run.
+
+| Starting walkers | Mixed | Fast | Armored | People who turned in a run |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 6 of 6 | 6 of 6 | 6 of 6 | 0 |
-| 14 | 6 of 6 | 6 of 6 | 5 of 6 | 3–15 |
-| 36 | 6 of 6 | 6 of 6 | 6 of 6 | 1–16 |
-| 100 | 0 of 6 | 0 of 6 | 0 of 6 | 6–62 |
+| 1 | 9 of 9 | 9 of 9 | 9 of 9 | 0 |
+| 14 | 9 of 9 | 9 of 9 | 8 of 9 | 0–2 |
+| 36 | 9 of 9 | 7 of 9 | 7 of 9 | 0–4 |
+| 100 | 5 of 9 | 4 of 9 | 0 of 9 | 1–12 |
 
-For each setting, seeds 80 through 85 rotated through the diner, market and beach twice. In the CSV the mode values 0, 1 and 2 correspond to Mixed, Fast and Armored. The district values 0, 1 and 2 correspond to diner, market and beach. Larger initial groups draw earlier military support. A group of 36 sometimes cleared faster than a smaller outbreak. Each cell contains just six observations. Outcomes beyond two minutes are unknown in unfinished trials.
+The medics treated 41 bites across these runs. With one walker the defense was consistently successful. For a more dangerous opening, try 100 armored walkers. Outcomes after the two-minute limit are unknown. Nine samples per setting are too few to estimate a player's odds. Each landmark uses a different seed, so these trials cannot isolate the effect of geography.
 
-## Simulation and persistence
+## Simulation cost
 
-* Three different ten-minute sessions each saved and restored ten times. They began with a quiet minute and had 194 manual placements spread across three groups. Identity, positions, counts, relationships, and ammunition were checked. In a separate test a mid-rescue save and its original simulation continued to matching states.
-* The dense save test restored a cycle of 10,112 linked actors on a 96 MiB Java heap. This checks serialization depth and reference integrity. It tells us nothing about rendering that many people smoothly on a phone.
-* An isolated host JVM measured 600 steps per group after warmup. With 14, 150 and 1,000 initial walkers the respective means were 0.031, 0.101 and 0.561 ms. The 95th percentiles were 0.020, 0.101 and 2.290 ms. The default step rate is 30 per second of simulation. Hardware, startup and scene differences affect these numbers.
-* Running `bash test.sh` in the source directory repeats the simulation suite and writes `build/openings.csv`. A clean local APK rebuild from the source archive matched all 22 packaged files outside the signature data, including classes.dex and the art and audio resources.
+I compiled the Java simulations from both release archives and ran the same Palm Diner placements on one Linux host. Each measurement covers seeds 0 to 4, with 150 warmup steps followed by 900 timed steps per seed at 30 simulation steps per game second. I first ran the 14 and 1,000 walker cases as JVM warmup. Timing excludes graphics, device input and sound. The city itself changes from 112 to 808 initial people, so the total workload increases considerably.
+
+| Walkers added | Streets 8.0 mean | Streets 8.1 mean | Streets 8.1 p95 |
+| ---: | ---: | ---: | ---: |
+| 14 | 0.025 ms | 0.153 ms | 0.308 ms |
+| 250 | 0.154 ms | 0.312 ms | 1.301 ms |
+| 1,000 | 0.524 ms | 0.638 ms | 2.199 ms |
+
+The larger city costs more CPU time per step at each size. These measurements cannot predict the frame rate on a phone. The included test.sh script has separate single-seed timing checks with 600 measured steps.
+
+## Simulation checks
+
+* All nine districts were tested without placements and with an opening group. Quiet play created no zombies. The tests check population accounting, travel on pavement, responder appearances and 4,096 distinct generated names.
+* Two simultaneous incidents triggered separate roadblocks and sirens. A remote post stayed quiet. A field medic treated a patient while the ambulance was away. The mid-incident save and original simulation continued to matching states.
+* Three ten-minute simulations each included three placements totaling 194 walkers and ten save and restore cycles. A separate 10,808-person linked save restored on a 96 MiB Java heap and a 256 KiB stack. This is a serialization test only.
+* I also ran a 30-minute simulation with seed 81 and 250 walkers each at Palm Diner, the Guard Post, Pelican Pier and Firehouse Plaza over the first two minutes. The test restored the save every simulated minute and checked actor positions, ambulance occupancy, health, ammunition, population totals and the origin of all walkers every half second. All 30 restores succeeded. After 30 minutes 46 civilians were alive, 43 of them safely evacuated. No responders remained on duty. This was a simulation stress test without rendering.
 
 ## Android playback
 
-The test runs on an Android 15 virtual Pixel 5 at 1080 × 2340 with two CPU cores, 3 GiB RAM and software graphics. The performance window excludes screen recording and screenshot readbacks. Frame count divided by sample length is an approximate display rate. It is separate from simulation timing.
+The test opened the main menu, changed graphics quality and returned to Balanced. It started the diner rescue, pinned Maya Ortiz, opened her history, placed a group of 250, checked the report, saved, force-stopped the process and restored the active game. The saved directory still showed Maya as pinned. The test visited all nine landmarks, opened the whole-city view, changed the starting options and verified zero zombies placed at the quiet start. The run captured 24 images and an 11-second clip. No game crash or Android application unresponsive error was observed.
 
-The 14-walker rescue rendered 134 frames in a roughly 12-second sample, about **11.16 fps**. Android classified 96.27% of the frames as janky. Process memory (PSS) was 68.3 MiB at the sample. Playback on software graphics was choppy. This is a single virtual device run.
+Each sample used the corresponding Android SurfaceFlinger layer frame count divided by the elapsed time. Samples lasted approximately 12 seconds and excluded recording, screen captures and UI inspection. PSS is the process memory reported by Android after each sample, including its share of shared pages.
 
-The Android check exercised the main menu and settings, started the diner crossing, opened Maya's story, used the brush to add 50 zombies, checked the run report and restored a nonzero simulation time after a forced process stop. It also visited Ocean Drive and Market Square, opened the overview, changed starting settings and confirmed the quiet opening had zero placed zombies.
+| Test at Palm Diner | Layer frames | Playback FPS | Process PSS |
+| --- | ---: | ---: | ---: |
+| 8.0 with 14 placed | 148 | 12.3 | 65.6 MiB |
+| 8.1 with 14 placed | 239 | 19.9 | 111.8 MiB |
+| 8.1 after adding 250 more | 179 | 14.9 | 110.1 MiB |
 
-## Release scope
+8.1 presented about 61% more frames in the opening at the cost of about 46 MiB of additional memory. The 8.1 Balanced setting draws to an 864 × 1872 surface on this device. The previous release drew at screen resolution. Both openings played at 1× with the same camera location and group size. The worlds use time-based seeds and different populations. Four adjacent internal playback samples showed near-real-time simulation at both 8.1 crowd sizes.
 
-The 8.0.0 APK installs as `com.instantaxtion.zombiesandbox.streets`. There is one daylight neighborhood with nine crossings, three choices of starting location and one local save. Repeated characters and storefronts use shared sprites. Ambulances take people to safety beyond the north map boundary. The simulation uses solid buildings. The menus and reports use native Android controls with a custom game view.
+## Limits
 
-Physical phone performance, battery life, thermal throttling, hardware speaker output and future update installation were not tested. A new phone or tablet may show a different amount of each street. No minimum device frame rate is promised.
+This is one software-rendered emulator run. Crowds can overlap and motion still looks choppy below 20 fps. Some repeated storefronts, abruptly ending wires and hedge seams are visible. The report can show “1 assists” for a single reunion. Mobile GPU performance, battery life, thermals, Android 17, actual phone speaker output and the system installer on a physical device were not tested.
