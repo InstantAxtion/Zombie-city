@@ -1,0 +1,58 @@
+name: Publish tested Atlas installer fix
+on:
+  push:
+    branches: [zcs-android-releases]
+    paths: [launch/711/publish.json]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /launch/711/
+          sparse-checkout-cone-mode: false
+      - name: Publish the verified Atlas APK without changing the main Streets release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: launch/711
+        run: |
+          set -euo pipefail
+          run=$(jq -r .run publish.json)
+          draft=$(jq -r .draft publish.json)
+          [[ "$run" =~ ^[0-9]+$ && "$draft" =~ ^[0-9]+$ ]]
+          tag=zcs-v7.1.1
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" > "$RUNNER_TEMP/run.json"
+          jq -e '.conclusion=="success" and .head_branch=="zcs-android-releases" and .path==".github/workflows/atlas-installer.yml" and .event=="push"' "$RUNNER_TEMP/run.json"
+          sha=$(jq -r .head_sha "$RUNNER_TEMP/run.json")
+          gh api "repos/$GITHUB_REPOSITORY/releases/$draft" | jq -e --arg s "$sha" --arg t "$tag" '.draft and .target_commitish==$s and .tag_name==$t'
+          apk=ZombieCity-7.1.1.apk
+          src=ZombieCitySandbox-7.1.1-source.zip
+          for f in "$apk" "$src" SHA256SUMS.txt upgrade.sh; do
+            blob=$(gh api "repos/$GITHUB_REPOSITORY/contents/launch/711/$f?ref=$sha" --jq .sha)
+            test "$blob" = "$(git hash-object "$f")"
+          done
+          sha256sum -c SHA256SUMS.txt
+          sdk=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$sdk/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/sign"
+          grep -F 'certificate SHA-256 digest: 8349c329c4042370c285f31af821b8ef92e9d2cf833887d2a7f9ec9b8886ce31' "$RUNNER_TEMP/sign"
+          "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/info"
+          grep -F "package: name='com.instantaxtion.zombiesandbox.atlas'" "$RUNNER_TEMP/info" | grep -F "versionName='7.1.1'"
+          gh run download "$run" --name installer-captures --dir "$RUNNER_TEMP/installer"
+          cp "$RUNNER_TEMP/installer"/{editions,ready,installed}.png .
+          files=("$apk" "$src" SHA256SUMS.txt editions.png ready.png installed.png)
+          gh release upload "$tag" "${files[@]}" --clobber
+          gh api "repos/$GITHUB_REPOSITORY/releases/$draft" > "$RUNNER_TEMP/assets.json"
+          for f in "${files[@]}";do
+            hash=sha256:$(sha256sum "$f"|cut -d ' ' -f1)
+            jq -e --arg d "$hash" --arg f "$f" '.assets[]|select(.name==$f and .digest==$d)|.name' "$RUNNER_TEMP/assets.json"
+          done
+          current=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          gh release edit "$tag" --notes-file RELEASE.md --draft=false --latest=false
+          gh release view "$tag" --json url,isDraft
+          test "$current" = "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
