@@ -13,6 +13,7 @@ These builds are standalone updates to the Atlas package. Install only the newes
 | [6.4 Crossroads](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v6.4.0) | Preview ten openings or follow real travel outcomes in City journeys. [Release guide and checks](Crossroads.md) |
 | [7.0 Fault Lines](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v7.0.0) | Start a fresh map for distributed patrols. Try Jacksonville with one zombie and tap Reports during play. [Guide and measurements](FaultLines.md) |
 | [7.0.1 Fault Lines](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v7.0.1) | See [Android performance, route checks and sandbox verification](Playback701.md). Try a fresh Miami start with 2,500 zombies. |
+| [7.1 Last Stand](https://github.com/InstantAxtion/Zombie-city/releases/tag/zcs-v7.1.0) | Compare staggered and simultaneous placements. Open Defense and evacuations from the run report. [Results and guide](LastStand.md) |
 
 ## Reading the map
 
