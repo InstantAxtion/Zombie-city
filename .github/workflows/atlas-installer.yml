@@ -1,0 +1,43 @@
+name: Test the Atlas installer on Android
+on:
+  push:
+    branches: [zcs-android-releases]
+    paths: ['launch/711/*.apk','launch/711/*.zip','launch/711/upgrade.sh','.github/workflows/atlas-installer.yml']
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /ZombieCity-7.1.0.apk
+            /launch/711/
+          sparse-checkout-cone-mode: false
+      - name: Check both signed Atlas versions
+        working-directory: launch/711
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          sdk=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for f in ../../ZombieCity-7.1.0.apk ZombieCity-7.1.1.apk; do
+              "$sdk/apksigner" verify --print-certs "$f" > "$RUNNER_TEMP/cert"
+              grep -F 'certificate SHA-256 digest: 8349c329c4042370c285f31af821b8ef92e9d2cf833887d2a7f9ec9b8886ce31' "$RUNNER_TEMP/cert"
+          done
+          unzip -q ZombieCitySandbox-7.1.1-source.zip -d "$RUNNER_TEMP/source"
+          cd "$RUNNER_TEMP/source"
+          bash -e -c "$(head -n 5 test.sh)"
+          java -Xmx128m -cp build/test com.instantaxtion.zombiesandbox.ReleaseChecks
+      - name: Upgrade Atlas and install Streets using Android
+        working-directory: launch/711
+        run: bash upgrade.sh ZombieCity-7.1.1.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installer-captures
+          path: launch/711/*.png
+          retention-days: 7
+          if-no-files-found: warn

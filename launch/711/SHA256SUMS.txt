@@ -1,0 +1,2 @@
+c67a6d7ffe404bd1019e1f11e10f83ac147a7dc84be5a6637c22d8db6b4a0a62  ZombieCity-7.1.1.apk
+9c827aa7200bd30d040e0f1b01dbdbea275050f9db33fa44d6a08848de31fa2e  ZombieCitySandbox-7.1.1-source.zip
