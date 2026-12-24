@@ -31,7 +31,38 @@ jobs:
         with:
           name: streets-playback
           path: |
-            streets/*.png
+            streets/menu.png
+            streets/diner.png
+            streets/live.png
+            streets/rescue.png
+            streets/story.png
             streets/perf.txt
+            streets/opening.mp4
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: streets-interactions
+          path: |
+            streets/crowd.png
+            streets/brush.png
+            streets/report.png
+            streets/restored.png
+            streets/settings.png
+            streets/failure.png
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: streets-neighborhood
+          path: |
+            streets/ocean.png
+            streets/market.png
+            streets/overview.png
+            streets/continue.png
+            streets/setup.png
+            streets/quiet.png
           if-no-files-found: warn
           retention-days: 7

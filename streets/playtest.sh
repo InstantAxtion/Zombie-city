@@ -164,9 +164,17 @@ tap_ui Done
 ui tap 'Place 14 walkers'
 sleep 1.4
 capture diner
+# Record the opening separately. Start the performance window after recording.
+adb shell screenrecord --time-limit 11 --size 720x1560 --bit-rate 5000000 /sdcard/opening.mp4 > "$RUNNER_TEMP/cliplog" 2>&1 &
+clip=$!
 ui tap Play
 sleep 1
 capture live
+if wait "$clip"; then
+    adb pull /sdcard/opening.mp4 opening.mp4 || echo "No clip available"
+else
+    tail -8 "$RUNNER_TEMP/cliplog"
+fi
 # Isolate the playback sample from screenshot readbacks and accessibility dumps.
 adb shell dumpsys gfxinfo "$app" reset >/dev/null
 start=$(date +%s%N)
@@ -194,6 +202,7 @@ tap_ui Done
 tap_ui 'Close card'
 tap_ui 'Add zombies'
 tap_ui '50'
+capture brush
 tap_ui 'Place here'
 ui resume Play
 sleep 1
@@ -221,6 +230,40 @@ ui resume Play
 sleep 1
 ui see Pause
 capture restored
+tap_ui Pause
+tap_ui "Street menu"
+tap_ui "Jump to a block"
+tap_ui "Ocean Drive"
+sleep .8
+capture ocean
+tap_ui "Street menu"
+tap_ui "Jump to a block"
+tap_ui "Market Square"
+sleep .8
+capture market
+tap_ui "Street menu"
+tap_ui "Jump to a block"
+tap_ui "Whole neighborhood"
+sleep .8
+capture overview
+tap_ui "Street menu"
+tap_ui "Save and exit"
+ui see Continue
+capture continue
+tap_ui "Palm Diner   ›"
+ui see "Market Square"
+capture setup
+tap_ui "Fast"
+tap_ui "36"
+tap_ui "Market Square"
+ui see "Place 36 walkers"
+tap_ui "Start quiet"
+tap_ui Continue
+ui see Play
+tap_ui Play
+sleep 1
+capture quiet
+adb logcat -d -s Streets:I | grep 'New district=1 placed=0'
 healthy
 
 cat > "$RUNNER_TEMP/CheckStreets.java" <<'JAVA'
@@ -247,6 +290,6 @@ class CheckStreets {
 }
 JAVA
 java "$RUNNER_TEMP/CheckStreets.java" menu.png settings.png diner.png live.png \
-    rescue.png story.png crowd.png report.png restored.png
+    rescue.png story.png crowd.png report.png restored.png brush.png ocean.png market.png overview.png setup.png continue.png quiet.png
 if cmp -s live.png rescue.png; then echo "Identical playback frames"; exit 1; fi
 echo 'Passed Android 15 launch, manual placement, gameplay, reports and cold restore.'
